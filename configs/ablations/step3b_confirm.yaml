@@ -1,0 +1,49 @@
+# Step 3b - confirm the best candidates with 3 seeds before choosing the final model.
+#
+# Step 3 (seed 42) showed: the linear image head is what matters; CLIP B/32 (QuickGELU) + DINOv2-S was best
+# (val 0.134, test top-1 26.0 / top-5 58.0 / top-10 75.0); stronger augmentation and more dropout looked
+# slightly helpful (within single-seed noise). This round checks those with seeds 42, 43, 44.
+#
+# Kaggle: kaggle/neurovision_study.ipynb with STUDY = "configs/ablations/step3b_confirm.yaml".
+# 12 runs x ~30-50 min: run SEEDS=[42, 43] first, then SEEDS=[44] with the first output attached (resume).
+
+study: step3b_confirm
+base_config: configs/phase1_repro.yaml
+reference: h14_linear
+seeds: [42, 43, 44]
+cache_root: data/emb
+
+caches:
+  b32q: {clip_model: ViT-B-32, clip_pretrained: openai, quickgelu: true}
+  h14:  {clip_model: ViT-H-14, clip_pretrained: laion2b_s32b_b79k, quickgelu: false}
+
+common:
+  dataset.processed_dir: data/processed_wide
+  vision.image_head: linear
+  training.val_split: concept
+  preprocessing.view: {tmin: -0.1, tmax: 0.8, channels: all, normalization: trial_zscore}
+
+variants:
+  - name: h14_linear               # Step 2 winner / Step 3 reference
+    overrides:
+      dataset.embeddings_dir: "@cache:h14"
+
+  - name: b32q_linear              # Step 3 best
+    overrides:
+      dataset.embeddings_dir: "@cache:b32q"
+
+  - name: b32q_linear_reg          # + stronger augmentation + encoder dropout 0.5
+    overrides:
+      dataset.embeddings_dir: "@cache:b32q"
+      training.augment_noise_std: 0.05
+      training.augment_max_shift: 25
+      training.augment_channel_drop_p: 0.5
+      eeg_model.conformer.dropout: 0.5
+
+  - name: h14_linear_reg
+    overrides:
+      dataset.embeddings_dir: "@cache:h14"
+      training.augment_noise_std: 0.05
+      training.augment_max_shift: 25
+      training.augment_channel_drop_p: 0.5
+      eeg_model.conformer.dropout: 0.5

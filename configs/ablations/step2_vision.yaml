@@ -1,0 +1,58 @@
+# Step 2 - image features (one change at a time vs. the current setup).
+#
+# Feature caches (built once each; ~minutes on a GPU, hours on a laptop CPU):
+#   python scripts/cache_features.py --config configs/phase1_repro.yaml --embeddings-dir data/emb/b32q --clip-model ViT-B-32 --clip-pretrained openai --quickgelu
+#   python scripts/cache_features.py --config configs/phase1_repro.yaml --embeddings-dir data/emb/l14  --clip-model ViT-L-14 --clip-pretrained openai --quickgelu
+#   python scripts/cache_features.py --config configs/phase1_repro.yaml --embeddings-dir data/emb/h14  --clip-model ViT-H-14 --clip-pretrained laion2b_s32b_b79k
+# (On Kaggle, kaggle/neurovision_step2.ipynb builds them from the `caches` list below.)
+#
+#   python scripts/run_ablation.py configs/ablations/step2_vision.yaml --seeds 42
+#
+# Step 1 result (seed 42): the current preprocessing (-0.1..0.8 s, 63 ch, trial z-score, MVNN) beat every
+# alternative on the test set, so it stays. Validation is now split by concept (zero-shot, like the test).
+
+study: step2_vision
+base_config: configs/phase1_repro.yaml
+reference: ref
+seeds: [42, 43, 44]
+cache_root: data/emb               # "@cache:<name>" below means <cache_root>/<name>
+
+caches:                            # read by the Kaggle notebook to build the feature sets
+  b32q: {clip_model: ViT-B-32, clip_pretrained: openai, quickgelu: true}
+  l14:  {clip_model: ViT-L-14, clip_pretrained: openai, quickgelu: true}
+  h14:  {clip_model: ViT-H-14, clip_pretrained: laion2b_s32b_b79k, quickgelu: false}
+
+common:
+  dataset.processed_dir: data/processed_wide
+  training.val_split: concept      # validate on unseen concepts, like the zero-shot test set
+  preprocessing.view:              # Step 1 winner = the original pipeline
+    tmin: -0.1
+    tmax: 0.8
+    channels: all
+    normalization: trial_zscore
+
+variants:
+  - name: ref                      # current features: CLIP ViT-B/32 (GELU mismatch) + DINOv2-S, MLP head
+    overrides: {}
+
+  - name: b32_quickgelu            # same model, correct activation for the OpenAI weights
+    overrides:
+      dataset.embeddings_dir: "@cache:b32q"
+
+  - name: l14                      # CLIP ViT-L/14 (OpenAI), 768-d
+    overrides:
+      dataset.embeddings_dir: "@cache:l14"
+
+  - name: h14                      # OpenCLIP ViT-H/14 (LAION-2B), 1024-d - the encoder NICE / ATM use
+    overrides:
+      dataset.embeddings_dir: "@cache:h14"
+
+  - name: h14_clip_only            # does DINOv2 still add anything next to a strong CLIP?
+    overrides:
+      dataset.embeddings_dir: "@cache:h14"
+      vision.features: clip
+
+  - name: h14_linear_head          # smaller image head (the current MLP head may overfit)
+    overrides:
+      dataset.embeddings_dir: "@cache:h14"
+      vision.image_head: linear

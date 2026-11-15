@@ -1,0 +1,53 @@
+# Step 1 - preprocessing ablations (one change at a time vs. the best.pt recipe).
+#
+# 0. One-time superset build (wide window, no z-score; every variant below is a view of it):
+#      python scripts/build_epochs.py --config configs/phase1_repro.yaml \
+#          --epoch-start -0.2 --epoch-end 1.0 --normalization none --processed-dir data/processed_wide
+# 1. Check the plan, then run (resumable - rerun the same command after an interruption):
+#      python scripts/run_ablation.py configs/ablations/step1_preprocessing.yaml --dry-run
+#      python scripts/run_ablation.py configs/ablations/step1_preprocessing.yaml
+#    Quick first pass (1 seed, fewer epochs):
+#      python scripts/run_ablation.py configs/ablations/step1_preprocessing.yaml --seeds 42 --epochs 30
+# 2. Read results/step1_preprocessing/summary.md
+
+study: step1_preprocessing
+base_config: configs/phase1_repro.yaml
+reference: ref
+seeds: [42, 43, 44]
+
+common:
+  dataset.processed_dir: data/processed_wide
+  # Default view = exactly the original pipeline: -0.1..0.8 s, 63 channels, per-trial z-score.
+  preprocessing.view:
+    tmin: -0.1
+    tmax: 0.8
+    channels: all
+    normalization: trial_zscore
+
+variants:
+  - name: ref                  # == best.pt preprocessing (trial z-score, -0.1..0.8 s, 63 ch, MVNN)
+    overrides: {}
+
+  - name: no_zscore            # keep baseline correction, let MVNN do the scaling (Gifford et al. pipeline)
+    overrides:
+      preprocessing.view.normalization: none
+
+  - name: win_0_1000           # 0..1.0 s, the window used by NICE / ATM / UBP (250 samples)
+    overrides:
+      preprocessing.view.tmin: 0.0
+      preprocessing.view.tmax: 1.0
+
+  - name: post17               # 17 occipito-parietal channels (NICE / ATM / UBP)
+    overrides:
+      preprocessing.view.channels: posterior17
+
+  - name: no_mvnn              # how much does whitening contribute?
+    overrides:
+      preprocessing.mvnn.enabled: false
+
+  - name: combo_literature     # all three literature choices together
+    overrides:
+      preprocessing.view.normalization: none
+      preprocessing.view.tmin: 0.0
+      preprocessing.view.tmax: 1.0
+      preprocessing.view.channels: posterior17

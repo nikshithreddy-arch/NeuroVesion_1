@@ -1,0 +1,46 @@
+# Step 4 - EEG encoder architectures on the final recipe.
+#
+# Recipe = Step 3b's leading candidate: CLIP B/32 (QuickGELU) + DINOv2-S features, linear image head,
+# stronger augmentation, encoder dropout 0.5, concept-level validation.
+# (If Step 3b's third seed changes the winner, only `common` below needs updating.)
+#
+# Kaggle: kaggle/neurovision_study.ipynb with STUDY = "configs/ablations/step4_architectures.yaml".
+# Attach the Step 3 / 3b output (has emb/b32q). Internet ON: the GNN needs torch_geometric + mne installed.
+
+study: step4_architectures
+base_config: configs/phase1_repro.yaml
+reference: conformer
+seeds: [42, 43, 44]
+cache_root: data/emb
+requires: [torch_geometric, mne]   # installed by the Kaggle notebook if missing
+
+caches:
+  b32q: {clip_model: ViT-B-32, clip_pretrained: openai, quickgelu: true}
+
+common:
+  dataset.processed_dir: data/processed_wide
+  dataset.embeddings_dir: "@cache:b32q"
+  vision.image_head: linear
+  training.val_split: concept
+  training.augment_noise_std: 0.05
+  training.augment_max_shift: 25
+  training.augment_channel_drop_p: 0.5
+  eeg_model.conformer.dropout: 0.5
+  preprocessing.view: {tmin: -0.1, tmax: 0.8, channels: all, normalization: trial_zscore}
+
+variants:
+  - name: conformer                # current encoder: temporal + depthwise-spatial conv, 4 transformer layers
+    overrides: {}
+
+  - name: eegnet                   # compact CNN (~30 k params), same optimiser settings
+    overrides:
+      eeg_model.encoder_type: eegnet
+
+  - name: eegnet_lr1e-3            # EEGNet usually trains at a higher LR (it was stable at 1e-3 in the tests)
+    overrides:
+      eeg_model.encoder_type: eegnet
+      training.learning_rate: 1.0e-3
+
+  - name: gnn_conformer            # graph attention over the electrode layout, then the same transformer
+    overrides:
+      eeg_model.encoder_type: gnn_conformer

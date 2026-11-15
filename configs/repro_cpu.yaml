@@ -1,0 +1,135 @@
+# Reproduction recipe for artifacts/best.pt (conformer_20260926_202431, sub-01, best epoch 14).
+#
+# Model / optimiser values below are copied from the config stored *inside* best.pt.
+# The switches marked (*) come from test_metrics_signal_averaged.json; their exact semantics
+# lived in the Kaggle notebook, which is not in the repo, so they are reimplemented here
+# (see src/training/train_alignment.py). Expect close-to, not bit-identical, numbers.
+#
+#   python scripts/build_epochs.py   --config configs/phase1_repro.yaml     # all sessions of sub-01
+#   python scripts/cache_features.py --config configs/phase1_repro.yaml
+#   python -m src.training.train_alignment --config configs/phase1_repro.yaml --run-name repro_s42
+#   python scripts/evaluate.py --checkpoint checkpoints/repro_s42/best.pt --config configs/phase1_repro.yaml
+
+dataset:
+  # Windows paths use forward slashes. bids_root is the folder that CONTAINS sub-01/ses-0X/eeg
+  # (C:/things_eeg2/sub-01/sub-01/ses-01/eeg on this machine).
+  bids_root: "C:/things_eeg2/sub-01"
+  stimuli_dir: "C:/things_eeg2/sub-01/stimuli"
+  stimuli_tsv: "C:/things_eeg2/sub-01/stimuli/stimuli.tsv"
+  training_zip: "C:/things_eeg2/sub-01/stimuli/training_images.zip"   # optional; used only if present
+  training_images_dir: "C:/things_eeg2/sub-01/stimuli/training_images_full"
+  test_images_dir: "C:/things_eeg2/sub-01/stimuli/test_images"        # if absent, images are found by file name under stimuli_dir
+  processed_dir: "data/processed"
+  embeddings_dir: "data/embeddings"
+  splits_dir: "data/splits"
+  subject: "sub-01"
+  session: null                   # null -> use every processed session (ses-01..ses-04)
+  subjects: ["sub-01"]
+  sessions: null
+
+preprocessing:
+  original_sfreq: 1000.0
+  target_sfreq: 250.0
+  filter_low: 0.5
+  filter_high: 40.0
+  notch_freq: 50.0
+  epoch_start: -0.1
+  epoch_end: 0.8
+  baseline_start: -0.1
+  baseline_end: 0.0
+  normalization: "trial_zscore"   # kept to match best.pt (Step 1 tests "none")
+  expected_channels: 63
+  mvnn:                           # (*) USE_MVNN
+    enabled: true
+    shrinkage: "auto"
+    max_epochs_per_session: 3000
+
+vision:
+  dinov2_model: "dinov2_vits14"
+  clip_model: "ViT-B-32"
+  # NOTE: OpenAI CLIP weights were trained with QuickGELU. "ViT-B-32" + "openai" runs them with plain
+  # GELU (open_clip warns "QuickGELU mismatch"), so features differ slightly from the real model.
+  # Kept for compatibility with artifacts/best.pt and the cached features; use "ViT-B-32-quickgelu"
+  # whenever features are re-cached (Step 2), then retrain.
+  clip_pretrained: "openai"
+  dinov2_dim: 384
+  clip_dim: 512
+  fused_dim: 896
+  image_embed_dim: 512
+  cache_batch_size: 32
+
+eeg_model:
+  encoder_type: "conformer"
+  in_channels: 63
+  in_samples: 225
+  eeg_rep_dim: 512
+  eeg_embed_dim: 512
+  temporal_filters: 16
+  temporal_kernel_size: 32
+  spatial_depth: 2
+  separable_filters: 32
+  separable_kernel_size: 16
+  dropout: 0.25
+  conformer:
+    d_model: 256
+    depth: 4
+    num_heads: 8
+    ff_mult: 4
+    dropout: 0.4
+    temporal_filters: 40
+    temporal_kernel: 25
+    pool_kernel: 25
+    pool_stride: 5
+    depthwise_spatial: true       # (*) SPATIAL_DEPTHWISE
+  gnn:
+    conv_type: "gatv2"
+    knn: 6
+    node_dim: 16
+    layers: 2
+    heads: 4
+    temporal_kernel: 25
+    pool_kernel: 15
+    pool_stride: 5
+    electrodes_tsv: null
+
+training:
+  batch_size: 256
+  learning_rate: 1.0e-4
+  weight_decay: 0.003
+  epochs: 60
+  temperature: 0.07
+  symmetric_loss: true
+  patience: 15
+  checkpoint_dir: "checkpoints"
+  num_workers: 0
+  device: "cpu"
+  device_auto: true
+  mixed_precision: true
+  val_fraction: 0.05
+  monitor: "e2i_mrr"
+  grad_clip: 1.0
+  run_name: null
+  warmup_epochs: 4
+  label_smoothing: 0.1            # (*) LABEL_SMOOTHING
+  learnable_temperature: false    # best.pt used a fixed T=0.07
+  train_avg_prob: 0.5             # (*) TRAIN_AVG_PROB
+  train_avg_max_k: 4              # (*) TRAIN_AVG_MAX_K
+  augment_eeg: true
+  augment_noise_std: 0.015
+  augment_max_shift: 12
+  augment_channel_drop_p: 0.2
+  augment_channel_drop_frac: 0.1  # not stored in best.pt - assumed
+
+subject_adversarial:
+  enabled: false
+  weight: 0.1
+  lambda_max: 1.0
+
+retrieval:
+  top_k: [1, 5, 10]
+  similarity_metric: "cosine"
+  results_dir: "results"
+  k_curve: [1, 2, 5, 10, 20, 40]
+  n_draws: 10
+
+seed: 42
