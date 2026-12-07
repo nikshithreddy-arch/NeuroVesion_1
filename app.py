@@ -40,6 +40,7 @@ ARTIFACTS = nv.ARTIFACTS
 DATA = ROOT / "data"
 METRICS_PATH = ARTIFACTS / "test_metrics_signal_averaged.json"
 EEG_PATH = DATA / "test_eeg.npy"
+LITE_PATH = DATA / "benchmark_lite.npz"
 MAPPING_PATH = DATA / "test_trial_image_mapping.csv"
 IMAGE_DIR = DATA / "test_images"
 
@@ -122,21 +123,48 @@ def load_thumb(path: str, size: int = 384):
     return im
 
 
+def benchmark_source() -> str | None:
+    if EEG_PATH.exists() and MAPPING_PATH.exists() and IMAGE_DIR.exists():
+        return "full"
+    if LITE_PATH.exists() and IMAGE_DIR.exists():
+        return "lite"
+    return None
+
+
 @st.cache_resource(show_spinner="Loading EEG data and mapping...")
-def load_benchmark_data():
-    eeg = np.load(EEG_PATH, mmap_mode="r")
-    mapping = pd.read_csv(MAPPING_PATH)
-    missing = {"session", "image_filename", "image_concept"} - set(mapping.columns)
-    if missing:
-        raise ValueError(f"{MAPPING_PATH.name} is missing columns: {missing}")
-    if len(mapping) != len(eeg):
-        raise ValueError(f"Row mismatch: {len(mapping)} mapping rows vs {len(eeg)} EEG trials")
-    mapping["image_filename"] = mapping["image_filename"].astype(str)
-    mapping["session"] = mapping["session"].astype(str)
-    gallery_names = list(dict.fromkeys(mapping["image_filename"]))
+def load_benchmark_data(source: str):
+    if source == "full":
+        eeg = np.load(EEG_PATH, mmap_mode="r")
+        mapping = pd.read_csv(MAPPING_PATH)
+        missing = {"session", "image_filename", "image_concept"} - set(mapping.columns)
+        if missing:
+            raise ValueError(f"{MAPPING_PATH.name} is missing columns: {missing}")
+        if len(mapping) != len(eeg):
+            raise ValueError(f"Row mismatch: {len(mapping)} mapping rows vs {len(eeg)} EEG trials")
+        mapping["image_filename"] = mapping["image_filename"].astype(str)
+        mapping["session"] = mapping["session"].astype(str)
+        gallery_names = list(dict.fromkeys(mapping["image_filename"]))
+        reps = {f: np.sort(v) for f, v in mapping.groupby("image_filename").indices.items()}
+        concept = mapping.drop_duplicates("image_filename").set_index("image_filename")["image_concept"].to_dict()
+        full_counts = {f: len(v) for f, v in reps.items()}
+        return eeg, mapping, gallery_names, reps, concept, None, full_counts
+
+    z = np.load(LITE_PATH, allow_pickle=True)
+    gallery_names = [str(s) for s in z["names"]]
+    concepts = [str(s) for s in z["concepts"]]
+    concept = dict(zip(gallery_names, concepts))
+    full_counts = {n: int(c) for n, c in zip(gallery_names, z["full_counts"])}
+    avg_whitened = {n: z["avg_whitened"][i] for i, n in enumerate(gallery_names)}
+    eeg = z["sample_eeg"]
+    sample_img = [str(s) for s in z["sample_image"]]
+    sample_sess = [str(s) for s in z["sample_session"]]
+    mapping = pd.DataFrame({
+        "session": sample_sess,
+        "image_filename": sample_img,
+        "image_concept": [concept[n] for n in sample_img],
+    })
     reps = {f: np.sort(v) for f, v in mapping.groupby("image_filename").indices.items()}
-    concept = mapping.drop_duplicates("image_filename").set_index("image_filename")["image_concept"].to_dict()
-    return eeg, mapping, gallery_names, reps, concept
+    return eeg, mapping, gallery_names, reps, concept, avg_whitened, full_counts
 
 
 # ----------------------------------------------------------------- plots
@@ -280,11 +308,16 @@ def render_inference_tab():
 
 
 # ================================================================= TAB 2: original benchmark
+def _set_target(name: str):
+    st.session_state["target_sel"] = name
+
+
 def render_evaluation_tab():
-    if not (EEG_PATH.exists() and MAPPING_PATH.exists() and IMAGE_DIR.exists()):
-        st.warning("The Evaluation tab needs the THINGS-EEG2 test data in `data/` "
-                   "(test_eeg.npy, test_trial_image_mapping.csv, test_images/). It was not found, "
-                   "so only the stored benchmark metrics are shown.")
+    src = benchmark_source()
+    if src is None:
+        st.warning("The Evaluation tab needs either the full THINGS-EEG2 test data in `data/` "
+                   "(test_eeg.npy, test_trial_image_mapping.csv, test_images/) or `data/benchmark_lite.npz` "
+                   "with `data/test_images/`. Only the stored benchmark metrics are shown.")
     try:
         model, best_epoch, _ = get_model()
         W, sess_idx = get_mvnn()
@@ -306,56 +339,112 @@ def render_evaluation_tab():
     st.caption(f"Benchmark metrics: EEG averaged over {reps_txt} test repeats per image before encoding. "
                f"THINGS-EEG2 subject 01 · checkpoint epoch {best_epoch}.")
 
-    if not (EEG_PATH.exists() and MAPPING_PATH.exists() and IMAGE_DIR.exists()):
+    if src is None:
         return
     try:
-        eeg, mapping, names, reps, concept = load_benchmark_data()
+        eeg, mapping, names, reps, concept, avg_whitened, full_counts = load_benchmark_data(src)
     except Exception as e:
         st.error(f"Could not load benchmark data: {type(e).__name__}: {e}")
         return
+
     image_lookup = get_image_lookup()
     names = [n for n in names if n in image_lookup]
     pos = {n: i for i, n in enumerate(gal.names)}
     if any(n not in pos for n in names):
         st.error("Benchmark images are not all present in artifacts/gallery_features.npz.")
         return
-    # restrict scoring to this benchmark gallery, in artifact embedding order
     idx = np.array([pos[n] for n in names])
     z_gallery = gal.z[idx]
+    options = sorted(names, key=lambda f: (str(concept.get(f, "")).lower(), f))
+    if st.session_state.get("target_sel") not in options:
+        st.session_state["target_sel"] = options[0]
 
     st.divider()
+    with st.expander(f"🖼️ Visual Gallery — select from all {len(options)} candidate test images", expanded=True):
+        f1, f2, f3 = st.columns([2, 1.5, 1])
+        query = f1.text_input("Filter concepts or filename", placeholder="e.g. sailboat, dog, guitar...", key="gal_search")
+        view_mode = f2.radio("View", ["25 per page", "All 200"], horizontal=True, key="gal_view")
+        filtered = [f for f in options if query.strip().lower() in f"{concept.get(f, '')} {f}".lower()] if query.strip() else options
+        if not filtered:
+            st.info("No test images match that filter.")
+        else:
+            if view_mode == "25 per page":
+                per_page = 25
+                n_pages = max(1, (len(filtered) + per_page - 1) // per_page)
+                page = int(f3.number_input("Page", 1, n_pages, 1, key="gal_page"))
+                shown = filtered[(page - 1) * per_page : page * per_page]
+                st.caption(f"Showing {len(shown)} of {len(filtered)} images (page {page}/{n_pages}).")
+            else:
+                shown = filtered
+                f3.caption(f"{len(shown)} images")
+
+            with st.container(height=360):
+                n_cols = 5
+                for start in range(0, len(shown), n_cols):
+                    row_imgs = shown[start : start + n_cols]
+                    for col, img_name in zip(st.columns(n_cols), row_imgs):
+                        lbl = str(concept.get(img_name, img_name))
+                        is_sel = (img_name == st.session_state.get("target_sel"))
+                        with col:
+                            st.image(load_thumb(str(image_lookup[img_name]), 160), width="stretch")
+                            st.button(
+                                f"✓ {lbl}" if is_sel else lbl,
+                                key=f"gal_btn_{img_name}",
+                                type="primary" if is_sel else "secondary",
+                                on_click=_set_target,
+                                args=(img_name,),
+                            )
+
     left_c, right_c = st.columns([1, 2])
     with left_c:
-        options = sorted(names, key=lambda f: (str(concept.get(f, "")).lower(), f))
-
         def _pick_random():
             st.session_state["target_sel"] = str(np.random.choice(names))
         st.button("🎲 Random image", on_click=_pick_random)
-        target = st.selectbox("Test image (concept)", options, key="target_sel",
+        target = st.selectbox("Selected test image (concept)", options, key="target_sel",
                               format_func=lambda f: f"{concept.get(f, '?')}  ·  {f}")
         target_rows = reps[target]
-        mode = st.radio("Mode", ["Single-Trial", "Signal-Averaged"], horizontal=True)
-        if mode == "Single-Trial":
-            rep_i = st.selectbox(f"Repetition ({len(target_rows)} recorded)", range(len(target_rows)),
+        n_full = full_counts.get(target, len(target_rows))
+        mode = st.radio(
+            "Mode",
+            ["All-Repeats (Exact)", "Signal-Averaged", "Single-Trial"],
+            horizontal=True,
+        )
+        if mode == "All-Repeats (Exact)":
+            st.caption(f"Averaging all {n_full} recorded repeats for **{concept.get(target, '?')}** "
+                       "(matches headline benchmark metrics).")
+        elif mode == "Single-Trial":
+            rep_i = st.selectbox(f"Repetition ({len(target_rows)} available)", range(len(target_rows)),
                                  format_func=lambda i: f"#{i + 1}  ·  row {target_rows[i]}  ·  {mapping['session'].iloc[target_rows[i]]}")
             rows = target_rows[[rep_i]]
         else:
-            k = st.slider("Trials averaged (k)", 2, len(target_rows), min(20, len(target_rows)))
+            k_max = len(target_rows)
+            k = st.slider("Trials averaged (k)", 2, k_max, min(20, k_max))
             seed = st.session_state.setdefault("seed", 0)
             if st.button("🔀 Resample trials"):
                 st.session_state["seed"] = seed = seed + 1
-            # hashlib, not hash(): Python's str hash is salted per process, so the same
-            # (image, k, seed) would draw different trials after every app restart.
             digest = hashlib.sha256(f"{target}|{k}|{seed}".encode()).digest()
             rng = np.random.default_rng(int.from_bytes(digest[:8], "little"))
             rows = np.sort(rng.choice(target_rows, size=k, replace=False))
+            if src == "lite":
+                st.caption("Cloud-lite subset: 4 representative trials (1 per session). "
+                           "Use **All-Repeats (Exact)** for the full ~80+ trial average.")
         top_k = st.slider("Top-K candidates", 1, 10, 5, key="bench_topk")
 
-    raw = np.asarray(eeg[rows], dtype=np.float32)
-    ks = np.array([sess_idx[s] for s in mapping["session"].values[rows]])
-    whitened = nv.whiten(raw, W, ks)                  # per-trial session whitening (shared function)
-    model_input = whitened.mean(axis=0)
-    scores = nv.retrieve(model_input, z_gallery, model)  # shared encoder + retrieval
+    if mode == "All-Repeats (Exact)":
+        if avg_whitened is not None:
+            raw = None
+            model_input = avg_whitened[target]
+        else:
+            raw = np.asarray(eeg[target_rows], dtype=np.float32)
+            ks = np.array([sess_idx[s] for s in mapping["session"].values[target_rows]])
+            model_input = nv.whiten(raw, W, ks).mean(axis=0)
+    else:
+        raw = np.asarray(eeg[rows], dtype=np.float32)
+        ks = np.array([sess_idx[s] for s in mapping["session"].values[rows]])
+        whitened = nv.whiten(raw, W, ks)
+        model_input = whitened.mean(axis=0)
+
+    scores = nv.retrieve(model_input, z_gallery, model)
     order = np.argsort(-scores)
     true_idx = names.index(target)
     true_rank = int(np.where(order == true_idx)[0][0]) + 1
@@ -391,8 +480,12 @@ def render_evaluation_tab():
                         f"<br><span class='nv-sub'>{concept.get(name, '?')}</span>", unsafe_allow_html=True)
 
     with st.expander("Electrophysiology & MVNN Diagnostics"):
-        view = st.radio("Signal", ["Raw scalp EEG", "Whitened EEG (W · x)"], horizontal=True)
-        sig = raw.mean(axis=0) if view.startswith("Raw") else model_input
+        if raw is not None:
+            view = st.radio("Signal", ["Raw scalp EEG", "Whitened EEG (W · x)"], horizontal=True)
+            sig = raw.mean(axis=0) if view.startswith("Raw") else model_input
+        else:
+            st.caption("Showing pre-whitened EEG averaged across all repeats.")
+            sig = model_input
         st.plotly_chart(eeg_figure(sig, "All channels (butterfly)", None), width="stretch")
 
 
@@ -479,18 +572,21 @@ def render_overview_tab():
 
 # ================================================================= TAB: insights
 @st.cache_resource(show_spinner=False)
-def compute_rank_table(ckpt_mtime: float):
+def compute_rank_table(ckpt_mtime: float, src: str):
     """Rank of the true image for every test image (all repeats averaged). Cached per checkpoint."""
     model, _, _ = get_model()
     W, sess_idx = get_mvnn()
     gal = get_gallery()
-    eeg, mapping, names, reps, concept = load_benchmark_data()
+    eeg, mapping, names, reps, concept, avg_whitened, _ = load_benchmark_data(src)
     lookup = get_image_lookup()
     names = [n for n in names if n in lookup] if lookup else list(names)
     pos = {n: i for i, n in enumerate(gal.names)}
     names = [n for n in names if n in pos]
     z_gallery = gal.z[np.array([pos[n] for n in names])].cpu().numpy()
-    epochs = averaged_whitened_epochs(eeg, mapping["session"].values, reps, names, W, sess_idx)
+    if avg_whitened is not None:
+        epochs = np.stack([avg_whitened[n] for n in names], axis=0)
+    else:
+        epochs = averaged_whitened_epochs(eeg, mapping["session"].values, reps, names, W, sess_idx)
     return rank_table(epochs, names, z_gallery, lambda x: nv.embed_eeg_batch(x, model), concept)
 
 
@@ -516,17 +612,17 @@ def render_insights_tab():
 
     st.divider()
     st.markdown("#### How every test image fares")
-    if not (EEG_PATH.exists() and MAPPING_PATH.exists()):
-        st.info("Needs data/test_eeg.npy and data/test_trial_image_mapping.csv "
-                "(scripts/export_app_artifacts.py --with-test-data).")
+    src = benchmark_source()
+    if src is None:
+        st.info("Needs data/test_eeg.npy + mapping CSV, or data/benchmark_lite.npz + data/test_images/.")
         return
     if st.session_state.get("insights") is None:
-        st.caption("Encodes the averaged EEG of all 200 test images (about 10-60 s on a CPU, once per session).")
+        st.caption("Encodes the averaged EEG of all 200 test images (once per session).")
         if not st.button("Analyse all test images", type="primary"):
             return
         try:
             with st.spinner("Averaging and encoding the EEG of every test image..."):
-                st.session_state["insights"] = compute_rank_table(nv.CKPT_PATH.stat().st_mtime)
+                st.session_state["insights"] = compute_rank_table(nv.CKPT_PATH.stat().st_mtime, src)
         except Exception as e:
             st.error(f"Could not compute insights: {type(e).__name__}: {e}")
             return

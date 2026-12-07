@@ -1,0 +1,15 @@
+.git/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/
+data/test_eeg.npy
+checkpoints/
+results/
+artifacts_export/
+kaggle_upload/
+*.log
+.env
+.env.*
