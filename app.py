@@ -45,6 +45,26 @@ MAPPING_PATH = DATA / "test_trial_image_mapping.csv"
 IMAGE_DIR = DATA / "test_images"
 
 st.set_page_config(page_title="NeuroVision", page_icon="🧠", layout="wide")
+
+ASSETS_URL = "https://github.com/nikshithreddy-arch/NeuroVesion_1/releases/download/v1.0-assets/neurovision_assets.zip"
+INSIGHTS_CACHE_PATH = ARTIFACTS / "insights_rank_table.csv"
+
+
+def ensure_runtime_assets() -> None:
+    if (ARTIFACTS / "best.pt").exists() and (DATA / "benchmark_lite.npz").exists():
+        return
+    import urllib.request
+    import zipfile
+    tmp_zip = ROOT / ".neurovision_assets.zip"
+    with st.spinner("First-time setup: downloading NeuroVision runtime assets (~83 MB)..."):
+        urllib.request.urlretrieve(ASSETS_URL, tmp_zip)
+        with zipfile.ZipFile(tmp_zip, "r") as zf:
+            zf.extractall(ROOT)
+        tmp_zip.unlink(missing_ok=True)
+
+
+ensure_runtime_assets()
+
 st.markdown(
     """
     <style>
@@ -616,6 +636,8 @@ def render_insights_tab():
     if src is None:
         st.info("Needs data/test_eeg.npy + mapping CSV, or data/benchmark_lite.npz + data/test_images/.")
         return
+    if st.session_state.get("insights") is None and INSIGHTS_CACHE_PATH.exists():
+        st.session_state["insights"] = pd.read_csv(INSIGHTS_CACHE_PATH)
     if st.session_state.get("insights") is None:
         st.caption("Encodes the averaged EEG of all 200 test images (once per session).")
         if not st.button("Analyse all test images", type="primary"):
