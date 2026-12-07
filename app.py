@@ -16,6 +16,10 @@ artifacts/gallery_features.npz, artifacts/test_metrics_signal_averaged.json
 
 from __future__ import annotations
 
+import os
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 import hashlib
 import json
 import sys
@@ -136,7 +140,7 @@ def get_image_lookup():
             if p.is_file() and p.suffix.lower() in {".jpg", ".jpeg", ".png"}}
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=60, ttl=600)
 def load_thumb(path: str, size: int = 384):
     im = Image.open(path).convert("RGB")
     im.thumbnail((size, size))
