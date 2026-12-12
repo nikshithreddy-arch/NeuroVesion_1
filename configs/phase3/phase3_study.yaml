@@ -1,0 +1,69 @@
+# Phase 3 Controlled Study - 8 Unique Configurations x 3 Seeds = 24 Runs
+# C0 (seed=42) is the pilot run (run 1 of 24), followed by the remaining 23 runs.
+
+study: phase3_controlled_study
+base_config: configs/phase1_repro.yaml
+reference: C0_conformer_anchor
+seeds: [42, 123, 2026]
+cache_root: data/emb
+requires: [torch_geometric, mne]
+
+caches:
+  b32q: {clip_model: ViT-B-32, clip_pretrained: openai, quickgelu: true}
+
+common:
+  dataset.processed_dir: data/processed_wide
+  dataset.embeddings_dir: "@cache:b32q"
+  vision.features: both
+  vision.image_head: linear
+  preprocessing.mvnn.enabled: true
+  preprocessing.mvnn.shrinkage: auto
+  preprocessing.mvnn.seed: 0
+  preprocessing.view: {tmin: -0.1, tmax: 0.8, channels: all, normalization: trial_zscore}
+  training.val_split: concept
+  training.split_seed: 42
+  training.augment_noise_std: 0.05
+  training.augment_max_shift: 25
+  training.augment_channel_drop_p: 0.5
+  eeg_model.conformer.dropout: 0.5
+  retrieval.eval_seed: 42
+
+variants:
+  - name: C0_conformer_anchor
+    overrides:
+      eeg_model.encoder_type: conformer
+
+  - name: A1_eegnet
+    overrides:
+      eeg_model.encoder_type: eegnet
+      eeg_model.dropout: 0.25
+
+  - name: A3_gnn_conformer
+    overrides:
+      eeg_model.encoder_type: gnn_conformer
+
+  - name: B1_clip_only
+    overrides:
+      eeg_model.encoder_type: conformer
+      vision.features: clip
+
+  - name: B2_dino_only
+    overrides:
+      eeg_model.encoder_type: conformer
+      vision.features: dino
+
+  - name: C2_mlp_head
+    overrides:
+      eeg_model.encoder_type: conformer
+      vision.image_head: mlp
+
+  - name: D2_mvnn_fixed_005
+    overrides:
+      eeg_model.encoder_type: conformer
+      preprocessing.mvnn.enabled: true
+      preprocessing.mvnn.shrinkage: 0.05
+
+  - name: D3_no_mvnn
+    overrides:
+      eeg_model.encoder_type: conformer
+      preprocessing.mvnn.enabled: false

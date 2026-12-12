@@ -26,11 +26,14 @@ from __future__ import annotations
 import argparse
 import copy
 import csv
+import hashlib
 import json
 import math
 import re
+import subprocess
+import sys
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -186,6 +189,7 @@ def mvnn_settings(cfg: Any) -> Dict[str, Any]:
         "enabled": bool(m.get("enabled", False)),
         "shrinkage": m.get("shrinkage", "auto"),
         "max_epochs_per_session": m.get("max_epochs_per_session", 3000),
+        "seed": int(m.get("seed", (cfg.get("training") or {}).get("mvnn_seed", 0))),
     }
 
 
@@ -198,7 +202,7 @@ def fit_mvnn_for_run(cfg: Any, eeg: Any, meta: pd.DataFrame, train_idx: np.ndarr
     mask[train_idx] = True
     t0 = time.time()
     mats = fit_groups(eeg, meta["mvnn_group"].astype(str).tolist(), mask, s["shrinkage"],
-                      s["max_epochs_per_session"], int(cfg.get("seed", 42)))
+                      s["max_epochs_per_session"], int(s["seed"]))
     logger.info(f"MVNN fitted for {len(mats)} session(s) on training trials only ({time.time() - t0:.1f}s).")
     return mats
 
@@ -434,15 +438,128 @@ def train_model(
             "last_checkpoint": last_path, "out_dir": out_dir}
 
 
+def _sha256_file(path: Path) -> Optional[str]:
+    if not path.exists() or not path.is_file():
+        return None
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _git_info(repo_dir: Path) -> Dict[str, Any]:
+    info: Dict[str, Any] = {"commit": None, "dirty": None}
+    try:
+        rc = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo_dir, text=True, capture_output=True, timeout=10)
+        if rc.returncode == 0:
+            info["commit"] = rc.stdout.strip()
+        st = subprocess.run(["git", "status", "--porcelain"], cwd=repo_dir, text=True, capture_output=True, timeout=10)
+        if st.returncode == 0:
+            info["dirty"] = bool(st.stdout.strip())
+    except Exception:
+        pass
+    return info
+
+
+def resolve_manifest_paths(cfg: Any) -> List[Path]:
+    """Resolve the exact per-session train/test manifest CSV paths loaded by load_processed_split."""
+    ds = cfg.get("dataset") or {}
+    proc_dir = Path(ds.get("processed_dir", ""))
+    subjects = ds.get("subjects") or ([ds["subject"]] if ds.get("subject") else [])
+    paths: List[Path] = []
+    for split in ("train", "test"):
+        for sub in subjects:
+            for ses in resolve_sessions(ds, sub, split):
+                meta_path = proc_dir / f"{sub}_{ses}_{split}_meta.csv"
+                if not meta_path.exists():
+                    raise FileNotFoundError(f"Required dataset manifest not found: {meta_path}")
+                paths.append(meta_path)
+    if not paths:
+        raise FileNotFoundError(f"No dataset manifests resolved from processed_dir={proc_dir}")
+    return paths
+
+
+def collect_provenance(
+    cfg: Any,
+    training_seed: int,
+    split_seed: int,
+    mvnn_seed: int,
+    eval_seed: int,
+    synthetic: bool = False,
+    repo_root: Optional[Path] = None,
+    git_info: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Collect reproducibility metadata and artifact SHA-256 hashes for a run."""
+    root = repo_root or Path(__file__).resolve().parents[2]
+    git = git_info if git_info is not None else _git_info(root)
+    cuda_avail = torch.cuda.is_available()
+
+    hashes: Dict[str, Any] = {
+        "eval_retrieval_py": _sha256_file(root / "src/evaluation/retrieval.py"),
+        "eval_signal_averaged_py": _sha256_file(root / "src/evaluation/signal_averaged.py"),
+        "dataset_manifests": {},
+        "visual_feature_cache": {},
+    }
+    if not synthetic:
+        for mf in resolve_manifest_paths(cfg):
+            hashes["dataset_manifests"][mf.name] = {
+                "path": str(mf),
+                "sha256": _sha256_file(mf),
+            }
+        ds = cfg.get("dataset") or {}
+        emb_dir = Path(ds.get("embeddings_dir", ""))
+        for fn in ("image_features.npz", "image_metadata.csv"):
+            fp = emb_dir / fn
+            if not fp.exists():
+                raise FileNotFoundError(f"Required visual feature cache file not found: {fp}")
+            hashes["visual_feature_cache"][fn] = {
+                "path": str(fp),
+                "sha256": _sha256_file(fp),
+            }
+        opt_info = emb_dir / "cache_info.json"
+        if opt_info.exists():
+            hashes["visual_feature_cache"]["cache_info.json"] = {
+                "path": str(opt_info),
+                "sha256": _sha256_file(opt_info),
+            }
+
+    return {
+        "timestamp_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "git_commit": git["commit"],
+        "git_dirty": git["dirty"],
+        "python_version": sys.version.split()[0],
+        "torch_version": torch.__version__,
+        "cuda_available": cuda_avail,
+        "cuda_version": torch.version.cuda if cuda_avail else None,
+        "gpu_model": torch.cuda.get_device_name(0) if cuda_avail else None,
+        "seeds": {
+            "training_seed": int(training_seed),
+            "split_seed": int(split_seed),
+            "mvnn_seed": int(mvnn_seed),
+            "eval_seed": int(eval_seed),
+        },
+        "determinism": {
+            "cudnn_deterministic": bool(torch.backends.cudnn.deterministic),
+            "cudnn_benchmark": bool(torch.backends.cudnn.benchmark),
+            "deterministic_algorithms": bool(torch.are_deterministic_algorithms_enabled()),
+        },
+        "hashes": hashes,
+    }
+
 def run_training(cfg: Any, synthetic: bool = False) -> Dict[str, Any]:
     """Full pipeline: load data -> split by image -> (MVNN) -> train -> evaluate best checkpoint on test set."""
     from src.evaluation.signal_averaged import evaluate_signal_averaged
 
+    initial_git = _git_info(Path(__file__).resolve().parents[2])
     set_seed(int(cfg.get("seed", 42)))
     run_name = cfg["training"].get("run_name") or f"{cfg['eeg_model']['encoder_type']}_{datetime.now():%Y%m%d_%H%M%S}"
     ckpt_dir = Path(cfg["training"]["checkpoint_dir"]) / run_name
     res_dir = Path(cfg["retrieval"]["results_dir"]) / run_name
     seed = int(cfg.get("seed", 42))
+    split_seed = int((cfg.get("training") or {}).get("split_seed", 42))
+    mvnn_seed = int(mvnn_settings(cfg)["seed"])
+    eval_seed = int((cfg.get("retrieval") or {}).get("eval_seed", (cfg.get("training") or {}).get("eval_seed", 42)))
 
     if synthetic:
         from src.data.synthetic import make_synthetic_alignment_data
@@ -475,7 +592,7 @@ def run_training(cfg: Any, synthetic: bool = False) -> Dict[str, Any]:
             raise ValueError("training.val_split: concept needs a 'category_name' column in the processed metadata.")
         groups = train_meta["category_name"].astype(str).tolist()
     tr_idx, va_idx = split_by_stimulus(train_meta["stimulus_id"].astype(str).tolist(),
-                                       float(cfg["training"]["val_fraction"]), seed, groups)
+                                       float(cfg["training"]["val_fraction"]), split_seed, groups)
     logger.info(f"Validation split: by {val_split}")
 
     mvnn = None
@@ -505,11 +622,17 @@ def run_training(cfg: Any, synthetic: bool = False) -> Dict[str, Any]:
     test_metrics = evaluate_retrieval(model, test_ds, cache, ks, device)
     sig = evaluate_signal_averaged(model, test_ds, cache, ks, device,
                                    k_curve=tuple(cfg["retrieval"].get("k_curve", (1, 2, 5, 10, 20, 40))),
-                                   n_draws=int(cfg["retrieval"].get("n_draws", 10)), seed=seed)
+                                   n_draws=int(cfg["retrieval"].get("n_draws", 10)), seed=eval_seed)
     res_dir.mkdir(parents=True, exist_ok=True)
     with open(res_dir / "test_metrics.json", "w", encoding="utf-8") as f:
         json.dump({"run_name": run_name, "best_epoch": result["best_epoch"], "metrics": test_metrics,
                    "signal_averaged": sig}, f, indent=2)
+    prov = collect_provenance(cfg, training_seed=seed, split_seed=split_seed, mvnn_seed=mvnn_seed,
+                              eval_seed=eval_seed, synthetic=synthetic, git_info=initial_git)
+    for target_dir in (ckpt_dir, res_dir):
+        target_dir.mkdir(parents=True, exist_ok=True)
+        with open(target_dir / "provenance.json", "w", encoding="utf-8") as f:
+            json.dump(prov, f, indent=2)
     logger.info("TEST " + " | ".join(f"{k}={v:.4f}" for k, v in test_metrics.items() if k.startswith("e2i_") and ("recall" in k or "mrr" in k)))
     logger.info("TEST signal-averaged " + " | ".join(f"{k}={v:.4f}" for k, v in sig["all_repeats"].items() if "recall" in k or k == "median_rank"))
     result["test_metrics"] = test_metrics
