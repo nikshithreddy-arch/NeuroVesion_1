@@ -336,6 +336,19 @@ def _set_target(name: str):
     st.session_state["target_sel"] = name
 
 
+def _map_sessions(series, sess_idx):
+    norm_idx = {str(k).split('/', 1)[-1]: int(v) for k, v in sess_idx.items()}
+    norm_idx.update({str(k): int(v) for k, v in sess_idx.items()})
+    out = []
+    for s in series:
+        sv = str(s)
+        idx = norm_idx.get(sv, norm_idx.get(sv.split('/', 1)[-1]))
+        if idx is None:
+            raise KeyError(f'Session {sv!r} not found in MVNN keys {list(sess_idx.keys())}')
+        out.append(idx)
+    return np.asarray(out, dtype=np.int64)
+
+
 def render_evaluation_tab():
     src = benchmark_source()
     if src is None:
@@ -460,11 +473,11 @@ def render_evaluation_tab():
             model_input = avg_whitened[target]
         else:
             raw = np.asarray(eeg[target_rows], dtype=np.float32)
-            ks = np.array([sess_idx[s] for s in mapping["session"].values[target_rows]])
+            ks = _map_sessions(mapping["session"].values[target_rows], sess_idx)
             model_input = nv.whiten(raw, W, ks).mean(axis=0)
     else:
         raw = np.asarray(eeg[rows], dtype=np.float32)
-        ks = np.array([sess_idx[s] for s in mapping["session"].values[rows]])
+        ks = _map_sessions(mapping["session"].values[rows], sess_idx)
         whitened = nv.whiten(raw, W, ks)
         model_input = whitened.mean(axis=0)
 
@@ -691,7 +704,7 @@ def render_insights_tab():
 # ================================================================= main
 st.title("🧠 NeuroVision")
 st.markdown("<div class='nv-tag'>Decoding which image a person is looking at from their EEG · THINGS-EEG2 · "
-            "EEG Conformer + CLIP/DINOv2 · MVNN whitening</div>", unsafe_allow_html=True)
+            "EEG Conformer (Step 3, s42) + CLIP/DINOv2 · MVNN whitening</div>", unsafe_allow_html=True)
 tab_over, tab_infer, tab_eval, tab_ins = st.tabs(["Overview", "Try it: upload EEG", "Benchmark explorer", "Insights"])
 with tab_over:
     render_overview_tab()

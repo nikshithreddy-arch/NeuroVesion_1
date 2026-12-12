@@ -15,6 +15,19 @@ import numpy as np
 import pandas as pd
 
 
+def _resolve_session_indices(sessions_arr, sess_idx):
+    lookup = {str(k).split('/')[-1]: int(v) for k, v in sess_idx.items()}
+    lookup.update({str(k): int(v) for k, v in sess_idx.items()})
+    idxs = []
+    for s in sessions_arr:
+        sv = str(s)
+        val = lookup.get(sv, lookup.get(sv.split('/')[-1]))
+        if val is None:
+            raise KeyError(f'Session {sv!r} not found in sess_idx keys {list(sess_idx.keys())}')
+        idxs.append(val)
+    return np.asarray(idxs, dtype=np.int64)
+
+
 def averaged_whitened_epochs(
     eeg, sessions: Sequence[str], groups: Dict[str, np.ndarray], names: Sequence[str],
     W: np.ndarray, sess_idx: Dict[str, int],
@@ -32,7 +45,7 @@ def averaged_whitened_epochs(
     for i, name in enumerate(names):
         rows = np.sort(np.asarray(groups[name]))
         x = np.asarray(eeg[rows], dtype=np.float32)
-        k = np.array([sess_idx[s] for s in sessions[rows]])
+        k = _resolve_session_indices(sessions[rows], sess_idx)
         out[i] = np.matmul(W[k], x).mean(axis=0)
     return out
 
