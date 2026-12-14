@@ -1,0 +1,77 @@
+=== 1. GIT BRANCH, STATUS & LOG VS MASTER ===
+$ git branch -vv  (rc=0)
+* deployment-step3-s42 83e1bd2 Cap OpenMP threads and thumbnail cache to reduce Streamlit Cloud RAM
+  master               83e1bd2 [origin/master] Cap OpenMP threads and thumbnail cache to reduce Streamlit Cloud RAM
+  research-audit       83e1bd2 Cap OpenMP threads and thumbnail cache to reduce Streamlit Cloud RAM
+
+$ git status -sb  (rc=0)
+## deployment-step3-s42
+ M app.py
+ M artifacts/test_metrics_signal_averaged.json
+
+$ git log --oneline master..HEAD  (rc=0)
+
+$ git diff --stat master  (rc=0)
+app.py                                      |  19 +++++-
+ artifacts/test_metrics_signal_averaged.json | 102 ++++++++++++++--------------
+ 2 files changed, 67 insertions(+), 54 deletions(-)
+
+=== 2. CODE DIFF (app.py & src/) ===
+$ git diff master -- app.py src/ scripts/ tests/  (rc=0)
+diff --git a/app.py b/app.py
+index 568be36..7e64d73 100644
+--- a/app.py
++++ b/app.py
+@@ -336,6 +336,19 @@ def _set_target(name: str):
+     st.session_state["target_sel"] = name
+ 
+ 
++def _map_sessions(series, sess_idx):
++    norm_idx = {str(k).split('/', 1)[-1]: int(v) for k, v in sess_idx.items()}
++    norm_idx.update({str(k): int(v) for k, v in sess_idx.items()})
++    out = []
++    for s in series:
++        sv = str(s)
++        idx = norm_idx.get(sv, norm_idx.get(sv.split('/', 1)[-1]))
++        if idx is None:
++            raise KeyError(f'Session {sv!r} not found in MVNN keys {list(sess_idx.keys())}')
++        out.append(idx)
++    return np.asarray(out, dtype=np.int64)
++
++
+ def render_evaluation_tab():
+     src = benchmark_source()
+     if src is None:
+@@ -460,11 +473,11 @@ def render_evaluation_tab():
+             model_input = avg_whitened[target]
+         else:
+             raw = np.asarray(eeg[target_rows], dtype=np.float32)
+-            ks = np.array([sess_idx[s] for s in mapping["session"].values[target_rows]])
++            ks = _map_sessions(mapping["session"].values[target_rows], sess_idx)
+             model_input = nv.whiten(raw, W, ks).mean(axis=0)
+     else:
+         raw = np.asarray(eeg[rows], dtype=np.float32)
+-        ks = np.array([sess_idx[s] for s in mapping["session"].values[rows]])
++        ks = _map_sessions(mapping["session"].values[target_rows], sess_idx)
+         whitened = nv.whiten(raw, W, ks)
+         model_input = whitened.mean(axis=0)
+ 
+@@ -691,7 +704,7 @@ def render_insights_tab():
+ # ================================================================= main
+ st.title("🧠 NeuroVision")
+ st.markdown("<div class='nv-tag'>Decoding which image a person is looking at from their EEG · THINGS-EEG2 · "
+-            "EEG Conformer + CLIP/DINOv2 · MVNN whitening</div>", unsafe_allow_html=True)
++            "EEG Conformer (Step 3, s42) + CLIP/DINOv2 · MVNN whitening</div>", unsafe_allow_html=True)
+ tab_over, tab_infer, tab_eval, tab_ins = st.tabs(["Overview", "Try it: upload EEG", "Benchmark explorer", "Insights"])
+ with tab_over:
+     render_overview_tab()
+
+=== 3. ARTIFACT & BENCHMARK SHA-256 HASHES ===
+  artifacts/best.pt                             |   16.67 MB | 8d2fd2c1927610ba952938151d6c66bb2701ce2e9feb2a6a1dfd12d529769cd3
+  artifacts/mvnn_whitening.npz                  |    0.06 MB | 870fb930c5923b24fa079006a71ebdcc3913796c387c7da21002bed98c66d30e
+  artifacts/gallery_features.npz                |    0.70 MB | 24ac4b91c80602bff23f408736dfeccdaf1e8bf5de268e6fb239988e347ec784
+  artifacts/test_metrics_signal_averaged.json   |    0.00 MB | 08713c0d17db1017987dfb4abb0369d1411354e99104c9c2c43d80e05f0db470
+  artifacts/insights_rank_table.csv             |    0.02 MB | fe306b26cec172e9c4be82d89679e9b4fa9ceb9fdf16994df14d50039a086bf6
+  data/benchmark_lite.npz                       |   54.13 MB | 5913922bea4a4fc3e0c36a5300cbd9540ae0570e05b3f0a87d9341a374889ae2
+
+=== 4. PYTEST SUITE ===

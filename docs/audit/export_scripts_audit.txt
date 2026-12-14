@@ -1,0 +1,231 @@
+SCRIPTS: ['build_epochs.py', 'cache_features.py', 'check_dataset.py', 'diagnose_training.py', 'evaluate.py', 'export_app_artifacts.py', 'export_benchmark_lite.py', 'inspect_dataset.py', 'make_kaggle_upload.py', 'run_ablation.py']
+
+==================== scripts/export_app_artifacts.py ====================
+  1: """
+  2: Export a repo training run into the files the Streamlit app reads, so the app always shows a
+  3: model that this repository can reproduce (no more notebook-only artifacts).
+  4: 
+  5:     python scripts/export_app_artifacts.py --checkpoint checkpoints/<run>/best.pt \
+  6:         --config configs/phase1_repro.yaml --out artifacts_export
+  7:     # add --with-test-data to also write data/test_eeg.npy + mapping CSV for the Evaluation tab
+  8: 
+  9: Writes to --out:
+ 10:     best.pt                              the checkpoint (copied)
+ 11:     mvnn_whitening.npz                   W per session, keys "ses-XX" (app layout)
+ 12:     gallery_features.npz                 names / dino / clip of the test images
+ 13:     test_metrics_signal_averaged.json    {"run_name", "switches", "all_repeats", "curve"}
+ 14: and with --with-test-data, to --data-out (default data/):
+ 15:     test_eeg.npy                         raw (unwhitened) test epochs (n, 63, 225) - the app whitens
+ 16:     test_trial_image_mapping.csv         session, image_filename, image_concept per row
+ 17: 
+ 18: Review the export, then copy it over artifacts/ yourself (this script never overwrites artifacts/).
+ 19: """
+ 20: 
+ 21: from __future__ import annotations
+ 22: 
+ 23: import argparse
+ 24: import json
+ 25: import re
+ 26: import shutil
+ 27: import sys
+ 28: from pathlib import Path
+ 29: 
+ 30: import numpy as np
+ 31: import pandas as pd
+ 32: 
+ 33: sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+ 34: 
+ 35: from src.data.eeg_dataset import ThingsEEGDataset  # noqa: E402
+ 36: from src.data.mvnn import save_whitening  # noqa: E402
+ 37: from src.evaluation.signal_averaged import evaluate_signal_averaged  # noqa: E402
+ 38: from src.training.train_alignment import load_checkpoint, load_processed_split, resolve_device  # noqa: E402
+ 39: from src.utils.config import load_config  # noqa: E402
+ 40: from src.vision.cache_embeddings import ImageFeatureCache  # noqa: E402
+ 41: 
+ 42: 
+ 43: def concept_name(concept: str) -> str:
+ 44:     """'00012_golf_cart' -> 'golf cart'."""
+ 45:     return re.sub(r"^\d+_", "", str(concept)).replace("_", " ")
+ 46: 
+ 47: 
+ 48: def main() -> None:
+ 49:     ap = argparse.ArgumentParser()
+ 50:     ap.add_argument("--checkpoint", required=True)
+ 51:     ap.add_argument("--config", required=True, help="Data locations (processed_dir, embeddings_dir).")
+ 52:     ap.add_argument("--out", default="artifacts_export")
+ 53:     ap.add_argument("--with-test-data", action="store_true")
+ 54:     ap.add_argument("--data-out", default="data")
+ 55:     ap.add_argument("--n-draws", type=int, default=10)
+ 56:     ap.add_argument("--embeddings-dir", help="Feature cache the model was trained with (e.g. data/emb/b32q); "
+ 57:                                              "default: dataset.embeddings_dir of --config.")
+ 58:     ap.add_argument("--processed-dir", help="Processed epochs (default: dataset.processed_dir of --config).")
+ 59:     args = ap.parse_args()
+ 60: 
+ 61:     out = Path(args.out).resolve()
+ 62:     if out == (Path(__file__).resolve().parents[1] / "artifacts"):
+ 63:         raise SystemExit("Refusing to write into artifacts/ directly; export elsewhere and copy after review.")
+ 64:     out.mkdir(parents=True, exist_ok=True)
+ 65: 
+ 66:     cfg = load_config(args.config)
+ 67:     if args.embeddings_dir:
+ 68:         cfg["dataset"]["embeddings_dir"] = args.embeddings_dir
+ 69:     if args.processed_dir:
+ 70:         cfg["dataset"]["processed_dir"] = args.processed_dir
+ 71:     device = resolve_device(cfg)
+ 72:     model, train_cfg, ckpt = load_checkpoint(args.checkpoint, device)
+ 73:     mvnn = ckpt.get("mvnn")
+ 74:     # Data *locations* come from --config, but the epoch view (window / channels / normalisation)
+ 75:     # must be the one the model was trained with.
+ 76:     cfg["preprocessing"]["view"] = (train_cfg.get("preprocessing") or {}).get("view")
+ 77:     if not mvnn:
+ 78:         raise SystemExit("This checkpoint was trained without MVNN; the app requires whitening matrices.")
+ 79: 
+ 80:     m = train_cfg["eeg_model"]
+ 81:     if (int(m["in_channels"]), int(m["in_samples"])) != (63, 225):
+ 82:         raise SystemExit("The app expects 63 x 225 epochs (-0.1..0.8 s); this run used "
+ 83:                          f"{m['in_channels']} x {m['in_samples']}. Update app.py before exporting it.")
+ 84:     eeg, meta, n_sub = load_processed_split(cfg, "test")
+ 85:     if n_sub != 1:
+ 86:         raise SystemExit("The app shows one subject; set dataset.subjects to a single subject for export.")
+ 87:     sub = meta["subject"].iloc[0]
+ 88: 
+ 89:     # 1. checkpoint + whitening keyed by session name (the app's convention)
+ 90:     shutil.copy2(args.checkpoint, out / "best.pt")
+ 91:     per_session = {g.split("/", 1)[1]: W for g, W in mvnn.items() if g.startswith(f"{sub}/")}
+ 92:     shrink = (train_cfg.get("preprocessing") or {}).get("mvnn", {}).get("shrinkage", "auto")
+ 93:     save_whitening(out / "mvnn_whitening.npz", per_session, shrink)
+ 94: 
+ 95:     # 2. gallery features for the test images, named by original filename
+ 96:     emb = Path(cfg["dataset"]["embeddings_dir"])
+ 97:     cache = ImageFeatureCache(emb / "image_features.npz", emb / "image_metadata.csv")
+ 98:     test_ids = sorted(meta["stimulus_id"].astype(str).unique())
+ 99:     cm = cache.metadata_df.set_index("stimulus_id")
+100:     names = [str(cm.loc[s, "orig_filename"]) for s in test_ids]
+101:     if len(set(names)) != len(names):
+102:         raise SystemExit("Test image filenames are not unique; cannot key the gallery by filename.")
+103:     dino, clip = cache.get_features(test_ids)
+104:     v = train_cfg["vision"]
+105:     if (dino.shape[1], clip.shape[1]) != (int(v.get("dinov2_dim", 384)), int(v.get("clip_dim", 512))):
+106:         raise SystemExit(f"Feature cache {emb} has DINOv2/CLIP sizes {dino.shape[1]}/{clip.shape[1]} but the model "
+107:                          f"expects {v.get('dinov2_dim')}/{v.get('clip_dim')} - pass the cache it was trained with "
+108:                          "(--embeddings-dir).")
+109:     np.savez(out / "gallery_features.npz", names=np.array(names), dino=dino.numpy(), clip=clip.numpy())
+110: 
+111:     # 3. signal-averaged metrics in the app's JSON layout
+112:     ds = ThingsEEGDataset(eeg, meta, whitening=mvnn)
+113:     sig = evaluate_signal_averaged(model, ds, cache, tuple(cfg["retrieval"]["top_k"]), device,
+114:                                    n_draws=args.n_draws, seed=int(cfg.get("seed", 42)))
+115:     t = train_cfg["training"]
+116:     switches = {
+117:         "USE_MVNN": True,
+118:         "TRAIN_AVG_PROB": t.get("train_avg_prob", 0.0),
+119:         "TRAIN_AVG_MAX_K": t.get("train_avg_max_k", 1),
+120:         "LABEL_SMOOTHING": t.get("label_smoothing", 0.0),
+121:         "SPATIAL_DEPTHWISE": (train_cfg["eeg_model"].get("conformer") or {}).get("depthwise_spatial", True),
+122:         "AUGMENT_EEG": t.get("augment_eeg", False),
+123:         "LEARNABLE_TEMPERATURE": t.get("learnable_temperature", False),
+124:     }
+125:     run_name = Path(args.checkpoint).parent.name
+126:     (out / "test_metrics_signal_averaged.json").write_text(json.dumps(
+127:         {"run_name": run_name, "epoch": ckpt.get("epoch"), "n_images": sig["n_images"],
+128:          "min_repeats": sig["min_repeats"], "switches": switches,
+129:          "all_repeats": sig["all_repeats"], "curve": sig["curve"]}, indent=2))
+130:     print(f"Exported app artifacts to {out}")
+131:     print(json.dumps(sig["all_repeats"], indent=2))
+132: 
+133:     # 4. optional: raw test epochs + mapping for the app's Evaluation tab
+134:     if args.with_test_data:
+135:         d = Path(args.data_out); d.mkdir(parents=True, exist_ok=True)
+136:         arr = np.lib.format.open_memmap(d / "test_eeg.npy", mode="w+", dtype=np.float32, shape=(len(meta),) + tuple(eeg.shape[1:]))
+137:         for i in range(len(meta)):
+138:             arr[i] = eeg[i]
+139:         arr.flush()
+140:         fname = dict(zip(test_ids, names))
+141:         concept = {s: concept_name(cm.loc[s, "concept"]) for s in test_ids}
+142:         pd.DataFrame({
+143:             "session": meta["session"].astype(str),
+144:             "image_filename": meta["stimulus_id"].astype(str).map(fname),
+145:             "image_concept": meta["stimulus_id"].astype(str).map(concept),
+146:         }).to_csv(d / "test_trial_image_mapping.csv", index=False)
+147:         print(f"Wrote {len(meta)} test epochs + mapping to {d} (point data/test_images at your stimuli test_images folder).")
+148: 
+149: 
+150: if __name__ == "__main__":
+151:     main()
+
+==================== scripts/export_benchmark_lite.py ====================
+  1: """Export a lightweight (~54 MB) benchmark artifact from data/test_eeg.npy for cloud deployment."""
+  2: 
+  3: from __future__ import annotations
+  4: 
+  5: import sys
+  6: from pathlib import Path
+  7: 
+  8: import numpy as np
+  9: import pandas as pd
+ 10: 
+ 11: ROOT = Path(__file__).resolve().parents[1]
+ 12: sys.path.insert(0, str(ROOT))
+ 13: 
+ 14: from src.inference import pipeline as nv
+ 15: from src.inference.insights import averaged_whitened_epochs
+ 16: 
+ 17: DATA = ROOT / "data"
+ 18: EEG_PATH = DATA / "test_eeg.npy"
+ 19: MAPPING_PATH = DATA / "test_trial_image_mapping.csv"
+ 20: OUT_PATH = DATA / "benchmark_lite.npz"
+ 21: 
+ 22: 
+ 23: def main() -> None:
+ 24:     if not (EEG_PATH.exists() and MAPPING_PATH.exists()):
+ 25:         raise SystemExit("Missing data/test_eeg.npy or data/test_trial_image_mapping.csv.")
+ 26: 
+ 27:     W, sess_idx = nv.load_mvnn()
+ 28:     eeg = np.load(EEG_PATH, mmap_mode="r")
+ 29:     mapping = pd.read_csv(MAPPING_PATH)
+ 30:     mapping["image_filename"] = mapping["image_filename"].astype(str)
+ 31:     mapping["session"] = mapping["session"].astype(str)
+ 32: 
+ 33:     names = list(dict.fromkeys(mapping["image_filename"]))
+ 34:     reps = {f: np.sort(v) for f, v in mapping.groupby("image_filename").indices.items()}
+ 35:     concept_map = mapping.drop_duplicates("image_filename").set_index("image_filename")["image_concept"].to_dict()
+ 36:     concepts = [str(concept_map[n]) for n in names]
+ 37:     full_counts = np.array([len(reps[n]) for n in names], dtype=np.int32)
+ 38: 
+ 39:     # 1. Exact whitened average across all ~80+ repeats per image (200, 63, 225)
+ 40:     avg_whitened = averaged_whitened_epochs(
+ 41:         eeg, mapping["session"].values, reps, names, W, sess_idx
+ 42:     ).astype(np.float32)
+ 43: 
+ 44:     # 2. Stratified subset: 1 real trial per session per image (4 x 200 = 800 trials)
+ 45:     sample_rows = []
+ 46:     for name in names:
+ 47:         rows = reps[name]
+ 48:         seen_sessions = set()
+ 49:         for r in rows:
+ 50:             sess = mapping["session"].iloc[r]
+ 51:             if sess not in seen_sessions:
+ 52:                 seen_sessions.add(sess)
+ 53:                 sample_rows.append(int(r))
+ 54:     sample_rows_arr = np.array(sample_rows, dtype=np.int64)
+ 55: 
+ 56:     sample_eeg = np.asarray(eeg[sample_rows_arr], dtype=np.float32)
+ 57:     sample_image = mapping["image_filename"].values[sample_rows_arr].astype(str)
+ 58:     sample_session = mapping["session"].values[sample_rows_arr].astype(str)
+ 59: 
+ 60:     np.savez(
+ 61:         OUT_PATH,
+ 62:         names=np.asarray(names, dtype=str),
+ 63:         concepts=np.asarray(concepts, dtype=str),
+ 64:         full_counts=full_counts,
+ 65:         avg_whitened=avg_whitened,
+ 66:         sample_eeg=sample_eeg,
+ 67:         sample_image=sample_image,
+ 68:         sample_session=sample_session,
+ 69:     )
+ 70:     size_mb = OUT_PATH.stat().st_size / (1024 * 1024)
+ 71:     print(f"Wrote {OUT_PATH} ({size_mb:.2f} MB) | avg_whitened={avg_whitened.shape} | sample_eeg={sample_eeg.shape}")
+ 72: 
+ 73: 
+ 74: if __name__ == "__main__":
+ 75:     main()

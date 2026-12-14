@@ -1,0 +1,23 @@
+=== 1. CHECKPOINT & BUNDLE AUDIT ===
+  SHA-256: 8d2fd2c1927610ba952938151d6c66bb2701ce2e9feb2a6a1dfd12d529769cd3
+  encoder_type=conformer | image_head=linear | epoch=29 | val_mrr=0.13363079726696014
+  state_dict=4,337,251 | trainable(excl BN+logit_scale)=4,337,169 | BN=81
+  cache_info.json: {
+  "dinov2_model": "dinov2_vits14",
+  "clip_model": "ViT-B-32",
+  "clip_pretrained": "openai",
+  "clip_force_quick_gelu": true,
+  "dinov2_dim": 384,
+  "clip_dim": 512,
+  "n_images": 16740
+}
+
+=== 2. MVNN KEY FORMAT & CONSISTENCY ===
+  bundle mvnn_whitening.npz sessions=[np.str_('sub-01/ses-01'), np.str_('sub-01/ses-02'), np.str_('sub-01/ses-03'), np.str_('sub-01/ses-04')] | shrinkage=-1.0
+  ckpt['mvnn'] keys=['sub-01/ses-01', 'sub-01/ses-02', 'sub-01/ses-03', 'sub-01/ses-04']
+  max abs diff (sub-01/ses-01 vs ckpt['mvnn']): 0.000000e+00
+  max abs diff (sub-01/ses-02 vs ckpt['mvnn']): 0.000000e+00
+  max abs diff (sub-01/ses-03 vs ckpt['mvnn']): 0.000000e+00
+  max abs diff (sub-01/ses-04 vs ckpt['mvnn']): 0.000000e+00
+
+=== 3. LOCAL REPRODUCIBILITY ON repo_master/data/test_eeg.npy ===

@@ -1,0 +1,1274 @@
+
+============================================================================
+## 1. GITHUB RELEASE v1.0-assets AUDIT
+============================================================================
+  Downloading https://github.com/nikshithreddy-arch/NeuroVesion_1/releases/download/v1.0-assets/neurovision_assets.zip ...
+  Release zip size: 83.18 MB
+  Total files in zip: 407
+  artifacts/best.pt (17.49 MB) rel_sha=ea728a6350b3 [SAME]
+  artifacts/gallery_features.npz (0.70 MB) rel_sha=7bc18baf7c84 [SAME]
+  artifacts/mvnn_whitening.npz (0.06 MB) rel_sha=b2faed7b384c [SAME]
+  data/benchmark_lite.npz (54.13 MB) rel_sha=5913922bea4a [SAME]
+  data/sample_eeg.npy (0.05 MB) rel_sha=1636a4d050ef [SAME]
+  data/sample_sailboat_avg.npy (0.05 MB) rel_sha=18f504aa74ed [SAME]
+  data/test_trial_image_mapping.csv (3.99 MB) rel_sha=cd49f0fa521c [SAME]
+
+  --- RELEASE artifacts/best.pt ---
+  Keys: ['model', 'config', 'epoch', 'metrics', 'num_subjects', 'mvnn']
+  Epoch: 42 | Metrics: {'e2i_mrr': 0.12489745020866394}
+  Config:
+{
+  "dataset": {
+    "bids_root": "C:/things_eeg2/sub-01",
+    "stimuli_dir": "C:/things_eeg2/sub-01/stimuli",
+    "stimuli_tsv": "C:/things_eeg2/sub-01/stimuli/stimuli.tsv",
+    "training_zip": null,
+    "training_images_dir": "C:/things_eeg2/sub-01/stimuli/training_images_full",
+    "test_images_dir": "C:/things_eeg2/sub-01/stimuli/test_images",
+    "processed_dir": "/tmp/nv_data/processed_wide",
+    "embeddings_dir": "/kaggle/working/emb/b32q",
+    "splits_dir": "data/splits",
+    "subject": "sub-01",
+    "session": null,
+    "subjects": [
+      "sub-01"
+    ],
+    "sessions": null
+  },
+  "preprocessing": {
+    "original_sfreq": 1000.0,
+    "target_sfreq": 250.0,
+    "filter_low": 0.5,
+    "filter_high": 40.0,
+    "notch_freq": 50.0,
+    "epoch_start": -0.1,
+    "epoch_end": 0.8,
+    "baseline_start": -0.1,
+    "baseline_end": 0.0,
+    "normalization": "trial_zscore",
+    "expected_channels": 63,
+    "mvnn": {
+      "enabled": true,
+      "shrinkage": "auto",
+      "max_epochs_per_session": 3000
+    },
+    "view": {
+      "tmin": -0.1,
+      "tmax": 0.8,
+      "channels": "all",
+      "normalization": "trial_zscore"
+    }
+  },
+  "vision": {
+    "dinov2_model": "dinov2_vits14",
+    "clip_model": "ViT-B-32",
+    "clip_pretrained": "openai",
+    "dinov2_dim": 384,
+    "clip_dim": 512,
+    "fused_dim": 896,
+    "image_embed_dim": 512,
+    "cache_batch_size": 64,
+    "image_head": "linear"
+  },
+  "eeg_model": {
+    "encoder_type": "gnn_conformer",
+    "in_channels": 63,
+    "in_samples": 225,
+    "eeg_rep_dim": 512,
+    "eeg_embed_dim": 512,
+    "temporal_filters": 16,
+    "temporal_kernel_size": 32,
+    "spatial_depth": 2,
+    "separable_filters": 32,
+    "separable_kernel_size": 16,
+    "dropout": 0.25,
+    "conformer": {
+      "d_model": 256,
+      "depth": 4,
+      "num_heads": 8,
+      "ff_mult": 4,
+      "dropout": 0.5,
+      "temporal_filters": 40,
+      "temporal_kernel": 25,
+      "pool_kernel": 25,
+      "pool_stride": 5,
+      "depthwise_spatial": true
+    },
+    "gnn": {
+      "conv_type": "gatv2",
+      "knn": 6,
+      "node_dim": 16,
+      "layers": 2,
+      "heads": 4,
+      "temporal_kernel": 25,
+      "pool_kernel": 15,
+      "pool_stride": 5,
+      "electrodes_tsv": null
+    },
+    "ch_names": [
+      "Fp1",
+      "F3",
+      "F7",
+      "FT9",
+      "FC5",
+      "FC1",
+      "C3",
+      "T7",
+      "TP9",
+      "CP5",
+      "CP1",
+      "Pz",
+      "P3",
+      "P7",
+      "O1",
+      "Oz",
+      "O2",
+      "P4",
+      "P8",
+      "TP10",
+      "CP6",
+      "CP2",
+      "Cz",
+      "C4",
+      "T8",
+      "FT10",
+      "FC6",
+      "FC2",
+      "F4",
+      "F8",
+      "Fp2",
+      "AF7",
+      "AF3",
+      "AFz",
+      "F1",
+      "F5",
+      "FT7",
+      "FC3",
+      "FCz",
+      "C1",
+      "C5",
+      "TP7",
+      "CP3",
+      "P1",
+      "P5",
+      "PO7",
+      "PO3",
+      "POz",
+      "PO4",
+      "PO8",
+      "P6",
+      "P2",
+      "CPz",
+      "CP4",
+      "TP8",
+      "C6",
+      "C2",
+      "FC4",
+      "FT8",
+      "F6",
+      "F2",
+      "AF4",
+      "AF8"
+    ]
+  },
+  "training": {
+    "batch_size": 256,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.003,
+    "epochs": 60,
+    "temperature": 0.07,
+    "symmetric_loss": true,
+    "patience": 15,
+    "checkpoint_dir": "/kaggle/working/checkpoints/step4_architectures",
+    "num_workers": 3,
+    "device": "cpu",
+    "device_auto": true,
+    "mixed_precision": true,
+    "val_fraction": 0.05,
+    "val_split": "concept",
+    "monitor": "e2i_mrr",
+    "grad_clip": 1.0,
+    "run_name": "gnn_conformer_s42",
+    "warmup_epochs": 4,
+    "label_smoothing": 0.1,
+    "learnable_temperature": false,
+    "ema_decay": 0.0,
+    "train_avg_prob": 0.5,
+    "train_avg_max_k": 4,
+    "augment_eeg": true,
+    "augment_noise_std": 0.05,
+    "augment_max_shift": 25,
+    "augment_channel_drop_p": 0.5,
+    "augment_channel_drop_frac": 0.1
+  },
+  "subject_adversarial": {
+    "enabled": false,
+    "weight": 0.1,
+    "lambda_max": 1.0
+  },
+  "retrieval": {
+    "top_k": [
+      1,
+      5,
+      10
+    ],
+    "similarity_metric": "cosine",
+    "results_dir": "/kaggle/working/results/step4_architectures",
+    "k_curve": [
+      1,
+      2,
+      5,
+      10,
+      20,
+      40
+    ],
+    "n_draws": 10
+  },
+  "seed": 42
+}
+  StateDict: total=4,552,562 | non-BN=4,552,529 | BN=33
+    logit_scale: ()
+    eeg_head.net.0.weight: (512,)
+    eeg_head.net.0.bias: (512,)
+    eeg_head.net.1.weight: (512, 512)
+    eeg_head.net.1.bias: (512,)
+    eeg_head.net.4.weight: (512, 512)
+    eeg_head.net.4.bias: (512,)
+    image_head.net.0.weight: (896,)
+    image_head.net.0.bias: (896,)
+    image_head.net.1.weight: (512, 896)
+    image_head.net.1.bias: (512,)
+
+  Release mvnn sessions: [np.str_('ses-01'), np.str_('ses-02'), np.str_('ses-03'), np.str_('ses-04')] | shrinkage=0.05
+  Release MVNN vs release ckpt['mvnn'] sub-01/ses-01: max_diff=2.534507e+00
+  Release MVNN vs release ckpt['mvnn'] sub-01/ses-02: max_diff=2.682384e+00
+  Release MVNN vs release ckpt['mvnn'] sub-01/ses-03: max_diff=2.620452e+00
+  Release MVNN vs release ckpt['mvnn'] sub-01/ses-04: max_diff=2.268393e+00
+
+============================================================================
+## 2. repo_master/src/models/ & app.py LOADER
+============================================================================
+  src/models/__init__.py (1208 bytes)
+  src/models/aligner.py (3335 bytes)
+  src/models/eeg_conformer.py (3679 bytes)
+  src/models/eeg_encoder.py (3037 bytes)
+  src/models/eegnet_encoder.py (5007 bytes)
+  src/models/projection_head.py (1088 bytes)
+  src/models/spatial_gnn.py (8957 bytes)
+  src/models/subject_adversary.py (2496 bytes)
+
+--- repo_master/app.py L70..225 ---
+ 70: ensure_runtime_assets()
+ 71: 
+ 72: st.markdown(
+ 73:     """
+ 74:     <style>
+ 75:     .nv-badge {display:inline-block; padding: 0.15rem 0.6rem; border-radius: 999px;
+ 76:                font-weight: 700; font-size: 0.85rem; color: white;}
+ 77:     .nv-ok {background: #16a34a;} .nv-bad {background: #dc2626;} .nv-rank {background: #4b5563;}
+ 78:     .nv-true {background: #2563eb;}
+ 79:     .nv-sub {opacity: 0.75; font-size: 0.85rem;}
+ 80:     .nv-flow {text-align:center; opacity:0.8; font-size:0.9rem; padding:0.4rem 0;}
+ 81:     .nv-step {border:1px solid rgba(128,128,128,0.25); border-radius:12px; padding:0.9rem 1rem; height:100%;}
+ 82:     .nv-step .num {font-size:0.75rem; font-weight:700; letter-spacing:0.08em; opacity:0.6;}
+ 83:     .nv-step .ttl {font-size:1.05rem; font-weight:700; margin:0.15rem 0 0.35rem 0;}
+ 84:     .nv-step .txt {font-size:0.88rem; opacity:0.85; line-height:1.4;}
+ 85:     .nv-tag {font-size:0.85rem; opacity:0.75; margin-top:-0.6rem;}
+ 86:     .block-container {padding-top: 2.2rem;}
+ 87: 
+ 88:     /* ---- bigger tab bar ---- */
+ 89:     .stTabs [data-baseweb="tab-list"] {gap: 2.2rem; border-bottom: 1px solid #E5E7EB;}
+ 90:     .stTabs [data-baseweb="tab"] {height: 3.4rem; padding: 0 0.2rem;}
+ 91:     .stTabs [data-baseweb="tab"] p,
+ 92:     .stTabs [data-baseweb="tab"] [data-testid="stMarkdownContainer"] p {
+ 93:         font-size: 1.25rem; font-weight: 600;
+ 94:     }
+ 95:     .stTabs [data-baseweb="tab-highlight"] {height: 3px;}
+ 96:     </style>
+ 97:     """,
+ 98:     unsafe_allow_html=True,
+ 99: )
+100: 
+101: 
+102: # ----------------------------------------------------------------- cached loaders (shared pipeline)
+103: @st.cache_resource(show_spinner="Loading NeuroVision model...")
+104: def get_model():
+105:     return nv.load_model()
+106: 
+107: 
+108: @st.cache_resource(show_spinner="Loading whitening matrices...")
+109: def get_mvnn():
+110:     return nv.load_mvnn()
+111: 
+112: 
+113: @st.cache_resource(show_spinner="Loading gallery embeddings...")
+114: def get_gallery():
+115:     model, _, _ = get_model()
+116:     return nv.load_gallery(model)
+117: 
+118: 
+119: @st.cache_data
+120: def load_metrics():
+121:     if not METRICS_PATH.exists():
+122:         return {}
+123:     data = json.loads(METRICS_PATH.read_text())
+124:     out = dict(data.get("all_repeats", data))
+125:     if "min_repeats" in data:
+126:         out["min_repeats"] = data["min_repeats"]
+127:     return out
+128: 
+129: 
+130: @st.cache_data
+131: def load_metrics_raw() -> dict:
+132:     return json.loads(METRICS_PATH.read_text()) if METRICS_PATH.exists() else {}
+133: 
+134: 
+135: @st.cache_resource(show_spinner=False)
+136: def get_image_lookup():
+137:     if not IMAGE_DIR.exists():
+138:         return {}
+139:     return {p.name: p for p in IMAGE_DIR.rglob("*")
+140:             if p.is_file() and p.suffix.lower() in {".jpg", ".jpeg", ".png"}}
+141: 
+142: 
+143: @st.cache_data(show_spinner=False, max_entries=60, ttl=600)
+144: def load_thumb(path: str, size: int = 384):
+145:     im = Image.open(path).convert("RGB")
+146:     im.thumbnail((size, size))
+147:     return im
+148: 
+149: 
+150: def benchmark_source() -> str | None:
+151:     if EEG_PATH.exists() and MAPPING_PATH.exists() and IMAGE_DIR.exists():
+152:         return "full"
+153:     if LITE_PATH.exists() and IMAGE_DIR.exists():
+154:         return "lite"
+155:     return None
+156: 
+157: 
+158: @st.cache_resource(show_spinner="Loading EEG data and mapping...")
+159: def load_benchmark_data(source: str):
+160:     if source == "full":
+161:         eeg = np.load(EEG_PATH, mmap_mode="r")
+162:         mapping = pd.read_csv(MAPPING_PATH)
+163:         missing = {"session", "image_filename", "image_concept"} - set(mapping.columns)
+164:         if missing:
+165:             raise ValueError(f"{MAPPING_PATH.name} is missing columns: {missing}")
+166:         if len(mapping) != len(eeg):
+167:             raise ValueError(f"Row mismatch: {len(mapping)} mapping rows vs {len(eeg)} EEG trials")
+168:         mapping["image_filename"] = mapping["image_filename"].astype(str)
+169:         mapping["session"] = mapping["session"].astype(str)
+170:         gallery_names = list(dict.fromkeys(mapping["image_filename"]))
+171:         reps = {f: np.sort(v) for f, v in mapping.groupby("image_filename").indices.items()}
+172:         concept = mapping.drop_duplicates("image_filename").set_index("image_filename")["image_concept"].to_dict()
+173:         full_counts = {f: len(v) for f, v in reps.items()}
+174:         return eeg, mapping, gallery_names, reps, concept, None, full_counts
+175: 
+176:     z = np.load(LITE_PATH, allow_pickle=True)
+177:     gallery_names = [str(s) for s in z["names"]]
+178:     concepts = [str(s) for s in z["concepts"]]
+179:     concept = dict(zip(gallery_names, concepts))
+180:     full_counts = {n: int(c) for n, c in zip(gallery_names, z["full_counts"])}
+181:     avg_whitened = {n: z["avg_whitened"][i] for i, n in enumerate(gallery_names)}
+182:     eeg = z["sample_eeg"]
+183:     sample_img = [str(s) for s in z["sample_image"]]
+184:     sample_sess = [str(s) for s in z["sample_session"]]
+185:     mapping = pd.DataFrame({
+186:         "session": sample_sess,
+187:         "image_filename": sample_img,
+188:         "image_concept": [concept[n] for n in sample_img],
+189:     })
+190:     reps = {f: np.sort(v) for f, v in mapping.groupby("image_filename").indices.items()}
+191:     return eeg, mapping, gallery_names, reps, concept, avg_whitened, full_counts
+192: 
+193: 
+194: # ----------------------------------------------------------------- plots
+195: def eeg_figure(x: np.ndarray, view: str, channel: int | None) -> go.Figure:
+196:     t = T_START_MS + np.arange(x.shape[1]) * 1000.0 / SFREQ
+197:     fig = go.Figure()
+198:     if view == "Single channel":
+199:         fig.add_trace(go.Scatter(x=t, y=x[channel], mode="lines", name=f"Channel {channel + 1}"))
+200:     elif view == "All channels (butterfly)":
+201:         for ch in range(x.shape[0]):
+202:             fig.add_trace(go.Scattergl(x=t, y=x[ch], mode="lines", line=dict(width=0.8), opacity=0.5,
+203:                                        showlegend=False, hovertemplate=f"ch {ch + 1}<br>%{{x:.0f}} ms: %{{y:.2f}}<extra></extra>"))
+204:         fig.add_trace(go.Scatter(x=t, y=x.std(axis=0), mode="lines", line=dict(width=2.5, color="black"),
+205:                                  name="Global field power"))
+206:     else:  # average
+207:         fig.add_trace(go.Scatter(x=t, y=x.mean(axis=0), mode="lines", name="Mean across channels"))
+208:         fig.add_trace(go.Scatter(x=t, y=x.std(axis=0), mode="lines", line=dict(dash="dot"),
+209:                                  name="Global field power (std across channels)"))
+210:     fig.add_vline(x=0, line_dash="dash", line_color="red", annotation_text="stimulus onset")
+211:     fig.update_layout(title="EEG Signal", height=340, margin=dict(l=10, r=10, t=50, b=10),
+212:                       xaxis_title="Time (ms)", yaxis_title="Amplitude (a.u.)",
+213:                       legend=dict(orientation="h", y=1.02, x=1, xanchor="right"))
+214:     return fig
+215: 
+216: 
+217: # ================================================================= TAB 1: upload inference
+218: def render_inference_tab():
+219:     st.markdown("Upload a processed EEG epoch and NeuroVision retrieves the visual concepts from its "
+220:                 "200-image THINGS gallery whose representation is closest to the EEG representation.")
+221:     st.info("NeuroVision estimates visual concepts associated with the EEG representation. "
+222:             "It does not decode unrestricted thoughts.")
+223: 
+224:     try:
+225:         model, best_epoch, _ = get_model()
+
+============================================================================
+## 3. preprocessing.py (L180..end) & src/models/ CODE
+============================================================================
+--- src/data/preprocessing.py L180..end ---
+180:         onset_sec = float(row["onset"])
+181:         start_sample = int(round((onset_sec + epoch_start) * sfreq))
+182:         end_sample = start_sample + epoch_samples
+183: 
+184:         # Boundary validation
+185:         if start_sample < 0 or end_sample > total_time_samples:
+186:             continue
+187: 
+188:         trial_slice = raw_data[:, start_sample:end_sample].copy()  # (63, epoch_samples)
+189: 
+190:         if trial_slice.shape[1] != epoch_samples:
+191:             continue
+192: 
+193:         # Baseline subtraction
+194:         if baseline_offset_end > baseline_offset_start >= 0:
+195:             b_slice = trial_slice[:, baseline_offset_start:baseline_offset_end]
+196:             baseline_mean = np.mean(b_slice, axis=-1, keepdims=True)
+197:             trial_slice -= baseline_mean
+198: 
+199:         # Normalization
+200:         if normalization == "trial_zscore":
+201:             ch_mean = np.mean(trial_slice, axis=-1, keepdims=True)
+202:             ch_std = np.std(trial_slice, axis=-1, keepdims=True)
+203:             # Avoid divide-by-zero on flat channels
+204:             ch_std = np.where(ch_std < 1e-8, 1.0, ch_std)
+205:             trial_slice = (trial_slice - ch_mean) / ch_std
+206: 
+207:         # Check for NaN / Inf
+208:         if np.isnan(trial_slice).any() or np.isinf(trial_slice).any():
+209:             continue
+210: 
+211:         extracted_epochs.append(trial_slice)
+212:         valid_indices.append(idx)
+213: 
+214:     if not extracted_epochs:
+215:         raise ValueError("No valid epochs could be extracted from recording.")
+216: 
+217:     epochs_array = np.stack(extracted_epochs, axis=0).astype(np.float32)
+218:     retained_df = df_trials.iloc[valid_indices].copy().reset_index(drop=True)
+219:     retained_df["epoch_idx"] = np.arange(len(retained_df))
+220: 
+221:     return epochs_array, retained_df
+
+--- src/models/__init__.py ---
+  1: """EEG architectures and projection heads for NeuroVision."""
+  2: 
+  3: from src.models.aligner import NeuroVisionModel, build_model
+  4: from src.models.eeg_conformer import EEGConformerEncoder, TemporalTransformer
+  5: from src.models.eeg_encoder import ENCODER_TYPES, build_eeg_encoder
+  6: from src.models.eegnet_encoder import EEGNetEncoder
+  7: from src.models.projection_head import EEGProjectionHead
+  8: from src.models.subject_adversary import GradientReversal, SubjectClassifier, dann_lambda
+  9: 
+ 10: _GNN_NAMES = ("GNNConformerEncoder", "SpatialGraphEncoder", "build_electrode_graph")
+ 11: 
+ 12: 
+ 13: def __getattr__(name):
+ 14:     # torch_geometric is only needed for the GNN encoder, so import it on first use.
+ 15:     if name in _GNN_NAMES:
+ 16:         from src.models import spatial_gnn
+ 17:         return getattr(spatial_gnn, name)
+ 18:     raise AttributeError(f"module 'src.models' has no attribute '{name}'")
+ 19: 
+ 20: 
+ 21: __all__ = [
+ 22:     "EEGNetEncoder",
+ 23:     "EEGConformerEncoder",
+ 24:     "TemporalTransformer",
+ 25:     "GNNConformerEncoder",
+ 26:     "SpatialGraphEncoder",
+ 27:     "build_electrode_graph",
+ 28:     "EEGProjectionHead",
+ 29:     "GradientReversal",
+ 30:     "SubjectClassifier",
+ 31:     "dann_lambda",
+ 32:     "build_eeg_encoder",
+ 33:     "ENCODER_TYPES",
+ 34:     "NeuroVisionModel",
+ 35:     "build_model",
+ 36: ]
+
+--- src/models/aligner.py ---
+  1: """Full EEG <-> image alignment model (encoder + projection heads + optional adversary)."""
+  2: 
+  3: from __future__ import annotations
+  4: 
+  5: from typing import Any, Dict, Optional
+  6: 
+  7: import numpy as np
+  8: import torch
+  9: import torch.nn as nn
+ 10: 
+ 11: from src.models.eeg_encoder import build_eeg_encoder
+ 12: from src.models.projection_head import EEGProjectionHead
+ 13: from src.models.subject_adversary import SubjectClassifier
+ 14: from src.vision.image_projection import ImageProjectionHead
+ 15: 
+ 16: 
+ 17: class NeuroVisionModel(nn.Module):
+ 18:     def __init__(
+ 19:         self,
+ 20:         eeg_encoder: nn.Module,
+ 21:         eeg_head: EEGProjectionHead,
+ 22:         image_head: ImageProjectionHead,
+ 23:         subject_classifier: Optional[SubjectClassifier] = None,
+ 24:         init_temperature: float = 0.07,
+ 25:     ) -> None:
+ 26:         super().__init__()
+ 27:         self.eeg_encoder = eeg_encoder
+ 28:         self.eeg_head = eeg_head
+ 29:         self.image_head = image_head
+ 30:         self.subject_classifier = subject_classifier
+ 31:         # Only used when training.learnable_temperature is true (CLIP-style learnable 1/T).
+ 32:         self.logit_scale = nn.Parameter(torch.ones([]) * np.log(1 / init_temperature))
+ 33: 
+ 34:     def encode_eeg(self, eeg: torch.Tensor) -> torch.Tensor:
+ 35:         return self.eeg_head(self.eeg_encoder(eeg))
+ 36: 
+ 37:     def encode_image(self, dinov2: torch.Tensor, clip: torch.Tensor) -> torch.Tensor:
+ 38:         return self.image_head(dinov2, clip)
+ 39: 
+ 40:     def forward(self, eeg: torch.Tensor, dinov2: torch.Tensor, clip: torch.Tensor) -> Dict[str, Optional[torch.Tensor]]:
+ 41:         z_eeg = self.encode_eeg(eeg)
+ 42:         z_img = self.encode_image(dinov2, clip)
+ 43:         logits = self.subject_classifier(z_eeg) if self.subject_classifier is not None else None
+ 44:         return {
+ 45:             "z_eeg": z_eeg,
+ 46:             "z_img": z_img,
+ 47:             "logit_scale": self.logit_scale.exp().clamp(max=100),
+ 48:             "subject_logits": logits,
+ 49:         }
+ 50: 
+ 51: 
+ 52: def build_model(cfg: Any, num_subjects: int = 1) -> NeuroVisionModel:
+ 53:     eeg_cfg, vis_cfg = cfg["eeg_model"], cfg["vision"]
+ 54:     eeg_dim = int(eeg_cfg["eeg_embed_dim"])
+ 55:     img_dim = int(vis_cfg.get("image_embed_dim", 512))
+ 56:     if eeg_dim != img_dim:
+ 57:         raise ValueError(f"eeg_model.eeg_embed_dim ({eeg_dim}) must equal vision.image_embed_dim ({img_dim}).")
+ 58: 
+ 59:     encoder = build_eeg_encoder(eeg_cfg)
+ 60:     eeg_head = EEGProjectionHead(encoder.rep_dim, eeg_dim)
+ 61:     image_head = ImageProjectionHead(
+ 62:         dinov2_dim=int(vis_cfg.get("dinov2_dim", 384)),
+ 63:         clip_dim=int(vis_cfg.get("clip_dim", 512)),
+ 64:         embed_dim=img_dim,
+ 65:         hidden_dim=int(vis_cfg.get("image_hidden_dim", 1024)),
+ 66:         dropout=float(vis_cfg.get("image_dropout", 0.2)),
+ 67:         head=str(vis_cfg.get("image_head", "mlp")),
+ 68:         features=str(vis_cfg.get("features", "both")),
+ 69:     )
+ 70: 
+ 71:     adversary = None
+ 72:     adv_cfg = cfg.get("subject_adversarial") or {}
+ 73:     if adv_cfg.get("enabled", False):
+ 74:         if num_subjects < 2:
+ 75:             raise ValueError(
+ 76:                 "Subject-adversarial training is enabled but the data contains only one subject "
+ 77:                 "(set dataset.subjects to two or more subjects, or disable subject_adversarial)."
+ 78:             )
+ 79:         adversary = SubjectClassifier(eeg_dim, num_subjects)
+ 80: 
+ 81:     temp = float((cfg.get("training") or {}).get("temperature", 0.07))
+ 82:     return NeuroVisionModel(encoder, eeg_head, image_head, adversary, init_temperature=temp)
+
+--- src/models/eeg_conformer.py ---
+  1: """
+  2: EEG Conformer encoder (README Phase 3), after Song et al. (2023).
+  3: 
+  4: Convolutional patch embedding (local temporal + spatial filtering) followed by a
+  5: Transformer encoder (global temporal self-attention), then temporal aggregation.
+  6: """
+  7: from __future__ import annotations
+  8: import torch
+  9: import torch.nn as nn
+ 10: import torch.nn.functional as F
+ 11: 
+ 12: class TemporalTransformer(nn.Module):
+ 13:     def __init__(
+ 14:         self, d_model: int = 128, depth: int = 3, num_heads: int = 4, 
+ 15:         ff_mult: int = 4, dropout: float = 0.25, max_len: int = 512,
+ 16:     ) -> None:
+ 17:         super().__init__()
+ 18:         self.d_model = d_model
+ 19:         self.max_len = max_len
+ 20:         self.pos_embed = nn.Parameter(torch.zeros(1, max_len, d_model))
+ 21:         nn.init.trunc_normal_(self.pos_embed, std=0.02)
+ 22:         
+ 23:         layer = nn.TransformerEncoderLayer(
+ 24:             d_model=d_model, nhead=num_heads, dim_feedforward=d_model * ff_mult,
+ 25:             dropout=dropout, activation="gelu", batch_first=True, norm_first=True,
+ 26:         )
+ 27:         self.encoder = nn.TransformerEncoder(layer, num_layers=depth, enable_nested_tensor=False)
+ 28:         self.norm = nn.LayerNorm(d_model)
+ 29: 
+ 30:     def forward(self, x: torch.Tensor) -> torch.Tensor:
+ 31:         length = x.size(1)
+ 32:         x = x + self.pos_embed[:, :length, :]
+ 33:         x = self.encoder(x)
+ 34:         return self.norm(x)
+ 35: 
+ 36: class AttentionPool1d(nn.Module):
+ 37:     def __init__(self, d_model: int):
+ 38:         super().__init__()
+ 39:         self.scorer = nn.Sequential(
+ 40:             nn.Linear(d_model, d_model // 2),
+ 41:             nn.Tanh(),
+ 42:             nn.Linear(d_model // 2, 1)
+ 43:         )
+ 44: 
+ 45:     def forward(self, x: torch.Tensor) -> torch.Tensor:
+ 46:         weights = F.softmax(self.scorer(x), dim=1)
+ 47:         return (x * weights).sum(dim=1)             
+ 48: 
+ 49: class EEGConformerEncoder(nn.Module):
+ 50:     def __init__(
+ 51:         self, in_channels: int = 63, in_samples: int = 225, d_model: int = 128,
+ 52:         temporal_filters: int = 40, temporal_kernel: int = 25, pool_kernel: int = 25,
+ 53:         pool_stride: int = 5, depth: int = 3, num_heads: int = 4, ff_mult: int = 4,
+ 54:         dropout: float = 0.25, rep_dim: int = 512, depthwise_spatial: bool = True,
+ 55:     ) -> None:
+ 56:         super().__init__()
+ 57:         self.in_channels = in_channels
+ 58:         self.in_samples = in_samples
+ 59:         self.rep_dim = rep_dim
+ 60: 
+ 61:         self.patch_embed = nn.Sequential(
+ 62:             nn.Conv2d(1, temporal_filters, (1, temporal_kernel), padding=(0, temporal_kernel // 2), bias=False),
+ 63:             nn.Conv2d(temporal_filters, temporal_filters, (in_channels, 1), groups=temporal_filters if depthwise_spatial else 1, bias=False),
+ 64:             nn.BatchNorm2d(temporal_filters),
+ 65:             nn.ELU(),
+ 66:             nn.AvgPool2d((1, pool_kernel), (1, pool_stride)),
+ 67:             nn.Dropout(dropout),
+ 68:             nn.Conv2d(temporal_filters, d_model, (1, 1)),
+ 69:         )
+ 70: 
+ 71:         with torch.no_grad():
+ 72:             dummy = torch.zeros(1, 1, in_channels, in_samples)
+ 73:             n_tokens = self.patch_embed(dummy).shape[-1]
+ 74:         self.n_tokens = n_tokens
+ 75: 
+ 76:         self.transformer = TemporalTransformer(
+ 77:             d_model=d_model, depth=depth, num_heads=num_heads,
+ 78:             ff_mult=ff_mult, dropout=dropout, max_len=max(n_tokens, 8),
+ 79:         )
+ 80: 
+ 81:         self.pool = AttentionPool1d(d_model)
+ 82: 
+ 83:         self.fc = nn.Sequential(
+ 84:             nn.Linear(d_model, rep_dim),
+ 85:             nn.LayerNorm(rep_dim),
+ 86:             nn.GELU(),
+ 87:         )
+ 88: 
+ 89:     def forward(self, x: torch.Tensor) -> torch.Tensor:
+ 90:         if x.ndim == 3:
+ 91:             x = x.unsqueeze(1)
+ 92:         tokens = self.patch_embed(x)
+ 93:         tokens = tokens.squeeze(2).transpose(1, 2)
+ 94:         tokens = self.transformer(tokens)
+ 95:         pooled = self.pool(tokens)
+ 96:         return self.fc(pooled)
+
+--- src/models/eeg_encoder.py ---
+  1: """Config-driven EEG encoder factory so experiments can switch architectures via YAML."""
+  2: 
+  3: from __future__ import annotations
+  4: 
+  5: from typing import Any
+  6: 
+  7: import torch.nn as nn
+  8: 
+  9: from src.models.eeg_conformer import EEGConformerEncoder
+ 10: from src.models.eegnet_encoder import EEGNetEncoder
+ 11: 
+ 12: ENCODER_TYPES = ("eegnet", "conformer", "gnn_conformer")
+ 13: 
+ 14: 
+ 15: def _get(section: Any, key: str, default: Any = None) -> Any:
+ 16:     try:
+ 17:         value = section[key]
+ 18:     except (KeyError, TypeError):
+ 19:         return default
+ 20:     return default if value is None else value
+ 21: 
+ 22: 
+ 23: def build_eeg_encoder(eeg_cfg: Any) -> nn.Module:
+ 24:     enc = str(eeg_cfg["encoder_type"]).lower()
+ 25:     if enc not in ENCODER_TYPES:
+ 26:         raise ValueError(f"Unknown encoder_type '{enc}' (choose from {ENCODER_TYPES}).")
+ 27: 
+ 28:     common = dict(
+ 29:         in_channels=int(eeg_cfg["in_channels"]),
+ 30:         in_samples=int(eeg_cfg["in_samples"]),
+ 31:         rep_dim=int(eeg_cfg["eeg_rep_dim"]),
+ 32:     )
+ 33: 
+ 34:     if enc == "eegnet":
+ 35:         return EEGNetEncoder(
+ 36:             temporal_filters=int(_get(eeg_cfg, "temporal_filters", 16)),
+ 37:             temporal_kernel=int(_get(eeg_cfg, "temporal_kernel_size", 32)),
+ 38:             depth_multiplier=int(_get(eeg_cfg, "spatial_depth", 2)),
+ 39:             separable_filters=int(_get(eeg_cfg, "separable_filters", 32)),
+ 40:             separable_kernel=int(_get(eeg_cfg, "separable_kernel_size", 16)),
+ 41:             dropout=float(_get(eeg_cfg, "dropout", 0.25)),
+ 42:             **common,
+ 43:         )
+ 44: 
+ 45:     conf = _get(eeg_cfg, "conformer", {}) or {}
+ 46:     transformer_kwargs = dict(
+ 47:         d_model=int(_get(conf, "d_model", 256)),
+ 48:         depth=int(_get(conf, "depth", 4)),
+ 49:         num_heads=int(_get(conf, "num_heads", 8)),
+ 50:         ff_mult=int(_get(conf, "ff_mult", 4)),
+ 51:         dropout=float(_get(conf, "dropout", 0.4)),
+ 52:     )
+ 53: 
+ 54:     if enc == "conformer":
+ 55:         return EEGConformerEncoder(
+ 56:             temporal_filters=int(_get(conf, "temporal_filters", 40)),
+ 57:             temporal_kernel=int(_get(conf, "temporal_kernel", 25)),
+ 58:             pool_kernel=int(_get(conf, "pool_kernel", 25)),
+ 59:             pool_stride=int(_get(conf, "pool_stride", 5)),
+ 60:             depthwise_spatial=bool(_get(conf, "depthwise_spatial", True)),
+ 61:             **transformer_kwargs,
+ 62:             **common,
+ 63:         )
+ 64: 
+ 65:     # gnn_conformer: imported lazily so eegnet / conformer runs don't need torch_geometric.
+ 66:     from src.models.spatial_gnn import GNNConformerEncoder
+ 67: 
+ 68:     gnn = _get(eeg_cfg, "gnn", {}) or {}
+ 69:     return GNNConformerEncoder(
+ 70:         electrodes_tsv=_get(gnn, "electrodes_tsv", None),
+ 71:         knn=int(_get(gnn, "knn", 6)),
+ 72:         node_dim=int(_get(gnn, "node_dim", 16)),
+ 73:         temporal_kernel=int(_get(gnn, "temporal_kernel", 25)),
+ 74:         pool_kernel=int(_get(gnn, "pool_kernel", 15)),
+ 75:         pool_stride=int(_get(gnn, "pool_stride", 5)),
+ 76:         gnn_layers=int(_get(gnn, "layers", 2)),
+ 77:         gnn_heads=int(_get(gnn, "heads", 4)),
+ 78:         gnn_type=str(_get(gnn, "conv_type", "gatv2")),
+ 79:         ch_names=_get(eeg_cfg, "ch_names", None),
+ 80:         **transformer_kwargs,
+ 81:         **common,
+ 82:     )
+
+--- src/models/eegnet_encoder.py ---
+  1: """
+  2: EEGNet Temporal-Spatial Encoder for NeuroVision Phase 1.
+  3: 
+  4: Implements a compact CNN architecture tailored for EEG representation learning
+  5: inspired by Lawhern et al. (2018):
+  6: - Temporal 2D convolutions (learning frequency band filters)
+  7: - Spatial depthwise convolutions (learning spatial filters across 63 electrodes)
+  8: - Separable convolutions (combining temporal and spatial features efficiently)
+  9: - Projection to dense representation vector (256-dim)
+ 10: """
+ 11: 
+ 12: from __future__ import annotations
+ 13: 
+ 14: import torch
+ 15: import torch.nn as nn
+ 16: 
+ 17: 
+ 18: class Conv2dWithConstraint(nn.Conv2d):
+ 19:     """Conv2d with max-norm weight constraint (used for spatial filters)."""
+ 20: 
+ 21:     def __init__(self, *args, max_norm: float = 1.0, **kwargs):
+ 22:         super().__init__(*args, **kwargs)
+ 23:         self.max_norm = max_norm
+ 24: 
+ 25:     def forward(self, x: torch.Tensor) -> torch.Tensor:
+ 26:         if self.training and self.max_norm is not None:
+ 27:             with torch.no_grad():
+ 28:                 norm = self.weight.norm(2, dim=(1, 2, 3), keepdim=True)
+ 29:                 desired = torch.clamp(norm, max=self.max_norm)
+ 30:                 self.weight.mul_(desired / (norm + 1e-8))
+ 31:         return super().forward(x)
+ 32: 
+ 33: 
+ 34: class EEGNetEncoder(nn.Module):
+ 35:     """
+ 36:     EEGNet-based encoder for continuous 63-channel EEG trial segments.
+ 37: 
+ 38:     Parameters
+ 39:     ----------
+ 40:     in_channels : int, default 63
+ 41:         Number of EEG electrodes.
+ 42:     in_samples : int, default 225
+ 43:         Number of time samples per trial (0.9s @ 250 Hz).
+ 44:     temporal_filters : int, default 16
+ 45:         Number of temporal filters (F1).
+ 46:     temporal_kernel : int, default 32
+ 47:         Length of temporal kernel (~128 ms @ 250 Hz).
+ 48:     depth_multiplier : int, default 2
+ 49:         Number of spatial filters per temporal filter (D).
+ 50:     separable_filters : int, default 32
+ 51:         Number of pointwise filters (F2).
+ 52:     separable_kernel : int, default 16
+ 53:     rep_dim : int, default 256
+ 54:         Output representation dimension.
+ 55:     dropout : float, default 0.25
+ 56:     """
+ 57: 
+ 58:     def __init__(
+ 59:         self,
+ 60:         in_channels: int = 63,
+ 61:         in_samples: int = 225,
+ 62:         temporal_filters: int = 16,
+ 63:         temporal_kernel: int = 32,
+ 64:         depth_multiplier: int = 2,
+ 65:         separable_filters: int = 32,
+ 66:         separable_kernel: int = 16,
+ 67:         rep_dim: int = 256,
+ 68:         dropout: float = 0.25,
+ 69:     ) -> None:
+ 70:         super().__init__()
+ 71:         self.in_channels = in_channels
+ 72:         self.in_samples = in_samples
+ 73:         self.rep_dim = rep_dim
+ 74: 
+ 75:         f1 = temporal_filters
+ 76:         d = depth_multiplier
+ 77:         f2 = separable_filters
+ 78: 
+ 79:         # Block 1: Temporal Conv + Depthwise Spatial Conv
+ 80:         self.block1 = nn.Sequential(
+ 81:             # Temporal filter (F1, 1, temporal_kernel)
+ 82:             nn.Conv2d(
+ 83:                 1,
+ 84:                 f1,
+ 85:                 kernel_size=(1, temporal_kernel),
+ 86:                 padding=(0, temporal_kernel // 2),
+ 87:                 bias=False,
+ 88:             ),
+ 89:             nn.BatchNorm2d(f1),
+ 90:             # Spatial filter across all electrodes (F1 * D, 1, 1)
+ 91:             Conv2dWithConstraint(
+ 92:                 f1,
+ 93:                 f1 * d,
+ 94:                 kernel_size=(in_channels, 1),
+ 95:                 groups=f1,
+ 96:                 bias=False,
+ 97:                 max_norm=1.0,
+ 98:             ),
+ 99:             nn.BatchNorm2d(f1 * d),
+100:             nn.ELU(),
+101:             nn.AvgPool2d(kernel_size=(1, 4)),
+102:             nn.Dropout(dropout),
+103:         )
+104: 
+105:         # Block 2: Separable Conv (Depthwise + Pointwise)
+106:         self.block2 = nn.Sequential(
+107:             nn.Conv2d(
+108:                 f1 * d,
+109:                 f1 * d,
+110:                 kernel_size=(1, separable_kernel),
+111:                 padding=(0, separable_kernel // 2),
+112:                 groups=f1 * d,
+113:                 bias=False,
+114:             ),
+115:             nn.Conv2d(f1 * d, f2, kernel_size=(1, 1), bias=False),
+116:             nn.BatchNorm2d(f2),
+117:             nn.ELU(),
+118:             nn.AvgPool2d(kernel_size=(1, 8)),
+119:             nn.Dropout(dropout),
+120:         )
+121: 
+122:         # Calculate flattened dimension dynamically
+123:         with torch.no_grad():
+124:             dummy = torch.zeros(1, 1, in_channels, in_samples)
+125:             out1 = self.block1(dummy)
+126:             out2 = self.block2(out1)
+127:             flattened_dim = out2.view(1, -1).shape[1]
+128: 
+129:         self.fc = nn.Sequential(
+130:             nn.Linear(flattened_dim, rep_dim),
+131:             nn.LayerNorm(rep_dim),
+132:             nn.GELU(),
+133:         )
+134: 
+135:     def forward(self, x: torch.Tensor) -> torch.Tensor:
+136:         """
+137:         Forward pass.
+138: 
+139:         Parameters
+140:         ----------
+141:         x : torch.Tensor
+142:             EEG trial tensor of shape (B, 63, 225) or (B, 1, 63, 225).
+143: 
+144:         Returns
+145:         -------
+146:         rep : torch.Tensor of shape (B, rep_dim)
+147:         """
+148:         if x.ndim == 3:
+149:             # (B, 63, 225) -> (B, 1, 63, 225)
+150:             x = x.unsqueeze(1)
+151:         elif x.ndim != 4:
+152:             raise ValueError(f"Expected 3D or 4D EEG tensor, got shape {x.shape}")
+153: 
+154:         b1 = self.block1(x)
+155:         b2 = self.block2(b1)
+156:         flat = torch.flatten(b2, start_dim=1)
+157:         return self.fc(flat)
+
+--- src/models/projection_head.py ---
+  1: """EEG projection head: maps an EEG representation into the shared embedding space."""
+  2: 
+  3: from __future__ import annotations
+  4: 
+  5: from typing import Optional
+  6: 
+  7: import torch
+  8: import torch.nn as nn
+  9: import torch.nn.functional as F
+ 10: 
+ 11: 
+ 12: class EEGProjectionHead(nn.Module):
+ 13:     """
+ 14:     MLP projection head mapping an EEG representation (B, in_dim) to L2-normalised
+ 15:     embeddings z_eeg in R^D (B, embed_dim). Mirrors ``ImageProjectionHead`` so both
+ 16:     modalities land on the same unit hypersphere before InfoNCE.
+ 17:     """
+ 18: 
+ 19:     def __init__(
+ 20:         self,
+ 21:         in_dim: int = 256,
+ 22:         embed_dim: int = 512,
+ 23:         hidden_dim: Optional[int] = None,
+ 24:         dropout: float = 0.1,
+ 25:     ) -> None:
+ 26:         super().__init__()
+ 27:         hidden_dim = hidden_dim or embed_dim
+ 28:         self.net = nn.Sequential(
+ 29:             nn.LayerNorm(in_dim),
+ 30:             nn.Linear(in_dim, hidden_dim),
+ 31:             nn.GELU(),
+ 32:             nn.Dropout(dropout),
+ 33:             nn.Linear(hidden_dim, embed_dim),
+ 34:         )
+ 35: 
+ 36:     def forward(self, x: torch.Tensor) -> torch.Tensor:
+ 37:         return F.normalize(self.net(x), p=2, dim=-1)
+
+--- src/models/spatial_gnn.py ---
+  1: """
+  2: Spatial electrode graph + GAT encoder (README Phase 4).
+  3: 
+  4:     (B, 63, T) EEG
+  5:         -> shared per-electrode temporal stem       (B, C, L, F)
+  6:         -> GAT over the electrode graph at each step (B, C, L, F)   [spatially enriched]
+  7:         -> electrode readout                         (B, L, d_model)
+  8:         -> Transformer (shared with EEGConformer)    -> (B, rep_dim)
+  9: 
+ 10: The graph encoder is modular: ``conv_type`` selects GATv2 / GAT / GCN so variants can be
+ 11: compared through configuration alone.
+ 12: """
+ 13: 
+ 14: from __future__ import annotations
+ 15: 
+ 16: from pathlib import Path
+ 17: from typing import List, Optional, Sequence, Union
+ 18: 
+ 19: import numpy as np
+ 20: import torch
+ 21: import torch.nn as nn
+ 22: import torch.nn.functional as F
+ 23: from torch_geometric.nn import GATConv, GATv2Conv, GCNConv
+ 24: 
+ 25: from src.models.eeg_conformer import TemporalTransformer
+ 26: 
+ 27: 
+ 28: # --------------------------------------------------------------------------------------
+ 29: # Electrode graph construction
+ 30: # --------------------------------------------------------------------------------------
+ 31: def get_electrode_positions(
+ 32:     ch_names: Sequence[str],
+ 33:     electrodes_tsv: Optional[Union[str, Path]] = None,
+ 34: ) -> np.ndarray:
+ 35:     """
+ 36:     Return (n_channels, 3) electrode coordinates in the order of ``ch_names``.
+ 37: 
+ 38:     Uses a BIDS ``electrodes.tsv`` (columns name,x,y,z) when supplied and it covers every
+ 39:     channel; otherwise falls back to MNE's built-in ``standard_1005`` montage.
+ 40:     """
+ 41:     if electrodes_tsv is not None and Path(electrodes_tsv).exists():
+ 42:         import pandas as pd
+ 43: 
+ 44:         df = pd.read_csv(electrodes_tsv, sep="\t")
+ 45:         if {"name", "x", "y", "z"}.issubset(df.columns):
+ 46:             lookup = {r["name"]: (r["x"], r["y"], r["z"]) for _, r in df.iterrows()}
+ 47:             if all(c in lookup for c in ch_names):
+ 48:                 pos = np.array([lookup[c] for c in ch_names], dtype=float)
+ 49:                 if np.isfinite(pos).all():
+ 50:                     return pos
+ 51: 
+ 52:     import mne
+ 53: 
+ 54:     montage = mne.channels.make_standard_montage("standard_1005")
+ 55:     ch_pos = montage.get_positions()["ch_pos"]
+ 56:     missing = [c for c in ch_names if c not in ch_pos]
+ 57:     if missing:
+ 58:         raise ValueError(f"No electrode coordinates available for channels: {missing}")
+ 59:     return np.array([ch_pos[c] for c in ch_names], dtype=float)
+ 60: 
+ 61: 
+ 62: def build_electrode_graph(positions: np.ndarray, k: int = 6) -> torch.Tensor:
+ 63:     """
+ 64:     Undirected k-nearest-neighbour graph over electrode coordinates.
+ 65: 
+ 66:     Returns ``edge_index`` of shape (2, E) containing both directions of every edge and
+ 67:     no self-loops (the GNN layers add their own). Every node has degree >= k.
+ 68:     """
+ 69:     n = len(positions)
+ 70:     if not 1 <= k < n:
+ 71:         raise ValueError(f"k must satisfy 1 <= k < n_nodes ({n}); got {k}.")
+ 72:     d = np.linalg.norm(positions[:, None, :] - positions[None, :, :], axis=-1)
+ 73:     np.fill_diagonal(d, np.inf)
+ 74:     nn_idx = np.argsort(d, axis=1)[:, :k]
+ 75:     edges = set()
+ 76:     for i in range(n):
+ 77:         for j in nn_idx[i]:
+ 78:             edges.add((i, int(j)))
+ 79:             edges.add((int(j), i))
+ 80:     edge_index = torch.tensor(sorted(edges), dtype=torch.long).t().contiguous()
+ 81:     return edge_index
+ 82: 
+ 83: 
+ 84: # --------------------------------------------------------------------------------------
+ 85: # Graph encoder
+ 86: # --------------------------------------------------------------------------------------
+ 87: class SpatialGraphEncoder(nn.Module):
+ 88:     """
+ 89:     Applies ``num_layers`` graph-conv layers over the electrode graph independently at
+ 90:     every (sample, time-step). Input/Output: (B, C, L, F).
+ 91:     """
+ 92: 
+ 93:     def __init__(
+ 94:         self,
+ 95:         edge_index: torch.Tensor,
+ 96:         num_nodes: int,
+ 97:         dim: int = 16,
+ 98:         num_layers: int = 2,
+ 99:         heads: int = 4,
+100:         dropout: float = 0.1,
+101:         conv_type: str = "gatv2",
+102:     ) -> None:
+103:         super().__init__()
+104:         self.num_nodes = num_nodes
+105:         self.register_buffer("edge_index", edge_index.clone().long(), persistent=False)
+106: 
+107:         conv_type = conv_type.lower()
+108:         self.convs = nn.ModuleList()
+109:         self.norms = nn.ModuleList()
+110:         for _ in range(num_layers):
+111:             if conv_type in ("gat", "gatv2"):
+112:                 if dim % heads != 0:
+113:                     raise ValueError(f"node dim ({dim}) must be divisible by heads ({heads}).")
+114:                 cls = GATv2Conv if conv_type == "gatv2" else GATConv
+115:                 self.convs.append(cls(dim, dim // heads, heads=heads, dropout=dropout))
+116:             elif conv_type == "gcn":
+117:                 self.convs.append(GCNConv(dim, dim))
+118:             else:
+119:                 raise ValueError(f"Unknown conv_type '{conv_type}' (use gatv2 | gat | gcn).")
+120:             self.norms.append(nn.LayerNorm(dim))
+121:         self.dropout = nn.Dropout(dropout)
+122: 
+123:     def _batched_edge_index(self, n_graphs: int, device: torch.device) -> torch.Tensor:
+124:         base = self.edge_index.to(device)  # (2, E)
+125:         offsets = torch.arange(n_graphs, device=device) * self.num_nodes
+126:         return (base.unsqueeze(1) + offsets.view(1, -1, 1)).reshape(2, -1)
+127: 
+128:     def forward(self, x: torch.Tensor) -> torch.Tensor:
+129:         b, c, length, f = x.shape
+130:         if c != self.num_nodes:
+131:             raise ValueError(f"Expected {self.num_nodes} electrodes, got {c}.")
+132:         h = x.permute(0, 2, 1, 3).reshape(b * length * c, f)  # graph-major node ordering
+133:         ei = self._batched_edge_index(b * length, x.device)
+134:         for conv, norm in zip(self.convs, self.norms):
+135:             h = norm(h + self.dropout(F.elu(conv(h, ei))))  # residual + norm
+136:         return h.reshape(b, length, c, f).permute(0, 2, 1, 3)
+137: 
+138: 
+139: class GNNConformerEncoder(nn.Module):
+140:     """Spatial GAT + temporal Conformer EEG encoder. Input (B, C, T) -> (B, rep_dim)."""
+141: 
+142:     def __init__(
+143:         self,
+144:         in_channels: int = 63,
+145:         in_samples: int = 225,
+146:         edge_index: Optional[torch.Tensor] = None,
+147:         ch_names: Optional[Sequence[str]] = None,
+148:         electrodes_tsv: Optional[Union[str, Path]] = None,
+149:         knn: int = 6,
+150:         node_dim: int = 16,
+151:         temporal_kernel: int = 25,
+152:         pool_kernel: int = 15,
+153:         pool_stride: int = 5,
+154:         gnn_layers: int = 2,
+155:         gnn_heads: int = 4,
+156:         gnn_type: str = "gatv2",
+157:         d_model: int = 64,
+158:         depth: int = 3,
+159:         num_heads: int = 4,
+160:         ff_mult: int = 4,
+161:         dropout: float = 0.25,
+162:         rep_dim: int = 256,
+163:     ) -> None:
+164:         super().__init__()
+165:         self.in_channels = in_channels
+166:         self.in_samples = in_samples
+167:         self.rep_dim = rep_dim
+168: 
+169:         if edge_index is None:
+170:             if ch_names is None:
+171:                 if in_channels != 63:
+172:                     raise ValueError("Provide ch_names or edge_index when in_channels != 63.")
+173:                 from src.data.preprocessing import EXPECTED_63_CHANNELS
+174: 
+175:                 ch_names = EXPECTED_63_CHANNELS
+176:             if len(ch_names) != in_channels:
+177:                 raise ValueError(f"len(ch_names)={len(ch_names)} != in_channels={in_channels}")
+178:             edge_index = build_electrode_graph(get_electrode_positions(ch_names, electrodes_tsv), k=knn)
+179: 
+180:         # Shared per-electrode temporal stem (same filters for every electrode).
+181:         self.stem = nn.Sequential(
+182:             nn.Conv1d(1, node_dim, temporal_kernel, padding=temporal_kernel // 2, bias=False),
+183:             nn.BatchNorm1d(node_dim),
+184:             nn.ELU(),
+185:             nn.AvgPool1d(pool_kernel, pool_stride),
+186:         )
+187:         with torch.no_grad():
+188:             n_tokens = self.stem(torch.zeros(1, 1, in_samples)).shape[-1]
+189:         self.n_tokens = n_tokens
+190: 
+191:         self.graph = SpatialGraphEncoder(
+192:             edge_index,
+193:             num_nodes=in_channels,
+194:             dim=node_dim,
+195:             num_layers=gnn_layers,
+196:             heads=gnn_heads,
+197:             dropout=min(dropout, 0.2),
+198:             conv_type=gnn_type,
+199:         )
+200:         self.readout = nn.Sequential(
+201:             nn.LayerNorm(in_channels * node_dim),
+202:             nn.Linear(in_channels * node_dim, d_model),
+203:             nn.Dropout(dropout),
+204:         )
+205:         self.transformer = TemporalTransformer(
+206:             d_model=d_model,
+207:             depth=depth,
+208:             num_heads=num_heads,
+209:             ff_mult=ff_mult,
+210:             dropout=dropout,
+211:             max_len=max(n_tokens, 8),
+212:         )
+213:         self.fc = nn.Sequential(nn.Linear(d_model, rep_dim), nn.LayerNorm(rep_dim), nn.GELU())
+214: 
+215:     def forward(self, x: torch.Tensor) -> torch.Tensor:
+216:         if x.ndim == 4:
+217:             x = x.squeeze(1)
+218:         if x.ndim != 3:
+219:             raise ValueError(f"Expected (B, C, T) EEG tensor, got shape {tuple(x.shape)}")
+220:         b, c, t = x.shape
+... [6 more lines]
+
+--- src/models/subject_adversary.py ---
+  1: """
+  2: Subject-adversarial learning components (README section 9).
+  3: 
+  4:     EEG embedding ──► alignment loss
+  5:           └──► Gradient Reversal Layer ──► subject classifier
+  6: 
+  7: The classifier learns to predict the participant; the reversed gradient pushes the
+  8: EEG encoder to *remove* subject-identifying information.
+  9: """
+ 10: 
+ 11: from __future__ import annotations
+ 12: 
+ 13: import math
+ 14: 
+ 15: import torch
+ 16: import torch.nn as nn
+ 17: 
+ 18: 
+ 19: class _GradientReversalFn(torch.autograd.Function):
+ 20:     @staticmethod
+ 21:     def forward(ctx, x: torch.Tensor, lambd: float) -> torch.Tensor:  # type: ignore[override]
+ 22:         ctx.lambd = lambd
+ 23:         return x.view_as(x)
+ 24: 
+ 25:     @staticmethod
+ 26:     def backward(ctx, grad_output: torch.Tensor):  # type: ignore[override]
+ 27:         return -ctx.lambd * grad_output, None
+ 28: 
+ 29: 
+ 30: class GradientReversal(nn.Module):
+ 31:     """Identity in the forward pass; multiplies the gradient by ``-lambda`` backwards."""
+ 32: 
+ 33:     def __init__(self, lambd: float = 1.0) -> None:
+ 34:         super().__init__()
+ 35:         self.lambd = float(lambd)
+ 36: 
+ 37:     def set_lambda(self, lambd: float) -> None:
+ 38:         self.lambd = float(lambd)
+ 39: 
+ 40:     def forward(self, x: torch.Tensor) -> torch.Tensor:
+ 41:         return _GradientReversalFn.apply(x, self.lambd)
+ 42: 
+ 43: 
+ 44: def dann_lambda(progress: float, gamma: float = 10.0, max_lambda: float = 1.0) -> float:
+ 45:     """
+ 46:     Standard DANN ramp-up 2 / (1 + exp(-gamma * p)) - 1, scaled by ``max_lambda``.
+ 47:     ``progress`` in [0, 1]. Starts at 0 so alignment is learned before the adversary bites.
+ 48:     """
+ 49:     progress = min(max(progress, 0.0), 1.0)
+ 50:     return max_lambda * (2.0 / (1.0 + math.exp(-gamma * progress)) - 1.0)
+ 51: 
+ 52: 
+ 53: class SubjectClassifier(nn.Module):
+ 54:     """Gradient-reversal + MLP predicting the participant from an EEG embedding."""
+ 55: 
+ 56:     def __init__(
+ 57:         self,
+ 58:         in_dim: int = 512,
+ 59:         num_subjects: int = 10,
+ 60:         hidden_dim: int = 256,
+ 61:         dropout: float = 0.1,
+ 62:         lambd: float = 1.0,
+ 63:     ) -> None:
+ 64:         super().__init__()
+ 65:         if num_subjects < 2:
+ 66:             raise ValueError("Subject-adversarial training needs at least 2 subjects.")
+ 67:         self.grl = GradientReversal(lambd)
+ 68:         self.net = nn.Sequential(
+ 69:             nn.Linear(in_dim, hidden_dim),
+ 70:             nn.GELU(),
+ 71:             nn.Dropout(dropout),
+ 72:             nn.Linear(hidden_dim, num_subjects),
+ 73:         )
+ 74: 
+ 75:     def set_lambda(self, lambd: float) -> None:
+ 76:         self.grl.set_lambda(lambd)
+ 77: 
+ 78:     def forward(self, z_eeg: torch.Tensor) -> torch.Tensor:
+ 79:         return self.net(self.grl(z_eeg))
+
+============================================================================
+## 4. CHECK /mnt/c/things_eeg2 FOR train_meta.csv
+============================================================================
+  /mnt/c/things_eeg2 not found.

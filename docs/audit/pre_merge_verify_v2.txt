@@ -1,0 +1,37 @@
+=== 1. AST / SYNTAX CHECK ON MODIFIED & CORE FILES ===
+  OK syntax: app.py
+  OK syntax: src/inference/pipeline.py
+  OK syntax: src/inference/insights.py
+  OK syntax: scripts/export_app_artifacts.py
+  OK syntax: scripts/export_benchmark_lite.py
+
+=== 2. UNIT CHECK: _map_sessions & MVNN WHITENING ===
+  OK _map_sessions & whiten: sessions=['sub-01/ses-01', 'sub-01/ses-02', 'sub-01/ses-03', 'sub-01/ses-04'], shape=(2, 63, 225)
+
+=== 3. ARTIFACT & METRICS CONSISTENCY ===
+  JSON run_name=b32q_linear_head_s42 | epoch=29 | all_repeats={'recall@1': 0.25999999046325684, 'recall@5': 0.5799999833106995, 'recall@10': 0.75, 'mrr': 0.4132196307182312, 'median_rank': 4.0, 'mean_rank': 9.994999885559082, 'mean_pair_cosine': 0.26675689220428467, 'chance_recall@1': 0.005}
+  Insights rows=200 | R@1=0.235 | R@5=0.535 | R@10=0.680 | med=4.0
+
+=== 4. GIT STATUS & IGNORED FILES ===
+$ git status -sb
+## deployment-step3-s42
+ M app.py
+ M artifacts/test_metrics_signal_averaged.json
+?? "np, pandas as pd, torch"
+?? nv
+?? "t, hashlib, json, subprocess, sys"
+$ git status --ignored -s
+M app.py
+ M artifacts/test_metrics_signal_averaged.json
+?? "np, pandas as pd, torch"
+?? nv
+?? "t, hashlib, json, subprocess, sys"
+!! __pycache__/
+!! artifacts/best.pt
+!! artifacts/gallery_features.npz
+!! artifacts/mvnn_whitening.npz
+!! data/
+!! src/__pycache__/
+!! src/inference/__pycache__/
+!! src/models/__pycache__/
+!! src/vision/__pycache__/

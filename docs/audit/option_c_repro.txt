@@ -1,0 +1,8 @@
+gallery_features keys: ['names', 'dino', 'clip']
+test_eeg.npy shape=(16224, 63, 225), dtype=float32 | gallery len=200
+LOCAL EVAL (all repeats signal-averaged):
+  R@1=26.50% | R@5=58.50% | R@10=75.00%
+  MedRank=4.00 | MeanRank=9.9550 | MRR=0.416128 | MeanCos=0.266764
+STEP 3 TARGET (test_metrics.json):
+  R@1=26.00% | R@5=58.00% | R@10=75.00%
+  MedRank=4.00 | MeanRank=9.9950 | MRR=0.413220 | MeanCos=0.266757

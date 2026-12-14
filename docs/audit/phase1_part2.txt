@@ -1,0 +1,403 @@
+
+============================================================================
+## 1. LIVE EVAL: repo_master/artifacts/best.pt vs insights_rank_table.csv
+============================================================================
+  MVNN diff sub-01/ses-01: 2.534507e+00
+  MVNN diff sub-01/ses-02: 2.682384e+00
+  MVNN diff sub-01/ses-03: 2.620452e+00
+  MVNN diff sub-01/ses-04: 2.268393e+00
+  Eval error: ImportError: cannot import name 'alignment_model' from 'src.models' (/home/nik/codes/projects/nuro_vision_new/repo_master/src/models/__init__.py)
+
+============================================================================
+## 2. repo_master/app.py RELEASE & MODEL LOADING
+============================================================================
+  L13: Artifacts used (read-only): artifacts/best.pt, artifacts/mvnn_whitening.npz,
+  L14: artifacts/gallery_features.npz, artifacts/test_metrics_signal_averaged.json
+  L45: METRICS_PATH = ARTIFACTS / "test_metrics_signal_averaged.json"
+  L53: ASSETS_URL = "https://github.com/nikshithreddy-arch/NeuroVesion_1/releases/download/v1.0-assets/neurovision_assets.zip"
+  L54: INSIGHTS_CACHE_PATH = ARTIFACTS / "insights_rank_table.csv"
+  L57: def ensure_runtime_assets() -> None:
+  L58:     if (ARTIFACTS / "best.pt").exists() and (DATA / "benchmark_lite.npz").exists():
+  L70: ensure_runtime_assets()
+  L244:                                 "session label, so choose the matrix to apply (ses-01 by default).")
+  L537:         ("3", "Encode", "A Conformer neural network (convolutions + attention) turns the EEG into a "
+  L585:             "- **EEG model:** EEG Conformer (temporal + depthwise spatial convolutions, 4 transformer layers), "
+  L694:             "EEG Conformer + CLIP/DINOv2 · MVNN whitening</div>", unsafe_allow_html=True)
+
+============================================================================
+## 3. SEARCH ~/codes/projects FOR MISSING ARTIFACTS
+============================================================================
+  /home/nik/codes/projects/ai_dietitian/best.pt (3.28 MB, sha=9ec8bdfb3779)
+  /home/nik/codes/projects/ai_dietitian_old/best.pt (3.28 MB, sha=9ec8bdfb3779)
+  /home/nik/codes/projects/ai_dietitian_old - Copy/best.pt (3.28 MB, sha=9ec8bdfb3779)
+  /home/nik/codes/projects/neurovision_prototype/artifacts/best.pt (20.33 MB, sha=4ccf373e9fcb)
+  /home/nik/codes/projects/nuro_vision_new/incoming/checkpoint/gnn_conformer_s42_best.pt (17.49 MB, sha=ea728a6350b3)
+  /home/nik/codes/projects/nuro_vision_new/incoming/results/results/step4_architectures/runs.csv (0.00 MB, sha=ba214978709d)
+  /home/nik/codes/projects/nuro_vision_new/incoming/results/results/step4_architectures/summary.csv (0.00 MB, sha=3f8d96cf5761)
+  /home/nik/codes/projects/nuro_vision_new/repo/artifacts/best.pt (17.49 MB, sha=ea728a6350b3)
+  /home/nik/codes/projects/nuro_vision_new/repo/artifacts/best_old_backup.pt (20.33 MB, sha=4ccf373e9fcb)
+  /home/nik/codes/projects/nuro_vision_new/repo_master/artifacts/best.pt (17.49 MB, sha=ea728a6350b3)
+
+============================================================================
+## 4. TRAIN_META.CSV AUDIT
+============================================================================
+  No train_meta.csv found under ~/codes/projects.
+
+============================================================================
+## 5. CODE AUDIT
+============================================================================
+
+--- src/data/preprocessing.py ---
+  1: """
+  2: EEG Preprocessing and Trial Epoching Pipeline for THINGS-EEG2.
+  3: 
+  4: Implements:
+  5: 1. Zero-phase FIR band-pass filtering (0.5 - 40.0 Hz)
+  6: 2. Notch filtering (50.0 Hz powerline)
+  7: 3. Anti-aliased decimation / resampling (1000 Hz -> 250 Hz)
+  8: 4. Event-aligned trial segmentation ([-0.1s, 0.8s] = 225 samples @ 250 Hz)
+  9: 5. Pre-stimulus baseline correction ([-0.1s, 0.0s])
+ 10: 6. Trial-wise channel z-score normalization
+ 11: """
+ 12: 
+ 13: from __future__ import annotations
+ 14: 
+ 15: from typing import Any, Dict, List, Optional, Tuple, Union
+ 16: 
+ 17: import mne
+ 18: import numpy as np
+ 19: import pandas as pd
+ 20: 
+ 21: 
+ 22: from src.data.channels import EXPECTED_63_CHANNELS  # noqa: E402  (re-exported)
+ 23: 
+ 24: 
+ 25: def canonicalize_channels(raw: mne.io.BaseRaw) -> mne.io.BaseRaw:
+ 26:     """
+ 27:     Make channel identity/order identical across sessions/subjects (README 4.1).
+ 28: 
+ 29:     Matches names case-insensitively, renames to the canonical spelling, and reorders to
+ 30:     ``EXPECTED_63_CHANNELS`` (non-EEG channels are dropped). Raises ``ValueError`` listing the
+ 31:     problem if the recording does not contain exactly the expected electrodes - important
+ 32:     because the spatial graph assigns coordinates by position in this list.
+ 33:     """
+ 34:     eeg_names = [raw.ch_names[i] for i in mne.pick_types(raw.info, eeg=True)]
+ 35:     by_lower = {n.lower(): n for n in eeg_names}
+ 36:     expected_lower = {c.lower() for c in EXPECTED_63_CHANNELS}
+ 37:     missing = [c for c in EXPECTED_63_CHANNELS if c.lower() not in by_lower]
+ 38:     unexpected = [n for n in eeg_names if n.lower() not in expected_lower]
+ 39:     if missing or unexpected:
+ 40:         raise ValueError(
+ 41:             "EEG channels do not match the expected 63-electrode layout. "
+ 42:             f"Missing: {missing}; unexpected: {unexpected}"
+ 43:         )
+ 44:     rename = {by_lower[c.lower()]: c for c in EXPECTED_63_CHANNELS if by_lower[c.lower()] != c}
+ 45:     if rename:
+ 46:         raw.rename_channels(rename)
+ 47:     raw.reorder_channels(EXPECTED_63_CHANNELS)
+ 48:     return raw
+ 49: 
+ 50: 
+ 51: def preprocess_raw(
+ 52:     raw: mne.io.BaseRaw,
+ 53:     l_freq: float = 0.5,
+ 54:     h_freq: float = 40.0,
+ 55:     notch_freq: float = 50.0,
+ 56:     target_sfreq: float = 250.0,
+ 57:     copy: bool = True,
+ 58:     verbose: bool = False,
+ 59: ) -> mne.io.BaseRaw:
+ 60:     """
+ 61:     Apply band-pass, notch, and anti-aliasing resampling to a continuous EEG recording.
+ 62: 
+ 63:     Parameters
+ 64:     ----------
+ 65:     raw : mne.io.BaseRaw
+ 66:         Continuous EEG Raw object.
+ 67:     l_freq : float, default 0.5
+ 68:         Lower cutoff frequency in Hz.
+ 69:     h_freq : float, default 40.0
+ 70:         Upper cutoff frequency in Hz.
+ 71:     notch_freq : float, default 50.0
+ 72:         Powerline notch frequency in Hz.
+ 73:     target_sfreq : float, default 250.0
+ 74:         Target sampling rate in Hz.
+ 75:     copy : bool, default True
+ 76:         Whether to operate on a copy of raw.
+ 77:     verbose : bool, default False
+ 78: 
+ 79:     Returns
+ 80:     -------
+ 81:     raw_proc : mne.io.BaseRaw
+ 82:         Preprocessed and resampled continuous EEG.
+ 83:     """
+ 84:     raw_proc = raw.copy() if copy else raw
+ 85: 
+ 86:     # Validate + canonicalise channel identity/order (always, not only when the count differs)
+ 87:     canonicalize_channels(raw_proc)
+ 88: 
+ 89:     # Notch filter (50 Hz powerline)
+ 90:     nyquist = raw_proc.info["sfreq"] / 2.0
+ 91:     if notch_freq < nyquist:
+ 92:         raw_proc.notch_filter(
+ 93:             freqs=[notch_freq],
+ 94:             picks="eeg",
+ 95:             method="fir",
+ 96:             phase="zero",
+ 97:             verbose=verbose,
+ 98:         )
+ 99: 
+100:     # Zero-phase FIR band-pass filter
+101:     raw_proc.filter(
+102:         l_freq=l_freq,
+103:         h_freq=h_freq,
+104:         picks="eeg",
+105:         method="fir",
+106:         phase="zero",
+107:         fir_window="hamming",
+108:         fir_design="firwin",
+109:         verbose=verbose,
+110:     )
+111: 
+112:     # Resample with built-in anti-aliasing filter
+113:     if target_sfreq < raw_proc.info["sfreq"]:
+114:         raw_proc.resample(sfreq=target_sfreq, verbose=verbose)
+115: 
+116:     return raw_proc
+117: 
+118: 
+119: def extract_epochs_from_events(
+120:     raw: mne.io.BaseRaw,
+121:     df_trials: pd.DataFrame,
+122:     epoch_start: float = -0.1,
+123:     epoch_end: float = 0.8,
+124:     baseline_start: float = -0.1,
+125:     baseline_end: float = 0.0,
+126:     normalization: str = "trial_zscore",
+127:     expected_channels: int = 63,
+128: ) -> Tuple[np.ndarray, pd.DataFrame]:
+129:     """
+130:     Segment continuous EEG data into fixed-window epochs aligned to trial onsets,
+131:     apply baseline subtraction, and normalize.
+132: 
+133:     Parameters
+134:     ----------
+135:     raw : mne.io.BaseRaw
+136:         Filtered and resampled continuous EEG.
+137:     df_trials : pd.DataFrame
+138:         Filtered trials manifest returned by parse_events_and_stimuli.
+139:     epoch_start : float, default -0.1
+140:         Start of epoch relative to stimulus onset in seconds.
+141:     epoch_end : float, default 0.8
+142:         End of epoch relative to stimulus onset in seconds.
+143:     baseline_start : float, default -0.1
+144:         Start of baseline window in seconds.
+145:     baseline_end : float, default 0.0
+146:         End of baseline window in seconds.
+147:     normalization : str, default 'trial_zscore'
+148:         Normalization strategy: 'trial_zscore' or 'none'.
+149:     expected_channels : int, default 63
+150:         Expected channel count.
+151: 
+152:     Returns
+153:     -------
+154:     epochs_data : np.ndarray
+155:         Array of shape (n_trials, n_channels, n_samples).
+156:     retained_df : pd.DataFrame
+157:         Metadata rows corresponding to the retained valid trials.
+158:     """
+159:     sfreq = float(raw.info["sfreq"])
+160:     raw_data = raw.get_data(picks="eeg")  # shape: (n_channels, total_samples)
+161: 
+162:     if raw_data.shape[0] != expected_channels:
+163:         raise ValueError(
+164:             f"Expected {expected_channels} channels, got {raw_data.shape[0]} in raw data."
+165:         )
+166: 
+167:     # Calculate exact sample offsets
+168:     # Length in samples: round((epoch_end - epoch_start) * sfreq)
+169:     # E.g. (0.8 - (-0.1)) * 250 = 0.9 * 250 = 225 samples
+170:     epoch_samples = int(round((epoch_end - epoch_start) * sfreq))
+171:     baseline_offset_start = int(round((baseline_start - epoch_start) * sfreq))
+172:     baseline_offset_end = int(round((baseline_end - epoch_start) * sfreq))
+173: 
+174:     extracted_epochs: List[np.ndarray] = []
+175:     valid_indices: List[int] = []
+176: 
+177:     total_time_samples = raw_data.shape[1]
+178: 
+179:     for idx, (_, row) in enumerate(df_trials.iterrows()):
+180:         onset_sec = float(row["onset"])
+... [41 more lines]
+
+--- src/data/mvnn.py ---
+  1: """
+  2: Multivariate noise normalisation (MVNN) for THINGS-EEG2, after Guggenmos et al. (2018) and
+  3: Gifford et al. (2022), "epochs" variant.
+  4: 
+  5: For every recording session a channel x channel noise covariance is estimated by averaging
+  6: the (shrinkage-regularised) covariance of each epoch over time. The whitening matrix is the
+  7: inverse matrix square root of that covariance, ``W = Sigma^(-1/2)`` (symmetric), and each
+  8: epoch is whitened as ``W @ x``.
+  9: 
+ 10: Leakage rule: ``W`` is fitted on *training-split* trials only (and, inside the training run,
+ 11: only on trials of images used for training - never validation or test images). The same
+ 12: matrix is then applied to every split of that session.
+ 13: 
+ 14: The saved file has the same layout the Streamlit app reads (``artifacts/mvnn_whitening.npz``):
+ 15: ``W`` (n_sessions, C, C) float32, ``sessions`` (n_sessions,) str, ``shrinkage`` float.
+ 16: """
+ 17: 
+ 18: from __future__ import annotations
+ 19: 
+ 20: from pathlib import Path
+ 21: from typing import Dict, Iterable, Optional, Sequence, Union
+ 22: 
+ 23: import numpy as np
+ 24: 
+ 25: 
+ 26: def _ledoit_wolf(x: np.ndarray) -> tuple[np.ndarray, float]:
+ 27:     """Ledoit-Wolf shrunk covariance of ``x`` (n_samples, n_features). Same formula as sklearn."""
+ 28:     n, p = x.shape
+ 29:     x = x - x.mean(axis=0, keepdims=True)
+ 30:     emp = x.T @ x / n
+ 31:     mu = np.trace(emp) / p
+ 32:     x2 = x ** 2
+ 33:     beta_ = float((x2.T @ x2).sum() / n - (emp ** 2).sum())   # n * sum Var(x_i x_j)
+ 34:     delta_ = float(((emp - mu * np.eye(p)) ** 2).sum())
+ 35:     beta = min(beta_ / n, delta_) if delta_ > 0 else 0.0
+ 36:     shrink = 0.0 if delta_ == 0 else beta / delta_
+ 37:     return (1.0 - shrink) * emp + shrink * mu * np.eye(p), shrink
+ 38: 
+ 39: 
+ 40: def _shrunk_cov(x: np.ndarray, shrinkage: Union[str, float]) -> tuple[np.ndarray, float]:
+ 41:     """x: (n_samples, n_features)."""
+ 42:     if shrinkage == "auto":
+ 43:         return _ledoit_wolf(x)
+ 44:     s = float(shrinkage)
+ 45:     if not 0.0 <= s <= 1.0:
+ 46:         raise ValueError("shrinkage must be 'auto' or a float in [0, 1].")
+ 47:     xc = x - x.mean(axis=0, keepdims=True)
+ 48:     emp = xc.T @ xc / len(xc)
+ 49:     mu = np.trace(emp) / emp.shape[0]
+ 50:     return (1.0 - s) * emp + s * mu * np.eye(emp.shape[0]), s
+ 51: 
+ 52: 
+ 53: def noise_covariance(
+ 54:     epochs: Union[np.ndarray, Sequence[np.ndarray]],
+ 55:     shrinkage: Union[str, float] = "auto",
+ 56: ) -> tuple[np.ndarray, float]:
+ 57:     """
+ 58:     Average over epochs of the time-wise covariance of each epoch (C, T) -> (C, C).
+ 59: 
+ 60:     ``epochs`` may be an array / memmap (N, C, T) or any sequence of (C, T) arrays; it is
+ 61:     iterated one epoch at a time, so memmaps are never fully loaded.
+ 62:     Returns (covariance, mean shrinkage used).
+ 63:     """
+ 64:     total, shrinks, n = None, [], 0
+ 65:     for ep in epochs:
+ 66:         ep = np.asarray(ep, dtype=np.float64)
+ 67:         if ep.ndim != 2:
+ 68:             raise ValueError(f"Each epoch must be (channels, samples); got {ep.shape}.")
+ 69:         cov, s = _shrunk_cov(ep.T, shrinkage)
+ 70:         total = cov if total is None else total + cov
+ 71:         shrinks.append(s)
+ 72:         n += 1
+ 73:     if n == 0:
+ 74:         raise ValueError("Cannot estimate a noise covariance from zero epochs.")
+ 75:     return total / n, float(np.mean(shrinks))
+ 76: 
+ 77: 
+ 78: def inverse_sqrt(cov: np.ndarray, eps: float = 1e-10) -> np.ndarray:
+ 79:     """Symmetric inverse matrix square root of a symmetric PSD matrix."""
+ 80:     cov = 0.5 * (cov + cov.T)
+ 81:     vals, vecs = np.linalg.eigh(cov)
+ 82:     if vals.min() <= eps * max(vals.max(), eps):
+ 83:         raise ValueError("Noise covariance is (near-)singular; increase shrinkage or check for flat channels.")
+ 84:     return (vecs * (1.0 / np.sqrt(vals))) @ vecs.T
+ 85: 
+ 86: 
+ 87: def fit_whitening(
+ 88:     epochs: Union[np.ndarray, Sequence[np.ndarray]],
+ 89:     shrinkage: Union[str, float] = "auto",
+ 90: ) -> tuple[np.ndarray, float]:
+ 91:     """Return (W, shrinkage) with ``W = Sigma^(-1/2)`` (C, C) float32."""
+ 92:     cov, s = noise_covariance(epochs, shrinkage)
+ 93:     return inverse_sqrt(cov).astype(np.float32), s
+ 94: 
+ 95: 
+ 96: def subsample_indices(n: int, max_epochs: Optional[int], seed: int = 0) -> np.ndarray:
+ 97:     """Deterministic subset of ``range(n)`` (sorted, so memmap reads stay sequential)."""
+ 98:     if max_epochs is None or n <= max_epochs:
+ 99:         return np.arange(n)
+100:     rng = np.random.default_rng(seed)
+101:     return np.sort(rng.choice(n, size=int(max_epochs), replace=False))
+102: 
+103: 
+104: class _Rows:
+105:     """Lazy view of selected rows of an array/memmap/ConcatArray (avoids fancy-indexing a memmap)."""
+106: 
+107:     def __init__(self, arr, idx: Iterable[int]) -> None:
+108:         self.arr, self.idx = arr, list(idx)
+109: 
+110:     def __iter__(self):
+111:         for i in self.idx:
+112:             yield self.arr[int(i)]
+113: 
+114:     def __len__(self) -> int:
+115:         return len(self.idx)
+116: 
+117: 
+118: def fit_groups(
+119:     eeg,
+120:     group_of_trial: Sequence[str],
+121:     trial_mask: Optional[np.ndarray] = None,
+122:     shrinkage: Union[str, float] = "auto",
+123:     max_epochs_per_group: Optional[int] = 3000,
+124:     seed: int = 0,
+125: ) -> Dict[str, np.ndarray]:
+126:     """
+127:     Fit one whitening matrix per group label (e.g. "sub-01/ses-02").
+128: 
+129:     eeg            : (N, C, T) array / memmap / ConcatArray.
+130:     group_of_trial : length-N labels.
+131:     trial_mask     : optional boolean (N,) - only these trials are used for fitting
+132:                      (pass the *training* trials; validation/test trials must be excluded).
+133:     """
+134:     groups = np.asarray([str(g) for g in group_of_trial])
+135:     if len(groups) != len(eeg):
+136:         raise ValueError("group_of_trial must have one label per trial.")
+137:     usable = np.ones(len(groups), bool) if trial_mask is None else np.asarray(trial_mask, bool)
+138:     out: Dict[str, np.ndarray] = {}
+139:     for g in sorted(set(groups.tolist())):
+140:         rows = np.where((groups == g) & usable)[0]
+141:         if len(rows) == 0:
+142:             raise ValueError(f"No fitting trials for MVNN group '{g}'.")
+143:         rows = rows[subsample_indices(len(rows), max_epochs_per_group, seed)]
+144:         out[g], _ = fit_whitening(_Rows(eeg, rows), shrinkage)
+145:     return out
+146: 
+147: 
+148: def save_whitening(path: Union[str, Path], matrices: Dict[str, np.ndarray], shrinkage: Union[str, float] = "auto") -> Path:
+149:     """Save in the app-compatible layout (W, sessions, shrinkage)."""
+150:     path = Path(path)
+151:     path.parent.mkdir(parents=True, exist_ok=True)
+152:     names = sorted(matrices)
+153:     np.savez(
+154:         path,
+155:         W=np.stack([matrices[n] for n in names]).astype(np.float32),
+156:         sessions=np.array(names),
+157:         shrinkage=np.float64(-1.0 if shrinkage == "auto" else float(shrinkage)),
+158:     )
+159:     return path
+160: 
+161: 
+162: def load_whitening(path: Union[str, Path]) -> Dict[str, np.ndarray]:
+163:     z = np.load(path, allow_pickle=False)
+164:     return {str(n): z["W"][i].astype(np.float32) for i, n in enumerate(z["sessions"])}
+
+--- MISSING: src/models/gnn_conformer.py ---
+
+--- MISSING: src/models/conformer.py ---
+
+--- MISSING: src/models/alignment_model.py ---
