@@ -1,0 +1,100 @@
+\section{Results}
+\label{sec:results}
+
+All Phase~3 metrics are reported as mean $\pm$ sample standard deviation (SD, $n=3$) across the three controlled training seeds (\texttt{42}, \texttt{123}, \texttt{2026}) on Subject~01 over the fixed 200-image concept-held-out gallery (uniform chance: $\mathrm{R@1}=0.50\%$, $\mathrm{R@5}=2.50\%$, $\mathrm{R@10}=5.00\%$). In accordance with Section~\ref{sec:protocol}, all-repeats signal-averaged retrieval is the primary benchmark, while embedding-averaged, one-repeat ($k=1$), all-individual-trial, and repeat-scaling evaluations are reported separately.
+
+\subsection{Primary All-Repeats Signal-Averaged Retrieval}
+Table~\ref{tab:phase3_primary} summarizes primary retrieval performance across all eight configurations. Every tested variant operates far above random chance, with the \texttt{C0} Conformer anchor achieving the highest mean $\mathrm{R@1}$ at 26.50 $\pm$ 1.00\% ($\sim$53$\times$ chance), $\mathrm{R@5}$ of 57.33 $\pm$ 3.51\%, $\mathrm{R@10}$ of 71.50 $\pm$ 1.00\%, and MRR of 0.406 $\pm$ 0.012. Fixed-shrinkage MVNN (\texttt{D2}) matches \texttt{C0} closely on $\mathrm{R@1}$ (26.33 $\pm$ 2.02\%) while attaining the highest mean $\mathrm{R@5}$ (58.33 $\pm$ 0.76\%), $\mathrm{R@10}$ (72.83 $\pm$ 1.61\%), and MRR (0.410 $\pm$ 0.016). Across the full matrix, mean $\mathrm{R@1}$ spans more than 10 percentage points---from 15.83 $\pm$ 0.58\% (\texttt{C2}) to 26.50 $\pm$ 1.00\% (\texttt{C0})---confirming that modeling, preprocessing, and projection choices strongly influence concept-held-out EEG retrieval even under an identical data split and contrastive loss.
+
+\begin{table}[t]
+\centering
+\caption{Phase~3 Primary Results: All-Repeats Signal-Averaged Retrieval on Subject~01 (200-Image Gallery, Mean $\pm$ Sample SD over 3 Seeds).}
+\label{tab:phase3_primary}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Configuration} & \textbf{R@1 (\%)} & \textbf{R@5 (\%)} & \textbf{R@10 (\%)} & \textbf{MRR} \\
+\midrule
+C0: Conformer (Anchor) & \textbf{26.50 $\pm$ 1.00} & 57.33 $\pm$ 3.51 & 71.50 $\pm$ 1.00 & 0.406 $\pm$ 0.012 \\
+\midrule
+A1: EEGNet & 19.67 $\pm$ 1.89 & 47.67 $\pm$ 5.53 & 63.50 $\pm$ 4.33 & 0.327 $\pm$ 0.028 \\
+A3: GNN-Conformer & 23.50 $\pm$ 3.61 & 54.00 $\pm$ 4.50 & 66.33 $\pm$ 2.75 & 0.375 $\pm$ 0.036 \\
+\midrule
+B1: CLIP-Only & 22.17 $\pm$ 3.21 & 53.83 $\pm$ 3.88 & 69.17 $\pm$ 3.21 & 0.377 $\pm$ 0.026 \\
+B2: DINOv2-Only & 22.50 $\pm$ 1.50 & 54.50 $\pm$ 0.50 & 69.83 $\pm$ 1.76 & 0.375 $\pm$ 0.008 \\
+\midrule
+C2: MLP Image Head & 15.83 $\pm$ 0.58 & 39.33 $\pm$ 2.93 & 52.67 $\pm$ 4.51 & 0.278 $\pm$ 0.013 \\
+\midrule
+D2: Fixed MVNN (0.05) & 26.33 $\pm$ 2.02 & \textbf{58.33 $\pm$ 0.76} & \textbf{72.83 $\pm$ 1.61} & \textbf{0.410 $\pm$ 0.016} \\
+D3: No MVNN & 18.17 $\pm$ 2.52 & 47.83 $\pm$ 2.02 & 61.50 $\pm$ 2.60 & 0.319 $\pm$ 0.015 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{EEG Encoder Architecture Ablation (Block~A)}
+Comparing the three encoder families under identical fused visual targets, linear image projection, and automatic MVNN whitening reveals a clear performance ordering in primary mean $\mathrm{R@1}$:
+\begin{itemize}
+    \item \textbf{EEGConformer (\texttt{C0}):} 26.50 $\pm$ 1.00\% $\mathrm{R@1}$ (MRR 0.406 $\pm$ 0.012), combining strong accuracy with low cross-seed variance.
+    \item \textbf{GNN-Conformer (\texttt{A3}):} 23.50 $\pm$ 3.61\% $\mathrm{R@1}$ ($-$3.00~pp vs.\ \texttt{C0}; MRR 0.375 $\pm$ 0.036). Notably, \texttt{A3} exhibits the largest seed-level dispersion in the study ($\mathrm{SD}=3.61\%$), indicating higher optimization sensitivity across random initializations than the convolutional patch-embedding front-end of \texttt{C0}.
+    \item \textbf{EEGNet (\texttt{A1}):} 19.67 $\pm$ 1.89\% $\mathrm{R@1}$ ($-$6.83~pp vs.\ \texttt{C0}; MRR 0.327 $\pm$ 0.028), trailing both Transformer-equipped encoders across $\mathrm{R@1}$, $\mathrm{R@5}$, $\mathrm{R@10}$, and MRR.
+\end{itemize}
+Within this single-subject protocol, adding explicit electrode-graph attention via the GNN-Conformer architecture family does not surpass the simpler depthwise spatial convolution and attention-pooling design of \texttt{C0} on primary all-repeats retrieval, whereas replacing the Conformer with the compact EEGNet CNN substantially reduces retrieval accuracy.
+
+\subsection{Visual Target Representation Ablation (Block~B)}
+Block~B tests whether concatenating semantically aligned CLIP features (512-D) and self-supervised DINOv2 features (384-D) outperforms either backbone individually. Relative to the fused \texttt{C0} anchor (26.50 $\pm$ 1.00\%):
+\begin{itemize}
+    \item \textbf{DINOv2-Only (\texttt{B2}):} 22.50 $\pm$ 1.50\% $\mathrm{R@1}$ ($-$4.00~pp; $\mathrm{R@5}$ 54.50 $\pm$ 0.50\%, MRR 0.375 $\pm$ 0.008).
+    \item \textbf{CLIP-Only (\texttt{B1}):} 22.17 $\pm$ 3.21\% $\mathrm{R@1}$ ($-$4.33~pp; $\mathrm{R@5}$ 53.83 $\pm$ 3.88\%, MRR 0.377 $\pm$ 0.026).
+\end{itemize}
+CLIP-only and DINOv2-only achieve nearly identical mean retrieval performance across all primary metrics, though \texttt{B1} shows higher seed-level variance than \texttt{B2}. Fusing both representations in \texttt{C0} yields a consistent gain of approximately 4.0--4.3 percentage points in mean $\mathrm{R@1}$ over either single-backbone target, indicating complementary visual information between language-supervised semantic structure (CLIP) and self-supervised fine-grained visual geometry (DINOv2).
+
+\subsection{Projection Head and MVNN Whitening Ablations (Blocks~C and~D)}
+Blocks~C and~D isolate two non-encoder design factors that exert large effects on retrieval accuracy:
+\begin{itemize}
+    \item \textbf{Image Projection Capacity (Block~C):} Replacing the linear image head (\texttt{C0}, 26.50 $\pm$ 1.00\%) with the two-layer 1024-unit nonlinear MLP head (\texttt{C2}) causes the largest degradation in the entire study, dropping primary $\mathrm{R@1}$ to 15.83 $\pm$ 0.58\% ($-$10.67~pp), $\mathrm{R@5}$ to 39.33 $\pm$ 2.93\%, and MRR to 0.278 $\pm$ 0.013. Under concept-held-out evaluation with frozen visual targets, the higher-capacity nonlinear image projection degrades generalization substantially relative to a normalized linear mapping.
+    \item \textbf{MVNN Whitening (Block~D):} Disabling session-wise MVNN (\texttt{D3}) reduces primary $\mathrm{R@1}$ from 26.50 $\pm$ 1.00\% to 18.17 $\pm$ 2.52\% ($-$8.33~pp) and MRR from 0.406 $\pm$ 0.012 to 0.319 $\pm$ 0.015. By contrast, replacing automatic Ledoit--Wolf shrinkage (\texttt{C0}) with fixed shrinkage $\lambda=0.05$ (\texttt{D2}) yields statistically overlapping performance (26.33 $\pm$ 2.02\% $\mathrm{R@1}$, 58.33 $\pm$ 0.76\% $\mathrm{R@5}$, 72.83 $\pm$ 1.61\% $\mathrm{R@10}$, MRR 0.410 $\pm$ 0.016). Thus, applying session-wise spatial noise whitening is critical, whereas retrieval is largely insensitive to automatic versus fixed low-shrinkage ($\lambda=0.05$) regularization.
+\end{itemize}
+
+\subsection{Secondary Evaluation Protocols}
+Table~\ref{tab:phase3_secondary} separates the three secondary retrieval protocols from the primary all-repeats signal-averaged benchmark, exposing two critical methodological patterns.
+
+First, \emph{pre-encoding signal averaging consistently outperforms post-encoding embedding averaging} across all eight configurations. Comparing Table~\ref{tab:phase3_primary} with the embedding-averaged E2I column of Table~\ref{tab:phase3_secondary}, averaging whitened EEG epochs before encoding yields +0.67 to +4.00~pp higher mean $\mathrm{R@1}$ than encoding individual epochs and averaging their embeddings afterward (e.g., 26.50 $\pm$ 1.00\% vs.\ 24.50 $\pm$ 0.87\% on \texttt{C0}, and 23.50 $\pm$ 3.61\% vs.\ 19.50 $\pm$ 1.80\% on \texttt{A3}). Because the EEG encoders are nonlinear, reducing trial noise prior to temporal filtering and self-attention produces cleaner representations than averaging noisy post-encoder embeddings.
+
+Second, \emph{low-SNR single-trial retrieval exhibits much lower absolute accuracy and can reorder closely ranked encoders}. Without multi-repeat averaging, one-repeat ($k=1$) $\mathrm{R@1}$ spans 3.12 $\pm$ 0.36\% (\texttt{C2}) to 5.05 $\pm$ 0.33\% (\texttt{D2}, with \texttt{C0} at 4.95 $\pm$ 0.49\%), and all-individual-trial $\mathrm{R@1}$ over the 16,224 test epochs spans 3.43 $\pm$ 0.40\% (\texttt{C2}) to 5.49 $\pm$ 0.31\% (\texttt{A3}, with \texttt{D2} at 5.26 $\pm$ 0.33\% and \texttt{C0} at 5.14 $\pm$ 0.38\%). Notably, \texttt{A3} achieves the highest mean all-individual-trial $\mathrm{R@1}$ (5.49 $\pm$ 0.31\%) despite trailing \texttt{C0} and \texttt{D2} under all-repeats signal averaging and embedding averaging, reinforcing that aggregation protocols are not interchangeable and must be reported distinctly.
+
+\begin{table}[t]
+\centering
+\caption{Phase~3 Secondary Evaluation Protocols on Subject~01 (Recall@1 in \%, Mean $\pm$ Sample SD over 3 Seeds).}
+\label{tab:phase3_secondary}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Configuration} & \textbf{Emb-Avg E2I} & \textbf{1-Repeat ($k{=}1$)} & \textbf{All-Trials} \\
+\midrule
+C0: Conformer (Anchor) & \textbf{24.50 $\pm$ 0.87} & 4.95 $\pm$ 0.49 & 5.14 $\pm$ 0.38 \\
+\midrule
+A1: EEGNet & 18.17 $\pm$ 3.62 & 3.18 $\pm$ 0.15 & 3.44 $\pm$ 0.12 \\
+A3: GNN-Conformer & 19.50 $\pm$ 1.80 & 4.68 $\pm$ 0.19 & \textbf{5.49 $\pm$ 0.31} \\
+\midrule
+B1: CLIP-Only & 21.50 $\pm$ 2.00 & 4.62 $\pm$ 0.03 & 4.66 $\pm$ 0.22 \\
+B2: DINOv2-Only & 21.33 $\pm$ 3.62 & 4.57 $\pm$ 0.16 & 4.88 $\pm$ 0.20 \\
+\midrule
+C2: MLP Image Head & 12.50 $\pm$ 3.12 & 3.12 $\pm$ 0.36 & 3.43 $\pm$ 0.40 \\
+\midrule
+D2: Fixed MVNN (0.05) & 23.67 $\pm$ 1.76 & \textbf{5.05 $\pm$ 0.33} & 5.26 $\pm$ 0.33 \\
+D3: No MVNN & 16.83 $\pm$ 2.75 & 3.18 $\pm$ 0.33 & 3.50 $\pm$ 0.13 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Repeat-Scaling Analysis}
+Fig.~\ref{fig:repeat_scaling} plots signal-averaged $\mathrm{R@1}$ as a function of averaged repeat count $k \in \{1, 2, 5, 10, 20, 40\}$ across all eight configurations, where each point and error bar denote the mean and sample SD across the three training seeds (each run's curve point is itself averaged over 10 random repeat draws; draw-level SD is not stored in the consolidated curve table).
+
+Retrieval accuracy scales monotonically and nearly log-linearly with $k$ for every variant. On the \texttt{C0} anchor, mean $\mathrm{R@1}$ rises from 4.95 $\pm$ 0.49\% at $k=1$ to 7.70 $\pm$ 0.13\% ($k=2$), 13.45 $\pm$ 0.51\% ($k=5$), 19.15 $\pm$ 0.52\% ($k=10$), 22.60 $\pm$ 0.41\% ($k=20$), and 24.90 $\pm$ 0.41\% ($k=40$)---a 5.0$\times$ gain before approaching the all-repeats ceiling (26.50 $\pm$ 1.00\%). Across panels, \texttt{C0} and \texttt{D2} (25.27 $\pm$ 1.00\% at $k=40$) remain virtually indistinguishable across the entire scaling curve, while \texttt{A3} (21.90 $\pm$ 2.50\%), \texttt{B1} (22.03 $\pm$ 1.85\%), and \texttt{B2} (21.62 $\pm$ 0.32\%) form a tight middle tier from $k=10$ upward. In contrast, \texttt{A1} (17.18 $\pm$ 2.35\%), \texttt{D3} (16.55 $\pm$ 1.06\%), and \texttt{C2} (14.30 $\pm$ 0.50\%) diverge downward early ($k \le 5$) and remain substantially lower even at $k=40$, showing that trial averaging improves SNR universally but does not compensate for omitted MVNN whitening, weaker CNN encoding, or an over-parameterized nonlinear image head.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_repeat_scaling.pdf}
+\caption{Repeat-scaling curves for signal-averaged Recall@1 across $k \in \{1, 2, 5, 10, 20, 40\}$ averaged EEG repeats on Subject~01 (200-image gallery). Points and error bars show mean $\pm$ sample SD across the three controlled training seeds (\texttt{42}, \texttt{123}, \texttt{2026}), with each run aggregated over 10 random repeat draws. (a)~EEG encoder (Block~A) and visual target (Block~B) ablations. (b)~MVNN whitening (Block~D) and image projection head (Block~C) ablations.}
+\label{fig:repeat_scaling}
+\end{figure*}

@@ -1,0 +1,19 @@
+\section{Limitations}
+\label{sec:limitations}
+
+Several scope boundaries constrain the conclusions that can be drawn from this study and must be kept in view when interpreting the Phase~3 results.
+
+\subsection{Single-Participant Scope}
+All 24 controlled runs were trained and evaluated on Subject~01 of THINGS-EEG2~\cite{gifford2022things}. Reported sample standard deviations ($n=3$ seeds) quantify optimization and initialization variability for a single individual rather than biological inter-subject variability, skull-conductivity differences, or cross-subject generalization. Consequently, ``zero-shot'' throughout this work strictly refers to unseen object concepts within Subject~01; multi-subject generalization and subject-adversarial alignment remain outside the empirical claims of this paper.
+
+\subsection{Previously Inspected Test Benchmark}
+Earlier exploratory prototypes developed prior to Phase~3 were evaluated on the same 200-image Subject~01 test gallery. Accordingly, the Phase~3 test split must be regarded as a fixed, concept-held-out benchmark rather than a previously uninspected external holdout. To mitigate post-hoc selection bias within Phase~3, the eight-configuration matrix, code revision (\texttt{ea732bf}), visual feature cache, random seeds, and evaluation scripts were frozen prior to running the Phase~3 evaluations, and all checkpoints were selected strictly by validation MRR on the disjoint 83-concept validation split.
+
+\subsection{Limited Training Seeds and Non-Deterministic Execution}
+Evaluating three training seeds (\texttt{42}, \texttt{123}, \texttt{2026}) per configuration captures gross initialization sensitivity---such as the elevated variance of \texttt{A3} ($\mathrm{SD}=3.61\%$) relative to \texttt{C0} ($\mathrm{SD}=1.00\%$)---and cleanly separates large effects (\texttt{C0} vs.\ \texttt{C2}, \texttt{D3}, and \texttt{A1}). However, $n=3$ is underpowered for formal null-hypothesis significance testing on narrow margins such as \texttt{C0} versus \texttt{D2} or \texttt{B1} versus \texttt{B2}. In addition, GPU training ran with \texttt{deterministic\_algorithms=False} for throughput, meaning reproducibility is controlled at the seed, code, and artifact-hash level rather than guaranteed bit-for-bit across hardware stacks. Similarly, the exact runtime version of \texttt{torch\_geometric} installed for the \texttt{A3} runs was omitted from execution logs due to quiet package installation and is documented transparently in the reproducibility manifest.
+
+\subsection{Closed-Set Gallery and Multi-Repeat Dependence}
+Retrieval is evaluated over a fixed 200-image gallery rather than open-world image corpora or generative pixel-level reconstruction. Moreover, strong retrieval accuracy ($26.50\%$ $\mathrm{R@1}$, $71.50\%$ $\mathrm{R@10}$ on \texttt{C0}) relies on averaging all available test EEG repetitions per stimulus, whereas one-repeat ($k=1$) and all-individual-trial $\mathrm{R@1}$ remain near $5\%$ (roughly $10\times$ chance, yet far below practical real-time single-trial BCI reliability). In addition, the consolidated repeat-scaling table stores per-run means over 10 random repeat draws without per-draw variance, so repeat-curve error bars reflect seed-level dispersion rather than draw-level sampling uncertainty.
+
+\subsection{Architectural Confounds and Fixed Hyperparameter Budget}
+Finally, hyperparameters (learning rate, weight decay, dropout, and training-time augmentations) were anchored on the \texttt{C0} Conformer setup rather than tuned exhaustively per encoder family, and \texttt{A3} differs from \texttt{C0} in both spatial front-end and temporal pooling. Likewise, visual target ablations were restricted to CLIP ViT-B/32 (QuickGELU) and DINOv2 ViT-S/14; larger visual backbones, posterior-only electrode subsets, and independently tuned graph encoders could shift relative rankings in future work.
