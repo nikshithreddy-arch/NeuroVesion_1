@@ -78,8 +78,8 @@
   \stage{ihead}{\xC}{\yB}{\colw}{\rowV}{visE}{visF}{Image Projection Head}{%
     Block C capacity ablation:\\
     Linear (C0): LN $\rightarrow$ Linear(512)\\
-    MLP (C2): LN $\rightarrow$ 1024 $\rightarrow$ GELU\\
-    $\rightarrow$ Drop(0.2) $\rightarrow$ Linear(512)\\
+    MLP (C2): LN $\rightarrow$ 1024\\
+    $\rightarrow$ GELU $\rightarrow$ Drop(0.2) $\rightarrow$ 512\\
     $\ell_2$-norm $\rightarrow\ \mathbf{z}_{\mathrm{img}}\in\mathbb{S}^{511}$}
 
   % Column 4: shared space
