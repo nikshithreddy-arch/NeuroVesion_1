@@ -3,6 +3,8 @@
 \usepackage{cite}
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc,arrows.meta,fit,backgrounds}
 \usepackage{booktabs}
 \usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
@@ -11,8 +13,15 @@
 
 \title{A Controlled Study of EEG-to-Image Retrieval under Concept-Held-Out Evaluation on THINGS-EEG2}
 
-\author{Author~One and Author~Two%
-\thanks{Manuscript prepared for evaluation. Code, consolidated Phase~3 run ledger, and reproducibility manifest are archived in the NeuroVision repository.}}
+\author{Sarampalli~Vamshith,
+        Chamala~Sai~Nikshith~Reddy,
+        Chennaram~Sai~Dilip~Reddy,
+        Rajoji~Sharanya,
+        Chinnapullari~Srinidhi,
+        and~A.~Shilpa~Gupta%
+\thanks{All authors are with the Department of Computer Science and Engineering, Keshav Memorial College of Engineering, Koheda Road, Chintapalliguda (V), Ibrahimpatnam (M), R.R.\ Dist.\ -- 501510, Telangana, India.}%
+\thanks{Student authors (B.Tech CSE): S.~Vamshith (e-mail: sarampallivamshith7@gmail.com; ORCID: [XXXX-XXXX-XXXX-XXXX]), C.~S.~N.~Reddy (e-mail: nikshithreddy.nikky@gmail.com; ORCID: [XXXX-XXXX-XXXX-XXXX]), C.~S.~D.~Reddy (e-mail: cbheeemreddy373@gmail.com; ORCID: [XXXX-XXXX-XXXX-XXXX]), R.~Sharanya (e-mail: rajojisaranya9@gmail.com; ORCID: [XXXX-XXXX-XXXX-XXXX]), and C.~Srinidhi (e-mail: srinidhi2147@gmail.com; ORCID: [XXXX-XXXX-XXXX-XXXX]).}%
+\thanks{Faculty mentor: A.~Shilpa~Gupta (e-mail: a.shilpagupta@gmail.com; ORCID: 0009-0005-6705-290X).}}
 
 \maketitle
 
@@ -23,8 +32,10 @@
 \input{NeuroVision_Section_V_Experimental_Protocol}
 \input{NeuroVision_Section_VI_Results}
 \input{NeuroVision_Section_VII_Discussion}
-\input{NeuroVision_Section_VIII_Limitations}
 \input{NeuroVision_Section_IX_Conclusion}
+
+\section*{Acknowledgment}
+Large language model assistants (Google Gemini, OpenAI ChatGPT, and Anthropic Claude) were used to assist with manuscript drafting, LaTeX/TikZ figure and table formatting, and reproducibility audit scripting across Sections~I--VIII. All experimental runs, data analysis, statistical verification, and scientific claims were executed, verified, and approved by the authors.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

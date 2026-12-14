@@ -1,0 +1,125 @@
+\begingroup
+\definecolor{eegE}{HTML}{1F5A96}  \definecolor{eegF}{HTML}{EAF2FB}
+\definecolor{visE}{HTML}{B5601C}  \definecolor{visF}{HTML}{FDF3E7}
+\definecolor{shE}{HTML}{5A4A8C}   \definecolor{shF}{HTML}{F1EEF8}
+\definecolor{trE}{HTML}{2E7D4F}   \definecolor{trF}{HTML}{EAF5EE}
+\definecolor{teE}{HTML}{3F4C5A}   \definecolor{teF}{HTML}{F1F3F6}
+
+\newlength{\lab}   \setlength{\lab}{13pt}
+\newlength{\gap}   \setlength{\gap}{17pt}
+\newlength{\colw}  \setlength{\colw}{\dimexpr(515.52pt-\lab-3\gap)/4\relax}
+\newlength{\wideW} \setlength{\wideW}{\dimexpr2\colw+\gap\relax}
+\newlength{\rowA}  \setlength{\rowA}{90pt}
+\newlength{\rowV}  \setlength{\rowV}{78pt}
+\newlength{\rowB}  \setlength{\rowB}{46pt}
+\newlength{\vgap}  \setlength{\vgap}{20pt}
+
+\tikzset{
+  >={Stealth[length=5pt,width=4pt]},
+  box/.style={draw, line width=0.9pt, rounded corners=3pt,
+              inner sep=0pt, anchor=north west},
+  ttl/.style={font=\footnotesize\bfseries, anchor=north, inner sep=0pt},
+  bdy/.style={font=\scriptsize, align=center, anchor=north, inner sep=0pt,
+              text width=\colw-10pt, execute at begin node=\setlength{\baselineskip}{8.6pt}},
+  flow/.style={->, line width=1.0pt},
+  blab/.style={font=\scriptsize\bfseries, rotate=90, anchor=center},
+  elab/.style={font=\scriptsize\bfseries\itshape, inner sep=1.5pt, fill=white},
+  boxx/.style={},
+}
+
+\newcommand{\stage}[9]{%
+  \node[box, draw=#6, fill=#7, boxx, minimum width=#4, minimum height=#5] (#1) at (#2,#3) {};
+  \node[ttl, text=#6!80!black] (#1-t) at ($(#1.north)+(0,-6pt)$) {#8};
+  \draw[#6!45, line width=0.5pt] ($(#1.north west)+(8pt,-17pt)$) -- ($(#1.north east)+(-8pt,-17pt)$);
+  \node[bdy, anchor=center, text width=#4-12pt] (#1-b)
+        at ($($(#1.north)+(0,-17pt)$)!0.5!(#1.south)$) {#9};
+}
+
+\begin{tikzpicture}[x=1pt,y=1pt]
+  \pgfmathsetlengthmacro{\xA}{\lab}
+  \pgfmathsetlengthmacro{\xB}{\lab+\colw+\gap}
+  \pgfmathsetlengthmacro{\xC}{\lab+2\colw+2\gap}
+  \pgfmathsetlengthmacro{\xD}{\lab+3\colw+3\gap}
+  \pgfmathsetlengthmacro{\yA}{0pt}
+  \pgfmathsetlengthmacro{\yB}{-\rowA-\vgap}
+  \pgfmathsetlengthmacro{\yC}{-\rowA-\rowV-2\vgap}
+
+  % Row 1: EEG modality branch
+  \stage{pre}{\xA}{\yA}{\colw}{\rowA}{eegE}{eegF}{1. EEG Preprocessing}{%
+    63 ch (1000\,Hz), canonical order\\
+    50-Hz notch; 0.5--40-Hz FIR\\
+    250\,Hz; $[-0.1,0.8)$\,s; $T{=}225$\\
+    Baseline sub.\ + trial z-score\\
+    Train aug.\ (noise / shift / drop)}
+
+  \stage{mvnn}{\xB}{\yA}{\colw}{\rowA}{eegE}{eegF}{2. Session MVNN}{%
+    Fit on training trials only\\
+    ($\le$3000 epochs per session)\\
+    Auto LW / $\lambda{=}0.05$ / Off\\[2pt]
+    $\mathbf{W}_s=\widehat{\boldsymbol{\Sigma}}_s^{-1/2}$\\[1pt]
+    $\mathbf{X}'=\mathbf{W}_s\mathbf{X}\in\mathbb{R}^{63\times225}$}
+
+  \stage{enc}{\xC}{\yA}{\colw}{\rowA}{eegE}{eegF}{3. EEG Encoder \& Head}{%
+    Block A encoder family:\\[1pt]
+    EEGConformer (C0)\\
+    EEGNet (A1)\\
+    GNN-Conformer (A3):\\
+    $k$-NN graph, $k{=}6$, GATv2\\
+    2-layer MLP EEG head (512-D)\\
+    $\ell_2$-norm $\rightarrow\mathbf{z}_{\mathrm{eeg}}\in\mathbb{S}^{511}$}
+
+  % Row 2: frozen visual branch
+  \stage{vis}{\xA}{\yB}{\wideW}{\rowV}{visE}{visF}{4. Frozen Visual Features (Precomputed Cache)}{%
+    Stimulus image $I_j$ (16,540 train/val images; 200 held-out test concepts)\\
+    CLIP ViT-B/32 QuickGELU ($\mathbb{R}^{512}$)\ \ +\ \ DINOv2 ViT-S/14 ($\mathbb{R}^{384}$)\\
+    Fused target (C0): $\mathbf{v}_j=[\mathbf{v}_j^{\mathrm{DINO}};\,\mathbf{v}_j^{\mathrm{CLIP}}]\in\mathbb{R}^{896}$\\
+    Block B ablations: CLIP-only (B1, 512-D) or DINOv2-only (B2, 384-D)}
+
+  \stage{ihead}{\xC}{\yB}{\colw}{\rowV}{visE}{visF}{Image Projection Head}{%
+    Block C capacity ablation:\\
+    Linear (C0): LN $\rightarrow$ Linear(512)\\
+    MLP (C2): LN $\rightarrow$ 1024 $\rightarrow$ GELU\\
+    $\rightarrow$ Drop(0.2) $\rightarrow$ Linear(512)\\
+    $\ell_2$-norm $\rightarrow\ \mathbf{z}_{\mathrm{img}}\in\mathbb{S}^{511}$}
+
+  % Column 4: shared space
+  \pgfmathsetlengthmacro{\shH}{\rowA+\rowV+\vgap}
+  \stage{shared}{\xD}{\yA}{\colw}{\shH}{shE}{shF}{5. Shared Space}{%
+    Unit hypersphere\\
+    $\mathbb{S}^{511}$ ($d=512$)\\[30pt]
+    Cosine similarity\\[2pt]
+    $S_{ij}=\mathbf{z}_{\mathrm{eeg},i}^{\top}\,\mathbf{z}_{\mathrm{img},j}$}
+
+  % Row 3: training / inference
+  \stage{train}{\xA}{\yC}{\wideW}{\rowB}{trE}{trF}{Training Alignment}{%
+    Stimulus-masked symmetric InfoNCE ($\tau=0.07$, $\epsilon=0.1$)\\
+    Masks duplicate-stimulus negatives; checkpoint selected by validation MRR}
+
+  \tikzset{boxx/.style={dash pattern=on 4pt off 2.5pt}}
+  \stage{test}{\xC}{\yC}{\wideW}{\rowB}{teE}{teF}{Inference Retrieval}{%
+    Closed-set ranking over the 200-image test gallery\\
+    Primary: all-repeats avg.\quad Secondary: emb-avg, $k$-repeat, all-trials}
+
+  % Branch labels
+  \node[blab, text=eegE] at ($(\lab/2,\yA-\rowA/2)$) {EEG branch};
+  \node[blab, text=visE] at ($(\lab/2,\yB-\rowV/2)$) {Frozen visual branch};
+  \node[blab, text=black!65] at ($(\lab/2,\yC-\rowB/2)$) {Objective};
+
+  % Arrows
+  \draw[flow, eegE] (pre.east)  -- (mvnn.west);
+  \draw[flow, eegE] (mvnn.east) -- (enc.west);
+  \draw[flow, eegE] (enc.east)  -- (enc.east -| shared.west);
+  \draw[flow, visE] (vis.east)  -- (ihead.west);
+  \draw[flow, visE] (ihead.east) -- (ihead.east -| shared.west);
+
+  \pgfmathsetlengthmacro{\yMid}{\yC+\vgap/2}
+  \coordinate (sOut) at ($(shared.south)+(-20pt,0)$);
+  \coordinate (cR)   at (sOut |- {(0,\yMid)});
+  \coordinate (cL)   at (train.north |- {(0,\yMid)});
+  \draw[flow, trE, rounded corners=4pt] (sOut) -- (cR) -- (cL) -- (train.north);
+  \node[elab, text=trE] at ($(cL)!0.5!(cR)$) {Train};
+  \coordinate (tOut) at ($(shared.south)+(20pt,0)$);
+  \draw[flow, teE, dash pattern=on 4pt off 2pt] (tOut) -- (tOut |- test.north);
+  \node[elab, text=teE, anchor=west, fill=none] at ($(tOut)!0.5!(tOut |- test.north)+(3pt,0)$) {Test};
+\end{tikzpicture}
+\endgroup

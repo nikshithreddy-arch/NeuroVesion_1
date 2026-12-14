@@ -2,142 +2,45 @@
 \label{sec:methodology}
 
 \subsection{Framework Overview}
-NeuroVision learns a shared representation space for preprocessed EEG epochs and their corresponding visual stimuli (Fig.~\ref{fig:neurovision_pipeline}). For an EEG epoch $\mathbf{X}\in\mathbb{R}^{C\times T}$, the neural branch applies session-wise noise whitening, an EEG encoder $h_{\theta}$, and an EEG projection head $p_{\psi}$. The visual branch uses fixed, precomputed features from frozen CLIP and DINOv2 backbones, followed by an image projection head $q_{\phi}$. Both branches produce unit-normalized embeddings in $\mathbb{R}^{d}$, with $C=63$, $T=225$, and $d=512$ in the Phase~3 reference configuration. The branches are optimized jointly using a symmetric, stimulus-aware contrastive objective.
+NeuroVision aligns preprocessed EEG epochs $\mathbf{X}\in\mathbb{R}^{C\times T}$ ($C=63, T=225$) with frozen visual features in a unit-normalized embedding space $\mathbb{S}^{511}$ ($d=512$; Fig.~\ref{fig:neurovision_pipeline}). The neural branch applies session-wise noise whitening, an EEG encoder $h_{\theta}$, and an EEG projection head $p_{\psi}$; the visual branch maps precomputed CLIP and DINOv2 features through an image projection head $q_{\phi}$. Both branches are optimized jointly via stimulus-masked symmetric InfoNCE.
 
-% -------------------------------------------------------------------------
-% Figure 1 placeholder (replace with final vector PDF once drawn)
-% Layout spec (left-to-right, two parallel branches converging at Stage 5):
-%   1. EEG Input & Preprocessing (63-ch, 50-Hz notch, 0.5-40-Hz FIR, 250 Hz, [-0.1,0.8) s, z-score)
-%   2. Session-Wise MVNN (training-only covariance, shrinkage, W_s = Sigma_s^{-1/2})
-%   3. EEG Branch: EEGNet / EEGConformer / GNN-Conformer -> EEGProjectionHead -> z_eeg in S^{511}
-%   4. Visual Branch: Frozen CLIP ViT-B/32 (512-D) + DINOv2 ViT-S/14 (384-D) -> Concat (896-D)
-%      -> ImageProjectionHead (Linear vs. MLP) -> z_img in S^{511}
-%   5. Shared Embedding & Retrieval: Masked Symmetric InfoNCE (train) | Cosine Ranking over 200-image gallery (test)
-%   Note: Distinguish EEG and visual branches by color; do not depict image reconstruction or cross-subject adaptation.
-% -------------------------------------------------------------------------
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/fig_neurovision_pipeline.pdf}
-\caption{Five-stage NeuroVision alignment and retrieval pipeline. Preprocessed and session-whitened EEG epochs (upper branch) and frozen visual features (lower branch) are projected into a shared unit-normalized 512-dimensional space optimized with stimulus-masked symmetric InfoNCE during training and ranked by cosine similarity over the fixed 200-image gallery at inference.}
+\input{figures/fig_neurovision_pipeline_tikz}
+\caption{Five-stage NeuroVision pipeline. Preprocessed, session-whitened EEG epochs (upper branch) and frozen visual features (lower branch) are projected onto $\mathbb{S}^{511}$, aligned with stimulus-masked symmetric InfoNCE during training, and ranked by cosine similarity over the 200-image gallery at inference.}
 \label{fig:neurovision_pipeline}
 \end{figure*}
 
 \subsection{EEG Preprocessing and Training Augmentation}
-Continuous recordings are canonicalized to the expected 63-electrode channel order (matching names case-insensitively and dropping non-EEG channels). The implementation applies a 50-Hz power-line notch filter, followed by a zero-phase finite-impulse-response (FIR) band-pass filter with cutoffs of 0.5 and 40~Hz. Both filters use the FIR method; the band-pass filter uses a Hamming window and the \texttt{firwin} design. The signal is then resampled from 1000 to 250~Hz using the resampling routine's anti-aliasing filter.
-
-For each stimulus onset, an epoch is extracted over $[-0.1,0.8)$~s, yielding $T=225$ samples at 250~Hz. Baseline correction subtracts the channel-wise mean over $[-0.1,0)$~s. The Phase~3 epoch view applies trial-wise, per-channel $z$-score normalization over the 225-sample window:
+Continuous 1000-Hz recordings are canonicalized to the 63-electrode order, filtered with a 50-Hz FIR power-line notch filter followed by a 0.5--40-Hz zero-phase FIR band-pass filter (Hamming window, \texttt{firwin}), and resampled with anti-aliasing to 250~Hz. Trials are epoched over $[-0.1,0.8)$~s ($T=225$), baseline-corrected over $[-0.1,0)$~s, and standardized per channel across time:
 \begin{equation}
-\widetilde{X}_{c,t}=
-\frac{X_{c,t}-\mu_c}{\tilde{\sigma}_c},
-\qquad
-\tilde{\sigma}_c=
-\begin{cases}
-\sigma_c, & \sigma_c \ge 10^{-8},\\
-1, & \sigma_c < 10^{-8},
-\end{cases}
+\widetilde{X}_{c,t}=\frac{X_{c,t}-\mu_c}{\tilde{\sigma}_c}, \qquad
+\tilde{\sigma}_c=\begin{cases}\sigma_c, & \sigma_c \ge 10^{-8},\\ 1, & \sigma_c < 10^{-8}.\end{cases}
 \label{eq:trial_zscore}
 \end{equation}
-where $\mu_c$ and $\sigma_c$ are computed over time within the current epoch and channel, guarding flat channels against division by zero. The resulting input has shape $63\times225$. During training, epochs undergo additive Gaussian noise ($\sigma=0.05$), random temporal shifts up to $\pm 25$ samples ($\pm 100$~ms), stochastic channel dropout ($p=0.5$, dropping 10\% of channels when applied), and stochastic in-training repeat averaging ($p=0.5$, averaging up to four repeats).
+During training, epochs receive Gaussian noise ($\sigma=0.05$), random temporal shifts up to $\pm 25$ samples ($\pm 100$~ms), stochastic channel dropout ($p=0.5$, 10\% fraction), and stochastic in-training repeat averaging ($p=0.5$, up to four repeats).
 
 \subsection{Session-Wise Multivariate Noise Normalization}
-NeuroVision optionally applies multivariate noise normalization (MVNN)~\cite{guggenmos2018mvnn} independently to each recording session. For an epoch $\mathbf{X}_{i}\in\mathbb{R}^{C\times T}$, its time-wise channel covariance is estimated from the centered time samples. A shrinkage estimate is applied to each epoch covariance, and the regularized matrices are averaged over eligible training epochs in that session:
-\begin{equation}
-\widehat{\boldsymbol{\Sigma}}_{s}
-=\frac{1}{N_s}\sum_{i=1}^{N_s}
-\widehat{\boldsymbol{\Sigma}}_{i,s}.
-\label{eq:mvnn_cov}
-\end{equation}
-For fixed shrinkage $\lambda$, the covariance estimate is
-\begin{equation}
-\widehat{\boldsymbol{\Sigma}}_{\lambda}
-=(1-\lambda)\widehat{\boldsymbol{\Sigma}}_{\mathrm{emp}}
-+\lambda\frac{\operatorname{tr}(\widehat{\boldsymbol{\Sigma}}_{\mathrm{emp}})}{C}\mathbf{I}.
-\label{eq:mvnn_shrinkage}
-\end{equation}
-The automatic setting uses the Ledoit--Wolf shrinkage estimator~\cite{ledoit2004well}. The symmetric whitening transform is obtained via eigendecomposition as
-\begin{equation}
-\mathbf{W}_{s}=\widehat{\boldsymbol{\Sigma}}_{s}^{-1/2},
-\qquad
-\mathbf{X}'_{i,s}=\mathbf{W}_{s}\mathbf{X}_{i,s}.
-\label{eq:mvnn_whiten}
-\end{equation}
-The whitening matrix is fitted using training-split trials only and then applied to all splits of that session. At most 3000 eligible training epochs per session are sampled using the fixed MVNN sampling seed of zero. The C0 reference uses automatic Ledoit--Wolf shrinkage; the controlled ablations use fixed $\lambda=0.05$ or disable whitening.
+Session-wise MVNN~\cite{guggenmos2018mvnn} estimates a regularized channel covariance $\widehat{\boldsymbol{\Sigma}}_{i,s}$ per centered training epoch and averages across up to 3000 deterministically sampled training epochs per session (\texttt{mvnn\_seed=0}; validation/test trials excluded): $\widehat{\boldsymbol{\Sigma}}_{s}=\frac{1}{N_s}\sum_{i=1}^{N_s}\widehat{\boldsymbol{\Sigma}}_{i,s}$. Under fixed shrinkage $\lambda$, $\widehat{\boldsymbol{\Sigma}}_{\lambda}=(1-\lambda)\widehat{\boldsymbol{\Sigma}}_{\mathrm{emp}}+\lambda\frac{\operatorname{tr}(\widehat{\boldsymbol{\Sigma}}_{\mathrm{emp}})}{C}\mathbf{I}$, while automatic shrinkage uses Ledoit--Wolf~\cite{ledoit2004well}. Eigendecomposition yields $\mathbf{W}_{s}=\widehat{\boldsymbol{\Sigma}}_{s}^{-1/2}$, applied to all splits of session $s$ as $\mathbf{X}'_{i,s}=\mathbf{W}_{s}\mathbf{X}_{i,s}$. Phase~3 compares automatic shrinkage (\texttt{C0}), fixed $\lambda=0.05$ (\texttt{D2}), and MVNN disabled (\texttt{D3}).
 
 \subsection{EEG Encoder Architectures}
-The encoder factory constructs one of three EEG architectures from the resolved Phase~3 configuration. The dimensions below are those passed by \texttt{build\_eeg\_encoder}, rather than unused constructor defaults.
+All three encoders are instantiated by \texttt{build\_eeg\_encoder} using the resolved Phase~3 configuration and output $\mathbf{r}_{\mathrm{eeg}}=h_{\theta}(\mathbf{X}')\in\mathbb{R}^{512}$:
+\begin{itemize}
+    \item \textbf{EEGConformer (\texttt{C0} Anchor)~\cite{song2023conformer}:} 40 temporal filters (kernel 25), depthwise 63-channel spatial conv, BN, ELU, average pooling (kernel 25, stride 5; 41 tokens), dropout 0.5, and $1\times 1$ projection to $d_{\mathrm{model}}=256$, followed by a 4-layer pre-norm temporal Transformer (8 heads, FFN 1024, GELU, dropout 0.5, learned positional embeddings, final LN), learned attention pooling, and Linear--LN--GELU to 512-D.
+    \item \textbf{EEGNet (\texttt{A1})~\cite{lawhern2018eegnet}:} 16 temporal filters (kernel 32), max-norm-constrained ($\|\mathbf{w}\|_2 \le 1.0$) depthwise spatial conv ($D=2$), average pooling ($\times 4$), separable conv (depthwise kernel 16, 32 pointwise filters), average pooling ($\times 8$), dropout 0.25, and Linear--LN--GELU to 512-D.
+    \item \textbf{GNN-Conformer (\texttt{A3}):} Constructs a symmetrized Euclidean $k$-NN ($k=6$, no base self-loops) electrode graph from BIDS coordinates or the MNE \texttt{standard\_1005} montage. A shared 1-D temporal stem (16 filters, kernel 25, BN, ELU, avg-pool kernel 15, stride 5; 43 steps) feeds two residual GATv2~\cite{brody2022gatv2} layers (4 heads, 16-D nodes, dropout capped at 0.2) per time step. Concatenated node features ($63\times 16=1008$) are normalized, projected to 256-D (dropout 0.5), processed by the same 4-layer, 8-head pre-norm Transformer, and mean-pooled to 512-D. Because both spatial front-end and temporal pooling differ from \texttt{C0}, Block~A compares complete encoder families rather than isolating GATv2 alone.
+\end{itemize}
 
-\subsubsection{EEGConformer Reference Encoder}
-Adapted from~\cite{song2023conformer}, the C0 reference encoder receives a $63\times225$ epoch. Its convolutional patch embedding uses 40 temporal filters with kernel length 25, followed by a depthwise spatial convolution spanning all 63 electrodes. Batch normalization and ELU activation precede average pooling with kernel length 25 and stride 5 (yielding 41 temporal tokens). Dropout is 0.5, and a pointwise convolution maps the features to 256-dimensional tokens. A four-layer pre-norm temporal Transformer with 8 attention heads, feed-forward expansion factor 4 (hidden size 1024), GELU activation, dropout 0.5, and final layer normalization processes the tokens with learned positional embeddings. Learned attention-based temporal pooling aggregates the sequence. A final linear layer, layer normalization, and GELU produce a 512-dimensional representation:
-\begin{equation}
-\mathbf{r}_{\mathrm{eeg}}=h_{\theta}(\mathbf{X}')\in\mathbb{R}^{512}.
-\end{equation}
+\subsection{Visual Features, Projection Heads, and Contrastive Loss}
+Frozen OpenAI CLIP ViT-B/32 QuickGELU~\cite{radford2021clip} ($\mathbf{v}^{\mathrm{CLIP}}_j\in\mathbb{R}^{512}$) and DINOv2 ViT-S/14~\cite{oquab2024dinov2} ($\mathbf{v}^{\mathrm{DINO}}_j\in\mathbb{R}^{384}$) features are cached and concatenated in \texttt{C0} as $\mathbf{v}_j=[\mathbf{v}^{\mathrm{DINO}}_j;\mathbf{v}^{\mathrm{CLIP}}_j]\in\mathbb{R}^{896}$ (or used individually in \texttt{B1}/\texttt{B2}). The EEG projection head $p_{\psi}$ applies LN--Linear(512)--GELU--Dropout(0.1)--Linear(512) and $\ell_2$-normalization ($\mathbf{z}_{\mathrm{eeg}}\in\mathbb{S}^{511}$). The linear image head (\texttt{C0}) applies LN--Linear(512) and $\ell_2$-normalization ($\mathbf{z}_{\mathrm{img}}\in\mathbb{S}^{511}$), while \texttt{C2} uses a two-layer MLP (LN--Linear(1024)--GELU--Dropout(0.2)--Linear(512)).
 
-\subsubsection{EEGNet Ablation Encoder}
-Following~\cite{lawhern2018eegnet}, the EEGNet variant uses 16 temporal filters with kernel length 32, followed by depthwise spatial filtering with depth multiplier 2 across the 63 electrodes subject to a max-norm weight constraint ($\|\mathbf{w}\|_2 \le 1.0$). Its separable-convolution block uses a depthwise temporal kernel of length 16 and 32 pointwise filters. Average-pooling factors are 4 and 8 in the two convolutional blocks, respectively, with dropout 0.25. The flattened convolutional representation is mapped through a linear layer, layer normalization, and GELU to a 512-dimensional representation.
-
-\subsubsection{GNN-Conformer Ablation Encoder}
-The GNN-Conformer variant adds electrode-topology processing before temporal Transformer modeling. Electrode locations are taken from the BIDS electrode-coordinate file when complete coordinates are available; otherwise, the implementation falls back to the MNE \texttt{standard\_1005} montage. A Euclidean $k$-nearest-neighbor graph is constructed with $k=6$. Neighbor selections are symmetrized by inserting both edge directions. The stored graph contains no self-loops; self-loops are handled internally by the graph-attention layers.
-
-A shared per-electrode temporal stem applies a 1-D convolution from one input channel to 16 features with kernel length 25, batch normalization, ELU, and average pooling with kernel length 15 and stride 5 (yielding 43 time steps). At each temporal position independently, two residual GATv2 layers~\cite{brody2022gatv2} operate over the 63-node electrode graph. Each layer uses four attention heads and 16-dimensional node features, with graph-layer dropout capped at 0.2 by the implementation. Electrode features are concatenated ($63 \times 16 = 1008$ dimensions), layer normalized, and projected to 256 dimensions with dropout 0.5. The same four-layer, 8-head pre-norm temporal Transformer (feed-forward factor 4, dropout 0.5) processes the tokens. Mean temporal pooling and a final linear--layer-normalization--GELU block produce a 512-dimensional representation. Because the spatial front-end and temporal pooling mechanism (mean vs.\ attention pooling) both differ from C0, Block~A represents a comparison of complete encoder families and does not isolate the causal contribution of graph attention alone.
-
-\subsection{Visual Feature Representation}
-The visual branch uses two frozen image encoders whose outputs are precomputed and retrieved from a stimulus-indexed feature cache. The first is OpenAI-pretrained CLIP ViT-B/32~\cite{radford2021clip} configured with QuickGELU, producing $\mathbf{v}^{\mathrm{CLIP}}_j\in\mathbb{R}^{512}$. The second is self-supervised DINOv2 ViT-S/14~\cite{oquab2024dinov2}, producing $\mathbf{v}^{\mathrm{DINO}}_j\in\mathbb{R}^{384}$. In the C0 reference, the features are concatenated:
-\begin{equation}
-\mathbf{v}_{j}=
-[\mathbf{v}^{\mathrm{DINO}}_{j};\mathbf{v}^{\mathrm{CLIP}}_{j}]
-\in\mathbb{R}^{896}.
-\label{eq:visual_fusion}
-\end{equation}
-The visual backbones remain frozen during alignment training. The visual ablations retain only CLIP or DINOv2 features, respectively.
-
-\subsection{Projection into a Shared Embedding Space}
-The EEG projection head consists of layer normalization, a 512-unit linear layer, GELU, dropout of 0.1, and a final 512-unit linear layer. Its output is $\ell_2$-normalized:
-\begin{equation}
-\mathbf{z}_{\mathrm{eeg}}=
-\frac{p_{\psi}(\mathbf{r}_{\mathrm{eeg}})}
-{\|p_{\psi}(\mathbf{r}_{\mathrm{eeg}})\|_2}
-\in\mathbb{S}^{511}.
-\label{eq:eeg_projection}
-\end{equation}
-For C0, the image projection head is linear: layer normalization over the 896-dimensional concatenated input followed by a linear projection to 512 dimensions and $\ell_2$ normalization:
-\begin{equation}
-\mathbf{z}_{\mathrm{img},j}=
-\frac{q_{\phi}(\mathbf{v}_{j})}
-{\|q_{\phi}(\mathbf{v}_{j})\|_2}
-\in\mathbb{S}^{511}.
-\label{eq:image_projection}
-\end{equation}
-The MLP-head ablation replaces the linear image head with layer normalization, a 1024-unit linear layer, GELU, dropout of 0.2, and a final linear layer to 512 dimensions, followed by $\ell_2$ normalization. For single-feature ablations, the input dimension is 512 for CLIP or 384 for DINOv2; the output remains 512-dimensional.
-
-\subsection{Stimulus-Masked Symmetric InfoNCE Objective}
-Let $\{\mathbf{z}_{\mathrm{eeg},i}\}_{i=1}^{N}$ and $\{\mathbf{z}_{\mathrm{img},i}\}_{i=1}^{N}$ be paired, unit-normalized embeddings in a mini-batch. Their cross-modal similarity matrix is
-\begin{equation}
-S_{ij}=\mathbf{z}_{\mathrm{eeg},i}^{\top}\mathbf{z}_{\mathrm{img},j}.
-\label{eq:similarity_matrix}
-\end{equation}
-Building on InfoNCE~\cite{oord2018cpc,radford2021clip}, Phase~3 uses a fixed temperature $\tau=0.07$, symmetric loss, and label smoothing $\epsilon=0.1$. The scaled logits are $L_{ij}=S_{ij}/\tau$, where the diagonal pair is the positive match. To prevent repeated presentations of the same stimulus in a mini-batch from becoming false negatives, off-diagonal pairs with identical stimulus identifiers are masked:
-\begin{equation}
-\widetilde{L}_{ij}=
-\begin{cases}
-L_{ij}, & i=j\ \text{or}\ \mathrm{id}_i\ne\mathrm{id}_j,\\
--\infty, & i\ne j\ \text{and}\ \mathrm{id}_i=\mathrm{id}_j.
-\end{cases}
-\label{eq:stimulus_mask}
-\end{equation}
-Let $\mathcal{V}_i$ denote the valid columns for row $i$, including its diagonal positive, and let $p_{ij}$ be the row-wise softmax of $\widetilde{\mathbf{L}}$. Label smoothing assigns mass $1-\epsilon$ to the diagonal positive and distributes the remaining $\epsilon$ uniformly over valid columns. The EEG-to-image loss is
+Given normalized mini-batch pairs $\{(\mathbf{z}_{\mathrm{eeg},i},\mathbf{z}_{\mathrm{img},i})\}_{i=1}^{N}$, scaled cosine logits $L_{ij}=\mathbf{z}_{\mathrm{eeg},i}^{\top}\mathbf{z}_{\mathrm{img},j}/\tau$ ($\tau=0.07$, fixed) mask out off-diagonal entries sharing a stimulus identifier ($\widetilde{L}_{ij}=-\infty$ for $i\ne j$ with $\mathrm{id}_i=\mathrm{id}_j$) to prevent repeated stimuli from acting as false negatives. Letting $\mathcal{V}_i$ be the valid columns for row $i$ and $p_{ij}$ the row-wise softmax of $\widetilde{\mathbf{L}}$, the label-smoothed ($\epsilon=0.1$) symmetric InfoNCE objective~\cite{oord2018cpc,radford2021clip} is $\mathcal{L}_{\mathrm{sym}}=\frac{1}{2}(\mathcal{L}_{\mathrm{E2I}}+\mathcal{L}_{\mathrm{I2E}})$, where
 \begin{equation}
 \mathcal{L}_{\mathrm{E2I}}
 =-\frac{1}{N}\sum_{i=1}^{N}
 \left[(1-\epsilon)\log p_{ii}
 +\frac{\epsilon}{|\mathcal{V}_i|}
-\sum_{j\in\mathcal{V}_i}\log p_{ij}\right].
+\sum_{j\in\mathcal{V}_i}\log p_{ij}\right],
 \label{eq:e2i_loss}
 \end{equation}
-The reverse image-to-EEG loss $\mathcal{L}_{\mathrm{I2E}}$ is computed from the transposed logits and mask. The final objective is
-\begin{equation}
-\mathcal{L}_{\mathrm{sym}}
-=\frac{1}{2}
-\left(\mathcal{L}_{\mathrm{E2I}}+\mathcal{L}_{\mathrm{I2E}}\right).
-\label{eq:symmetric_loss}
-\end{equation}
-Thus, paired EEG and image embeddings are aligned in both directions while same-stimulus off-diagonal pairs are excluded from the negative set. Subject-adversarial components supported by the codebase are disabled in this single-subject study.
+and $\mathcal{L}_{\mathrm{I2E}}$ is computed symmetrically on $\widetilde{\mathbf{L}}^{\top}$. Subject-adversarial modules are disabled in this single-subject study.
