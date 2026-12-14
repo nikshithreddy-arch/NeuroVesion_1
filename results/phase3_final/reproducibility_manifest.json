@@ -3,7 +3,73 @@
   "completed_runs": 24,
   "failed_pre_training_attempts": 3,
   "extra_packages_a3": {
-    "torch_geometric": "installed via pip at runtime on Kaggle container (version omitted due to -q flag)"
+    "torch_geometric": "Installed via pip at runtime on the Kaggle container; exact version was not recorded in the execution log."
+  },
+  "common_environment": {
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "determinism": {
+      "cudnn_deterministic": true,
+      "cudnn_benchmark": false,
+      "deterministic_algorithms": false
+    },
+    "git_commit": "ea732bfafc8646fbf5601ba0687136676f69a827",
+    "git_dirty": false,
+    "gpu_model": "Tesla T4",
+    "hashes": {
+      "eval_retrieval_py": "30c3ce8302cb89d11c5983530308f91f0af51caa41ae3b847271cc2b09862142",
+      "eval_signal_averaged_py": "4ef8ad9e02fe344f255082e8ce02ed701db1424b630bf716d48864046361c5e7",
+      "dataset_manifests": {
+        "sub-01_ses-01_train_meta.csv": {
+          "path": "/tmp/processed_wide/sub-01_ses-01_train_meta.csv",
+          "sha256": "260b93436a077eefaf9b5fce12c133d2e34a32619b131ddbfa912dae58d59317"
+        },
+        "sub-01_ses-02_train_meta.csv": {
+          "path": "/tmp/processed_wide/sub-01_ses-02_train_meta.csv",
+          "sha256": "4e2fba6db97415dfdc9800519b0bea8cf4de5c92cc7ef55d9c52b4720b775a87"
+        },
+        "sub-01_ses-03_train_meta.csv": {
+          "path": "/tmp/processed_wide/sub-01_ses-03_train_meta.csv",
+          "sha256": "040d6d559b98c0bb60cf069946795bdb3ed248dc45858604006f6d7fb6d9d1b0"
+        },
+        "sub-01_ses-04_train_meta.csv": {
+          "path": "/tmp/processed_wide/sub-01_ses-04_train_meta.csv",
+          "sha256": "cd53ae8e5d21b976b25ff3bf88522285fc6a6c77b2498cb155e712d4527ce435"
+        },
+        "sub-01_ses-01_test_meta.csv": {
+          "path": "/tmp/processed_wide/sub-01_ses-01_test_meta.csv",
+          "sha256": "1158ae6fdac63bbe983725f52c3dd5e4864a8a4b55ad18399e092e022db7688d"
+        },
+        "sub-01_ses-02_test_meta.csv": {
+          "path": "/tmp/processed_wide/sub-01_ses-02_test_meta.csv",
+          "sha256": "aaea13c13b9625d2975fb91ca640d0e9813063e11e059ea6a0ca592406491580"
+        },
+        "sub-01_ses-03_test_meta.csv": {
+          "path": "/tmp/processed_wide/sub-01_ses-03_test_meta.csv",
+          "sha256": "fdfd8fe8ed48d3f50748a5eea13bc659ec28ffe1ff3b403ccd2c0cfbef74695d"
+        },
+        "sub-01_ses-04_test_meta.csv": {
+          "path": "/tmp/processed_wide/sub-01_ses-04_test_meta.csv",
+          "sha256": "9459948756a1585a25e3ba75b32ce09baa1e625c9438012d2c88c6162d5ddd5d"
+        }
+      },
+      "visual_feature_cache": {
+        "image_features.npz": {
+          "path": "/tmp/emb/b32q/image_features.npz",
+          "sha256": "896fa13e8ce728d619bd4d9dbb90b4218120172532338d746aca037f439915c0"
+        },
+        "image_metadata.csv": {
+          "path": "/tmp/emb/b32q/image_metadata.csv",
+          "sha256": "df272bfc1ded7671c983a66a7809be1c45dff3bbb37652623e4903d3c1be8345"
+        },
+        "cache_info.json": {
+          "path": "/tmp/emb/b32q/cache_info.json",
+          "sha256": "b4200df41871b206e5498dcf94747dc3376970aecbbe6af94d63c1c7624cdfb9"
+        }
+      }
+    },
+    "python_version": "3.13.16",
+    "torch_version": "2.11.0+cu130"
   },
   "runs": [
     {
@@ -15,13 +81,6 @@
         "mvnn_seed": 0,
         "eval_seed": 42
       },
-      "git_commit": "ea732bfafc8646fbf5601ba0687136676f69a827",
-      "git_dirty": false,
-      "gpu_model": "Tesla T4",
-      "pytorch_version": null,
-      "cuda_version": "13.0",
-      "deterministic_algorithms": null,
-      "image_cache_sha256": null,
       "best_epoch": 46,
       "ckpt_sha256": "992afede839072920c8f45e12b632bed1c12849329eece297d8981f3377f45c5"
     },
@@ -34,13 +93,6 @@
         "mvnn_seed": 0,
         "eval_seed": 42
       },
-      "git_commit": "ea732bfafc8646fbf5601ba0687136676f69a827",
-      "git_dirty": false,
-      "gpu_model": "Tesla T4",
-      "pytorch_version": null,
-      "cuda_version": "13.0",
-      "deterministic_algorithms": null,
-      "image_cache_sha256": null,
       "best_epoch": 46,
       "ckpt_sha256": "2ff699df254cb99d2bcb287a4260bb3f9a8e9c29a39ce788630181b575de52f9"
     },
@@ -53,13 +105,6 @@
         "mvnn_seed": 0,
         "eval_seed": 42
       },
-      "git_commit": "ea732bfafc8646fbf5601ba0687136676f69a827",
-      "git_dirty": false,
-      "gpu_model": "Tesla T4",
-      "pytorch_version": null,
-      "cuda_version": "13.0",
-      "deterministic_algorithms": null,
-      "image_cache_sha256": null,
       "best_epoch": 36,
       "ckpt_sha256": "68f8579a5a222d738b6d483b39f5249241113f260956e8ad4377a201e5131b39"
     },
@@ -72,13 +117,6 @@
         "mvnn_seed": 0,
         "eval_seed": 42
       },
-      "git_commit": "ea732bfafc8646fbf5601ba0687136676f69a827",
-      "git_dirty": false,
-      "gpu_model": "Tesla T4",
-      "pytorch_version": null,
-      "cuda_version": "13.0",
-      "deterministic_algorithms": null,
-      "image_cache_sha256": null,
       "best_epoch": 54,
       "ckpt_sha256": "1e1e95a9f79e83137179128bb60d06287f67cd8dc63806640e565afa14a0f84f"
     },
@@ -91,13 +129,6 @@
         "mvnn_seed": 0,
         "eval_seed": 42
       },
-      "git_commit": "ea732bfafc8646fbf5601ba0687136676f69a827",
-      "git_dirty": false,
-      "gpu_model": "Tesla T4",
-      "pytorch_version": null,
-      "cuda_version": "13.0",
-      "deterministic_algorithms": null,
-      "image_cache_sha256": null,
       "best_epoch": 31,
       "ckpt_sha256": "79b3b3ef60a7359522f272bd0c159654d41f40994241c576e6e203d314b69833"
     },
@@ -110,13 +141,6 @@
         "mvnn_seed": 0,
         "eval_seed": 42
       },
-      "git_commit": "ea732bfafc8646fbf5601ba0687136676f69a827",
-      "git_dirty": false,
-      "gpu_model": "Tesla T4",
-      "pytorch_version": null,
-      "cuda_version": "13.0",
-      "deterministic_algorithms": null,
-      "image_cache_sha256": null,
       "best_epoch": 44,
       "ckpt_sha256": "f05e42fcbb45c56aaaa564887b3eb14f03ad51c0b23b99abf52943168d2e8d5a"
     },
@@ -129,13 +153,6 @@
         "mvnn_seed": 0,
         "eval_seed": 42
       },
-      "git_commit": "ea732bfafc8646fbf5601ba0687136676f69a827",
-      "git_dirty": false,
-      "gpu_model": "Tesla T4",
-      "pytorch_version": null,
-      "cuda_version": "13.0",
-      "deterministic_algorithms": null,
-      "image_cache_sha256": null,
       "best_epoch": 44,
       "ckpt_sha256": "0f9e76afce45ad51504beb23fe2120baf112f1f5da69a88366f01823387a64dc"
     },
@@ -148,13 +165,6 @@
         "mvnn_seed": 0,
         "eval_seed": 42
       },
-      "git_commit": "ea732bfafc8646fbf5601ba0687136676f69a827",
-      "git_dirty": false,
-      "gpu_model": "Tesla T4",
-      "pytorch_version": null,
-      "cuda_version": "13.0",
-      "deterministic_algorithms": null,
-      "image_cache_sha256": null,
       "best_epoch": 52,
       "ckpt_sha256": "466030c608ba3834808e80c9969de8c1da3f57f0ba8748a98ad724e8aea3f2aa"
     },
@@ -167,13 +177,6 @@
         "mvnn_seed": 0,
         "eval_seed": 42
       },
-      "git_commit": "ea732bfafc8646fbf5601ba0687136676f69a827",
-      "git_dirty": false,
-      "gpu_model": "Tesla T4",
-      "pytorch_version": null,
-      "cuda_version": "13.0",
-      "deterministic_algorithms": null,
-      "image_cache_sha256": null,
       "best_epoch": 29,
       "ckpt_sha256": "e2fc94b3804e1ba85054718264f24e8c5fba0c53f5517a0e2bc8295db32593d6"
     },
@@ -186,13 +189,6 @@
         "mvnn_seed": 0,
         "eval_seed": 42
       },
-      "git_commit": "ea732bfafc8646fbf5601ba0687136676f69a827",
-      "git_dirty": false,
-      "gpu_model": "Tesla T4",
-      "pytorch_version": null,
-      "cuda_version": "13.0",
-      "deterministic_algorithms": null,
-      "image_cache_sha256": null,
       "best_epoch": 58,
       "ckpt_sha256": "ebebdeb3b4a6707e8f3dc3c27e2572782802853627f09ec2066e689175f1e8ea"
     },
@@ -205,13 +201,6 @@
         "mvnn_seed": 0,
         "eval_seed": 42
       },
-      "git_commit": "ea732bfafc8646fbf5601ba0687136676f69a827",
-      "git_dirty": false,
-      "gpu_model": "Tesla T4",
-      "pytorch_version": null,
-      "cuda_version": "13.0",
-      "deterministic_algorithms": null,
-      "image_cache_sha256": null,
       "best_epoch": 59,
       "ckpt_sha256": "4f5b528d892fd0d119246c9dfda535799fb14158fdf4624d7669766a0a1ee0a6"
     },
@@ -224,13 +213,6 @@
         "mvnn_seed": 0,
         "eval_seed": 42
       },
-      "git_commit": "ea732bfafc8646fbf5601ba0687136676f69a827",
-      "git_dirty": false,
-      "gpu_model": "Tesla T4",
-      "pytorch_version": null,
-      "cuda_version": "13.0",
-      "deterministic_algorithms": null,
-      "image_cache_sha256": null,
       "best_epoch": 44,
       "ckpt_sha256": "22421ef3c1caa4fa4eb3a9fb3d1f68645fcd3582e7b7744ef3cb203e4f0bb80f"
     },
@@ -243,13 +225,6 @@
         "mvnn_seed": 0,
         "eval_seed": 42
       },
-      "git_commit": "ea732bfafc8646fbf5601ba0687136676f69a827",
-      "git_dirty": false,
-      "gpu_model": "Tesla T4",
-      "pytorch_version": null,
-      "cuda_version": "13.0",
-      "deterministic_algorithms": null,
-      "image_cache_sha256": null,
       "best_epoch": 40,
       "ckpt_sha256": "649f2c0bb04cadf7390979e3f66254a175830c91840826e77e50a45f1d04c29d"
     },
@@ -262,13 +237,6 @@
         "mvnn_seed": 0,
         "eval_seed": 42
       },
-      "git_commit": "ea732bfafc8646fbf5601ba0687136676f69a827",
-      "git_dirty": false,
-      "gpu_model": "Tesla T4",
-      "pytorch_version": null,
-      "cuda_version": "13.0",
-      "deterministic_algorithms": null,
-      "image_cache_sha256": null,
       "best_epoch": 48,
       "ckpt_sha256": "d0fbd50db721832cacccf6741dcf491b8a108292bca97fd3fba344c6e2d93774"
     },
@@ -281,13 +249,6 @@
         "mvnn_seed": 0,
         "eval_seed": 42
       },
-      "git_commit": "ea732bfafc8646fbf5601ba0687136676f69a827",
-      "git_dirty": false,
-      "gpu_model": "Tesla T4",
-      "pytorch_version": null,
-      "cuda_version": "13.0",
-      "deterministic_algorithms": null,
-      "image_cache_sha256": null,
       "best_epoch": 57,
       "ckpt_sha256": "10ee08480ace310b4f5e567752949b6f4539d4870d11be65f88ad6e175670a63"
     },
@@ -300,13 +261,6 @@
         "mvnn_seed": 0,
         "eval_seed": 42
       },
-      "git_commit": "ea732bfafc8646fbf5601ba0687136676f69a827",
-      "git_dirty": false,
-      "gpu_model": "Tesla T4",
-      "pytorch_version": null,
-      "cuda_version": "13.0",
-      "deterministic_algorithms": null,
-      "image_cache_sha256": null,
       "best_epoch": 14,
       "ckpt_sha256": "8fe4e236f43cbe31b8716e170e52287f20e5df61ececa9076a8b40837341beee"
     },
@@ -319,13 +273,6 @@
         "mvnn_seed": 0,
         "eval_seed": 42
       },
-      "git_commit": "ea732bfafc8646fbf5601ba0687136676f69a827",
-      "git_dirty": false,
-      "gpu_model": "Tesla T4",
-      "pytorch_version": null,
-      "cuda_version": "13.0",
-      "deterministic_algorithms": null,
-      "image_cache_sha256": null,
       "best_epoch": 16,
       "ckpt_sha256": "31a8c399881e0ff5b8cfdd46c26fa6bf99d1f29c8b1f04e8de910961cce744b8"
     },
@@ -338,13 +285,6 @@
         "mvnn_seed": 0,
         "eval_seed": 42
       },
-      "git_commit": "ea732bfafc8646fbf5601ba0687136676f69a827",
-      "git_dirty": false,
-      "gpu_model": "Tesla T4",
-      "pytorch_version": null,
-      "cuda_version": "13.0",
-      "deterministic_algorithms": null,
-      "image_cache_sha256": null,
       "best_epoch": 28,
       "ckpt_sha256": "7946152653eb4f6d5a08fe2083da3e9dd47bb945324da545ca7701a5d9363823"
     },
@@ -357,13 +297,6 @@
         "mvnn_seed": 0,
         "eval_seed": 42
       },
-      "git_commit": "ea732bfafc8646fbf5601ba0687136676f69a827",
-      "git_dirty": false,
-      "gpu_model": "Tesla T4",
-      "pytorch_version": null,
-      "cuda_version": "13.0",
-      "deterministic_algorithms": null,
-      "image_cache_sha256": null,
       "best_epoch": 34,
       "ckpt_sha256": "6388364919ff3c507e4e6adbf1491513ebd5061381a577a8bda046d3dc0805c2"
     },
@@ -376,13 +309,6 @@
         "mvnn_seed": 0,
         "eval_seed": 42
       },
-      "git_commit": "ea732bfafc8646fbf5601ba0687136676f69a827",
-      "git_dirty": false,
-      "gpu_model": "Tesla T4",
-      "pytorch_version": null,
-      "cuda_version": "13.0",
-      "deterministic_algorithms": null,
-      "image_cache_sha256": null,
       "best_epoch": 46,
       "ckpt_sha256": "41d513db2a6807c24520c070bf2915b63c8e785fca823fa318058ef04d12663c"
     },
@@ -395,13 +321,6 @@
         "mvnn_seed": 0,
         "eval_seed": 42
       },
-      "git_commit": "ea732bfafc8646fbf5601ba0687136676f69a827",
-      "git_dirty": false,
-      "gpu_model": "Tesla T4",
-      "pytorch_version": null,
-      "cuda_version": "13.0",
-      "deterministic_algorithms": null,
-      "image_cache_sha256": null,
       "best_epoch": 53,
       "ckpt_sha256": "fff09fca996794f1f281cdb4a370a852e1cce65de537bdd86f134f853d93370c"
     },
@@ -414,13 +333,6 @@
         "mvnn_seed": 0,
         "eval_seed": 42
       },
-      "git_commit": "ea732bfafc8646fbf5601ba0687136676f69a827",
-      "git_dirty": false,
-      "gpu_model": "Tesla T4",
-      "pytorch_version": null,
-      "cuda_version": "13.0",
-      "deterministic_algorithms": null,
-      "image_cache_sha256": null,
       "best_epoch": 45,
       "ckpt_sha256": "225e51992f57a5902e554b2969b7af3d98c6f58dc82632c95e862eb77e698ba4"
     },
@@ -433,13 +345,6 @@
         "mvnn_seed": 0,
         "eval_seed": 42
       },
-      "git_commit": "ea732bfafc8646fbf5601ba0687136676f69a827",
-      "git_dirty": false,
-      "gpu_model": "Tesla T4",
-      "pytorch_version": null,
-      "cuda_version": "13.0",
-      "deterministic_algorithms": null,
-      "image_cache_sha256": null,
       "best_epoch": 54,
       "ckpt_sha256": "3ba07bbc3f871128738f431c3a96ef05431ec721bb449d1afd721d9748926e3e"
     },
@@ -452,15 +357,15 @@
         "mvnn_seed": 0,
         "eval_seed": 42
       },
-      "git_commit": "ea732bfafc8646fbf5601ba0687136676f69a827",
-      "git_dirty": false,
-      "gpu_model": "Tesla T4",
-      "pytorch_version": null,
-      "cuda_version": "13.0",
-      "deterministic_algorithms": null,
-      "image_cache_sha256": null,
       "best_epoch": 34,
       "ckpt_sha256": "78200b50eb514006e5fff0a7b47d9f5dfe4017884e12f9a2a8b3d5834971c638"
     }
-  ]
+  ],
+  "checkpoint_hash_verification": {
+    "binary_rehashed_in_this_review": [
+      "C0_conformer_anchor_s42"
+    ],
+    "other_checkpoint_hashes": "Retained from the supplied per-run execution verification records; corresponding checkpoint binaries were not included in the uploaded archives.",
+    "c0_s42_sha256": "10ee08480ace310b4f5e567752949b6f4539d4870d11be65f88ad6e175670a63"
+  }
 }

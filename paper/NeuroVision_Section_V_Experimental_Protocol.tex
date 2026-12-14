@@ -1,0 +1,62 @@
+\section{Experimental Protocol}
+\label{sec:protocol}
+
+\subsection{Controlled Ablation Design}
+Phase~3 evaluated eight configurations across three training seeds ($\{42,123,2026\}$), yielding 24 successful training runs. The reference configuration (C0) uses an EEGConformer encoder, concatenated CLIP and DINOv2 visual features, a linear image projection head, and session-wise MVNN with automatic Ledoit--Wolf shrinkage. Each ablation block changes one high-level factor relative to C0; the encoder-family comparison involves complete architectures and is not an isolated intervention on a single graph-attention component. Table~\ref{tab:phase3_matrix} lists the matrix.
+
+\begin{table*}[t]
+\centering
+\caption{Phase~3 Controlled Ablation Matrix. The shared anchor is counted once: eight configurations evaluated with three training seeds yield 24 successful runs.}
+\label{tab:phase3_matrix}
+\begin{tabular}{clp{8.2cm}}
+\toprule
+\textbf{Block} & \textbf{Configuration} & \textbf{Change relative to C0} \\
+\midrule
+Anchor & \texttt{C0\_conformer\_anchor} & Reference: Conformer, fused CLIP+DINOv2 target, linear image head, automatic MVNN. \\
+A & \texttt{A1\_eegnet} & EEG encoder family changed to EEGNet. \\
+A & \texttt{A3\_gnn\_conformer} & EEG encoder family changed to GNN-Conformer with a coordinate-based $k$-nearest-neighbor electrode graph and GATv2 layers. \\
+B & \texttt{B1\_clip\_only} & Visual target changed to CLIP ViT-B/32 features (512-D). \\
+B & \texttt{B2\_dino\_only} & Visual target changed to DINOv2 ViT-S/14 features (384-D). \\
+C & \texttt{C2\_mlp\_head} & Image projection changed from a linear projection to a two-layer MLP. \\
+D & \texttt{D2\_mvnn\_fixed\_005} & MVNN shrinkage changed from automatic Ledoit--Wolf estimation to fixed $\lambda=0.05$. \\
+D & \texttt{D3\_no\_mvnn} & MVNN whitening disabled. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Training Procedure and Model Selection}
+All configurations used the same concept-level training and validation partition. The training--validation split was generated with \texttt{split\_seed=42}; the MVNN estimation seed was fixed at 0; and the retrieval evaluation seed was fixed at 42. The training initialization seed was varied across 42, 123, and 2026. Models were trained for at most 60 epochs, with early stopping patience of 15 epochs. The selected checkpoint for each run was the checkpoint with the highest validation EEG-to-image mean reciprocal rank (MRR); test metrics were not used for checkpoint selection.
+
+Unless explicitly overridden by an ablation, the shared optimization settings were batch size 256, AdamW with learning rate $10^{-4}$ and weight decay 0.003, fixed contrastive temperature $\tau=0.07$, symmetric InfoNCE training, label smoothing 0.1, four warm-up epochs, and mixed-precision training when running on CUDA. Training-time repeat augmentation used probability 0.5 with a maximum of four repeats. EEG augmentation applied Gaussian noise with scale 0.05 times the trial standard deviation, temporal shifts of up to $\pm25$ samples, and channel dropout with probability 0.5 over 10\% of channels. The Phase~3 configuration specifies Conformer dropout 0.5; the EEGNet variant uses its explicit dropout override of 0.25. Architecture-specific structural differences are described in Section~\ref{sec:method}.
+
+When enabled, session-wise MVNN matrices were estimated using training trials only and then applied consistently to the corresponding data partition. C0 uses automatic Ledoit--Wolf shrinkage, D2 uses fixed shrinkage 0.05, and D3 disables MVNN. The D3 condition therefore uses no MVNN whitening transform.
+
+\subsection{Evaluation Protocols}
+We report distinct retrieval protocols because aggregation before and after encoding produces different query representations. The primary protocol is all-repeats signal-averaged retrieval. The remaining protocols are secondary analyses and are not treated as interchangeable. Table~\ref{tab:eval_protocols} summarizes the evaluation definitions.
+
+\begin{table*}[t]
+\centering
+\caption{EEG-to-Image Retrieval Evaluation Protocols.}
+\label{tab:eval_protocols}
+\begin{tabular}{p{4.1cm}p{7.6cm}p{2.0cm}}
+\toprule
+\textbf{Protocol} & \textbf{Query construction} & \textbf{Role} \\
+\midrule
+All-repeats signal averaging & Average all available preprocessed and MVNN-whitened EEG epochs for each test image before EEG encoding, producing 200 queries. & Primary \\
+Repeat-scaled signal averaging & Average $k\in\{1,2,5,10,20,40\}$ randomly selected preprocessed and MVNN-whitened EEG epochs per image before encoding; use 10 deterministic draws per $k$ and run. & Secondary \\
+One-repeat ($k=1$) & The $k=1$ point of the repeat-scaling procedure: one preprocessed and MVNN-whitened epoch per image, averaged over 10 draws. & Secondary \\
+Embedding averaging (E2I) & Encode individual test epochs first, then average the resulting EEG embeddings for each image and normalize the image-level query before ranking. & Secondary \\
+All-individual-trial retrieval & Evaluate each of the 16,224 test EEG epochs as an independent query against the fixed 200-image gallery, without repeat averaging. & Secondary \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The test set contains 80--84 EEG repetitions per image. For every protocol, retrieval is performed against the same 200-image candidate gallery. Performance is measured using Recall@1, Recall@5, Recall@10, and mean reciprocal rank (MRR). Under uniform random ranking, the expected chance levels are 0.5\%, 2.5\%, and 5.0\% for Recall@1, Recall@5, and Recall@10, respectively.
+
+\subsection{Multi-Seed Reporting and Reproducibility}
+For each configuration, we report the mean and sample standard deviation across the three training seeds. These statistics quantify variability across training initializations for the same participant and fixed test benchmark; they are not estimates of between-participant variability. All 24 successful runs used the same frozen code revision (\texttt{ea732bfafc8646fbf5601ba0687136676f69a827}), a clean Git working tree, an NVIDIA Tesla~T4 GPU, Python 3.13.16, PyTorch 2.11.0+cu130, and CUDA 13.0. The visual-feature cache, dataset-manifest hashes, and evaluation-script hashes were identical across the 24 run-level provenance records. The split, MVNN, and evaluation seeds were held fixed at 42, 0, and 42, respectively.
+
+The PyTorch deterministic-algorithms setting was disabled, although cuDNN deterministic mode was enabled and cuDNN benchmarking was disabled. Therefore, the experiment uses controlled seeds and recorded execution settings, but does not claim bit-for-bit deterministic reproduction. Three initial GNN-Conformer attempts failed during model construction before epoch~1 because the runtime lacked \texttt{torch\_geometric}. Installing the missing package enabled the three successful A3 runs; the exact installed package version was not recorded. These failed attempts are excluded from the 24-run result summaries and retained in the execution ledger.
+
+% The test gallery had been inspected during earlier exploratory phases; it is not described as an untouched external holdout.
+% Insert exact references and ensure the terminology for the selected validation metric matches the final evaluation code.

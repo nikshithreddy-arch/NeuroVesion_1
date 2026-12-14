@@ -1,0 +1,46 @@
+% NeuroVision IEEE manuscript draft: Sections III and V
+% Preamble dependencies: \usepackage{amsmath,amssymb,booktabs,array}
+% Dataset citation: insert the verified THINGS-EEG2 reference and BibTeX key before submission.
+
+\section{Dataset and Problem Formulation}
+\label{sec:dataset}
+
+\subsection{THINGS-EEG2 Subject~01 Benchmark and Split Accounting}
+All experiments were conducted on Subject~01 (\texttt{sub-01}) of the THINGS-EEG2 dataset. The subject-level recordings comprise four sessions and 63 scalp EEG channels. The training--validation pool contains 16,540 stimulus images associated with 1,654 object concepts, with 10 images per concept. The fixed test benchmark contains 200 images associated with 200 concepts that are disjoint from the training--validation concepts. A verified citation to the THINGS-EEG2 dataset description should be inserted here.
+
+The training--validation pool was divided at the concept level using a validation fraction of 0.05 and a fixed split seed of 42. The split implementation selects $\mathrm{round}(0.05\times 1,654)=83$ validation concepts, rather than 830 concepts. Since each concept contributes 10 images, this corresponds to 830 validation images; the remaining 1,571 concepts correspond to 15,710 training images. The split contains 63,480 training EEG trials and 3,360 validation EEG trials. The held-out test partition contains 16,224 trials across the 200 test images. The training, validation, and test concept sets are mutually disjoint. Table~\ref{tab:dataset_accounting} summarizes the split.
+
+\begin{table}[t]
+\centering
+\caption{THINGS-EEG2 Subject~01 Dataset and Concept-Level Split Accounting.}
+\label{tab:dataset_accounting}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Partition} & \textbf{Images} & \textbf{Concepts} & \textbf{EEG trials} \\
+\midrule
+Training & 15,710 & 1,571 & 63,480 \\
+Validation & 830 & 83 & 3,360 \\
+\midrule
+Training--validation pool & 16,540 & 1,654 & 66,840 \\
+Held-out test & 200 & 200 & 16,224 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Within-Subject, Concept-Held-Out Retrieval}
+Let $\mathbf{X}\in\mathbb{R}^{C\times T}$ denote a preprocessed EEG epoch, where $C=63$ and $T=225$. The epochs span $[-0.1,0.8)$ seconds relative to stimulus onset, sampled at 250~Hz. An EEG encoder and projection head, denoted by $f_{\theta}$, map an epoch to a normalized $d$-dimensional representation,
+\begin{equation}
+  \mathbf{z}_{\mathrm{eeg}}=f_{\theta}(\mathbf{X})\in\mathbb{S}^{d-1},\qquad d=512.
+\end{equation}
+For a candidate image $I_j$, frozen visual feature extractors produce a feature vector $\mathbf{v}_j$. An image projection module $g_{\phi}$ maps this vector to the same normalized embedding space:
+\begin{equation}
+  \mathbf{z}_{\mathrm{img},j}=g_{\phi}(\mathbf{v}_j)\in\mathbb{S}^{d-1}.
+\end{equation}
+Retrieval is formulated as closed-set ranking over the fixed 200-image test gallery $\mathcal{G}=\{I_1,\ldots,I_{200}\}$. Given an EEG query, gallery images are ranked in descending order of cosine similarity, which is the inner product of the normalized embeddings:
+\begin{equation}
+  s(\mathbf{z}_{\mathrm{eeg}},\mathbf{z}_{\mathrm{img},j})
+  =\mathbf{z}_{\mathrm{eeg}}^{\top}\mathbf{z}_{\mathrm{img},j},\quad j=1,\ldots,200.
+\end{equation}
+In this paper, ``zero-shot'' refers specifically to retrieval of unseen test concepts for the same participant (Subject~01). It does not denote cross-subject generalization, unrestricted open-world recognition, or pixel-level image reconstruction.
+
+The 200-image test gallery was also used in earlier exploratory project phases. Accordingly, it is treated as a fixed, concept-held-out benchmark rather than as a previously uninspected external holdout. The Phase~3 configuration matrix, code revision, visual-feature cache, and evaluation scripts were frozen before the Phase~3 test evaluations. This distinction is retained when interpreting the reported results.
