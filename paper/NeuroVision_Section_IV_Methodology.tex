@@ -15,12 +15,12 @@ NeuroVision learns a shared representation space for preprocessed EEG epochs and
 %   5. Shared Embedding & Retrieval: Masked Symmetric InfoNCE (train) | Cosine Ranking over 200-image gallery (test)
 %   Note: Distinguish EEG and visual branches by color; do not depict image reconstruction or cross-subject adaptation.
 % -------------------------------------------------------------------------
-% \begin{figure*}[t]
-% \centering
-% \includegraphics[width=\textwidth]{figures/fig_neurovision_pipeline.pdf}
-% \caption{Five-stage NeuroVision alignment and retrieval pipeline. Preprocessed and session-whitened EEG epochs (upper branch) and frozen visual features (lower branch) are projected into a shared unit-normalized 512-dimensional space optimized with stimulus-masked symmetric InfoNCE during training and ranked by cosine similarity over the fixed 200-image gallery at inference.}
-% \label{fig:neurovision_pipeline}
-% \end{figure*}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_neurovision_pipeline.pdf}
+\caption{Five-stage NeuroVision alignment and retrieval pipeline. Preprocessed and session-whitened EEG epochs (upper branch) and frozen visual features (lower branch) are projected into a shared unit-normalized 512-dimensional space optimized with stimulus-masked symmetric InfoNCE during training and ranked by cosine similarity over the fixed 200-image gallery at inference.}
+\label{fig:neurovision_pipeline}
+\end{figure*}
 
 \subsection{EEG Preprocessing and Training Augmentation}
 Continuous recordings are canonicalized to the expected 63-electrode channel order (matching names case-insensitively and dropping non-EEG channels). The implementation applies a 50-Hz power-line notch filter, followed by a zero-phase finite-impulse-response (FIR) band-pass filter with cutoffs of 0.5 and 40~Hz. Both filters use the FIR method; the band-pass filter uses a Hamming window and the \texttt{firwin} design. The signal is then resampled from 1000 to 250~Hz using the resampling routine's anti-aliasing filter.
