@@ -44,3 +44,13 @@ Thumbs.db
 /results/
 /artifacts_export/
 /kaggle_upload/
+
+# LaTeX build files
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
