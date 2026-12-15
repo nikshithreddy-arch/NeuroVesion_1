@@ -61,9 +61,9 @@
 
 ## 4. Open To-Dos
 - **Mentor review (A. Shilpa Gupta):** decide conference as-is vs. multi-subject journal version.
-- **Placeholders in `paper/main.tex` (resolve before submission):**
-  - `[REPOSITORY URL]` — candidate repo: `nikshithreddy-arch/NeuroVesion_1` (VERIFY spelling "NeuroVesion"; repo must be public and contain the code, configs, split manifests, provenance records, and checkpoint hashes the paper promises).
-  - 5 student ORCID placeholders (S. Vamshith, C. S. N. Reddy, C. S. D. Reddy, R. Sharanya, C. Srinidhi).
+- **Placeholders in `paper/main.tex`: DONE (2026-12-15):**
+  - DONE: `[REPOSITORY URL]` replaced with `https://github.com/nikshithreddy-arch/NeuroVesion_1`. Originally: candidate repo: `nikshithreddy-arch/NeuroVesion_1` (VERIFY spelling "NeuroVesion"; repo must be public and contain the code, configs, split manifests, provenance records, and checkpoint hashes the paper promises).
+  - DONE: 5 student ORCID placeholders filled (S. Vamshith, C. S. N. Reddy, C. S. D. Reddy, R. Sharanya, C. Srinidhi).
   - Verify spelling of `cbheeemreddy373@gmail.com`.
 - **Multi-subject extension (only if the mentor asks):**
   - Subjects must be pre-specified (01–05 or 01–10), not chosen after seeing results.

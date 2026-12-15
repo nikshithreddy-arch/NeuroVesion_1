@@ -114,8 +114,9 @@
 
   \pgfmathsetlengthmacro{\yMid}{\yC+\vgap/2}
   \coordinate (sOut) at ($(shared.south)+(-20pt,0)$);
-  \coordinate (cR)   at (sOut |- {(0,\yMid)});
-  \coordinate (cL)   at (train.north |- {(0,\yMid)});
+  \coordinate (yM) at (0,\yMid);
+  \coordinate (cR) at (sOut |- yM);
+  \coordinate (cL) at (train.north |- yM);
   \draw[flow, trE, rounded corners=4pt] (sOut) -- (cR) -- (cL) -- (train.north);
   \node[elab, text=trE] at ($(cL)!0.5!(cR)$) {Train};
   \coordinate (tOut) at ($(shared.south)+(20pt,0)$);

@@ -58,7 +58,6 @@
 ## 7. Hard Rules
 - **Never** change experimental numbers, metrics, or scientific claims unless explicitly asked. Any number in the paper must trace to `master_runs.csv` or `phase3_repeat_curve.csv`.
 - Keep the compiled paper `<= 8` pages (currently 7).
-- Keep the 5 student ORCID placeholders `[XXXX-XXXX-XXXX-XXXX]` and `[REPOSITORY URL]` until told to replace them.
 - After any LaTeX edit: recompile, then report errors, overfull boxes, and page count.
 - **Never** leak test data into training, MVNN estimation, or checkpoint selection.
 - Keep claims hedged as in the current paper ("suggestive", "plausible explanation", "consistent with"); do not strengthen them.

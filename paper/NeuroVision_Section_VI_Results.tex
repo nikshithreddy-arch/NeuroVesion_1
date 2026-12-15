@@ -41,9 +41,9 @@ D3: No MVNN             & \ms{18.17}{2.52} & \ms{47.67}{2.52} & \ms{62.83}{1.76}
 \end{table*}
 
 \subsection{Ablation Blocks A--D}
-\textbf{EEG Encoders (Block~A):} \texttt{C0} outperforms both \texttt{A3} ($23.50 \pm 3.61\%$, $-3.00$~pp) and \texttt{A1} ($19.67 \pm 1.89\%$, $-6.83$~pp). Notably, \texttt{A3} exhibits the largest primary $\mathrm{R@1}$ SD in the study ($\mathrm{SD}=3.61\%$), indicating higher optimization sensitivity than \texttt{C0}'s convolutional stem, while the compact CNN (\texttt{A1}) trails both Transformer-based encoders across all metrics.
+\textbf{EEG Encoders (Block~A):} \texttt{C0} outperforms both \texttt{A3} ($23.50 \pm 3.61\%$, $-3.00$~pp) and \texttt{A1} ($19.67 \pm 1.89\%$, $-6.83$~pp). Notably, \texttt{A3} exhibits the largest primary $\mathrm{R@1}$ SD in the study ($\mathrm{SD}=3.61\%$), indicating higher optimization sensitivity than \texttt{C0}, while the compact CNN (\texttt{A1}) trails both Transformer-based encoders across all metrics.
 
-\textbf{Visual Targets (Block~B):} CLIP-only (\texttt{B1}, $22.17 \pm 3.21\%$, $-4.33$~pp) and DINOv2-only (\texttt{B2}, $22.50 \pm 1.50\%$, $-4.00$~pp) achieve nearly identical mean accuracy (with lower seed variance for \texttt{B2}), suggesting that concatenating both backbones in \texttt{C0} yields a consistent $+4.00$ to $+4.33$~pp $\mathrm{R@1}$ gain from complementary visual information.
+\textbf{Visual Targets (Block~B):} CLIP-only (\texttt{B1}, $22.17 \pm 3.21\%$, $-4.33$~pp) and DINOv2-only (\texttt{B2}, $22.50 \pm 1.50\%$, $-4.00$~pp) achieve nearly identical mean accuracy (with lower seed variance for \texttt{B2}), suggesting that concatenating both backbones in \texttt{C0} yields an average $+4.00$ to $+4.33$~pp $\mathrm{R@1}$ gain from complementary visual information.
 
 \textbf{Projection Head \& MVNN (Blocks~C--D):} Replacing the linear image head with a 2-layer 1024-unit MLP (\texttt{C2}) causes the largest degradation in the study ($15.83 \pm 0.58\%$, $-10.67$~pp; MRR $0.278$). Disabling MVNN (\texttt{D3}) drops $\mathrm{R@1}$ to $18.17 \pm 2.52\%$ ($-8.33$~pp), whereas fixed shrinkage $\lambda=0.05$ (\texttt{D2}) overlaps \texttt{C0} across all metrics.
 
@@ -55,7 +55,7 @@ Table~\ref{tab:phase3_secondary} separates the three secondary protocols. First,
 \caption{Phase~3 Secondary Evaluation Protocols on Subject~01 (Recall@1 in \%, Mean $\pm$ Sample SD, $n=3$ Seeds). Best Mean per Column in Bold.}
 \label{tab:phase3_secondary}
 \footnotesize
-\setlength{\tabcolsep}{5pt}
+\setlength{\tabcolsep}{4.5pt}
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}lccc@{}}
 \toprule
