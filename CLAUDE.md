@@ -29,6 +29,10 @@
   `cd paper && latexmk -pdf -interaction=nonstopmode main.tex`
 - **Rebuild the Overleaf zip (from repo root):**
   `python3 -c 'import zipfile, pathlib; p=pathlib.Path("paper"); z=zipfile.ZipFile("../1.local_archive/NeuroVision_IEEE_Overleaf.zip","w",zipfile.ZIP_DEFLATED); [z.write(f, f.relative_to(p)) for f in p.rglob("*") if f.is_file() and f.suffix in {".tex",".bib",".pdf"} and f.name != "main.pdf"]'`
+- **Regenerate Tables IV/V and the 4 table-derived Section VI numbers from the CSVs (repo root):**
+  `python3 scripts/generate_paper_tables.py` (dry-run diff), `--check` (exit 1 on drift), `--write` (rewrite `NeuroVision_Section_VI_Results.tex`). Rewrites only those cells and numbers.
+- **Audit every paper/notes result number against the CSVs (read-only; exit 0 = 0 mismatches):**
+  `python3 scripts/audit_paper_numbers.py --archive ../1.local_archive`
 - **Preprocess THINGS-EEG2:** UNKNOWN – fill in
 - **Train a configuration:** UNKNOWN – fill in
 - **Evaluate checkpoints / repeat curves:** UNKNOWN – fill in
