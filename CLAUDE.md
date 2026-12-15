@@ -57,6 +57,7 @@
 
 ## 7. Hard Rules
 - **Never** change experimental numbers, metrics, or scientific claims unless explicitly asked. Any number in the paper must trace to `master_runs.csv` or `phase3_repeat_curve.csv`.
+- Table values and numbers in the paper must be generated from the result CSVs by script and verified with scripts/audit_paper_numbers.py before any commit; never retype numbers by hand.
 - Keep the compiled paper `<= 8` pages (currently 7).
 - After any LaTeX edit: recompile, then report errors, overfull boxes, and page count.
 - **Never** leak test data into training, MVNN estimation, or checkpoint selection.
