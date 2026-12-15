@@ -1,0 +1,40 @@
+# NeuroVision Phase 4 - pinned environment. Single source of truth for versions: read by
+#   scripts/run_phase4.py --check-env   (notebook preflight, and before every real run)
+#   scripts/aggregate_phase4.py         (cross-account identity check in validation_report.txt)
+#   tests/test_phase4.py                (the notebook's hard-coded preflight gate must match this file)
+#
+# Format
+#   "#assert NAME==VALUE"  checked against the running Kaggle image, never installed (comment lines, so pip skips them)
+#   "NAME==VERSION"        installed with pip, exact pin, together with a constraints file generated from the
+#                          #assert package pins so pip cannot change any of them
+#   "#local NAME"          local (WSL) aggregation and test environment only; not used on Kaggle
+# A comment after a pin must be separated from it by two or more spaces.
+#
+# Versions come from the Kaggle CPU probe (kaggle/phase4_probe.py) and the Phase 3 provenance
+# (results/phase3_final/reproducibility_manifest.json). See docs/PHASE4_PLAN.md, "Environment".
+
+# ---- Asserted on the Kaggle image (identical on all 5 accounts) ----
+#assert python==3.13                major.minor gate only; the full patch version is logged (Phase 3: 3.13.16, probe: 3.13.18)
+#assert torch==2.11.0+cu130         Phase 3 value
+#assert cuda==13.0                  Phase 3 value (torch.version.cuda)
+#assert gpu==Tesla T4               Phase 3 value
+#assert numpy==2.1.3                probe value
+#assert scipy==1.16.3               probe value
+#assert pandas==2.3.3               probe value
+#assert PyYAML==6.0.3               probe value
+#assert mne==1.13.2                 preinstalled (probe); Phase 3 did not record it - documented deviation
+#assert torch_geometric==2.8.1      checked after the install below
+
+# ---- Installed with pip (exact pin) ----
+# Phase 3 installed torch_geometric at runtime without recording the version - documented deviation.
+torch_geometric==2.8.1
+
+# ---- Local (WSL) environment for aggregation and tests; not used on Kaggle ----
+#local numpy
+#local scipy
+#local pandas
+#local PyYAML
+#local pytest
+#local edfio                        writes the synthetic BDF files in tests/test_phase4.py
+#local torch                        tests/test_phase4.py synthetic end-to-end run
+#local mne                          tests/test_phase4.py per-session byte-identity test
