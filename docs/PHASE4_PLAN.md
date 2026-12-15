@@ -105,7 +105,7 @@ added at runtime by `run_training`, as in Phase 3.
 
 | Item | Gate | Source |
 |---|---|---|
-| Python | major.minor **3.13**; the full patch version is logged | Phase 3 ran 3.13.16; the Kaggle probe shows 3.13.18 |
+| Python | major.minor **3.13**; the full patch version is logged | Phase 3 ran 3.13.16; the Kaggle GPU probe shows 3.13.16 (3.13.18 was only the CPU image) |
 | torch | `2.11.0+cu130` exactly | Phase 3 |
 | CUDA | `13.0` (`torch.version.cuda`) | Phase 3 |
 | GPU | `Tesla T4` | Phase 3 |
@@ -118,10 +118,19 @@ after the install, and every real run checks again before training. **Cross-acco
 every pinned package must be identical across all 5 accounts and all runs (the aggregator fails otherwise). A Python
 patch-version difference is logged and flagged in `validation_report.txt` but does not fail.
 
+**Kaggle GPU probe (`GPU T4 x2`, `neurovision-b32q-cache` attached).** Everything matched Phase 3: Python 3.13.16,
+torch 2.11.0+cu130, CUDA 13.0, cuDNN 92700, Tesla T4 (2 GPUs visible), numpy 2.1.3, scipy 1.16.3, pandas 2.3.3,
+PyYAML 6.0.3, mne 1.13.2. NEMAR HTTPS download: 59.3 MB/s. The cache dataset `<owner>/neurovision-b32q-cache`
+mounted at `/kaggle/input/datasets/<owner>/neurovision-b32q-cache/`; its 3 SHA-256 prefixes (`896fa13e8ce7`,
+`df272bfc1ded`, `b4200df41871`) matched. **Accelerator:** Kaggle offers no `GPU T4 x1`, so runs use `GPU T4 x2` and a
+single GPU: the notebook sets `CUDA_VISIBLE_DEVICES=0` (if not already set), and training and evaluation use `cuda:0`
+only, as in Phase 3. The GPU count is not part of the gate.
+
 **Documented deviations from Phase 3**
 1. Phase 3 recorded neither the `torch_geometric` version (installed at runtime for A3) nor the `mne` version. Phase 4
    pins `torch_geometric==2.8.1` and `mne==1.13.2`. The Phase 3 versions are unrecoverable and are not guessed.
-2. Python patch version: 3.13.16 in Phase 3, 3.13.18 on the current Kaggle image.
+2. Python patch version: 3.13.16 in Phase 3 and on the Kaggle GPU image (the CPU image has 3.13.18, so a patch
+   difference is logged and flagged, not failed).
 3. Sub-01's Phase 3 data were preprocessed on Windows (unrecorded mne/scipy/numpy versions); Subjects 02–10 are
    preprocessed on Kaggle with the pinned versions. The pilot measures the effect on sub-01 (section 6).
 4. Raw data come from NEMAR `nm000232` v1.1.1 instead of the local BIDS copy used for sub-01.
@@ -226,7 +235,7 @@ validation-concept hash; Kaggle run type `Batch`. Each subject's restore/rebuild
 
 1. Import the notebook (File → Import Notebook). Edit only `SUBJECTS` (your row in section 8; P5's pilot:
    `["sub-01"]`, alone).
-2. **Add Input** `neurovision-b32q-cache` (P5 shares it); **Accelerator** GPU T4 ×1; **Internet** On.
+2. **Add Input** `neurovision-b32q-cache` (P5 shares it); **Accelerator** GPU T4 x2 (Kaggle offers no x1; the notebook sets `CUDA_VISIBLE_DEVICES=0` and trains on `cuda:0` only); **Internet** On.
 3. **Save Version → Save & Run All (Commit)**. The notebook:
    - stops at once unless `KAGGLE_KERNEL_RUN_TYPE` is `Batch` (before cloning or installing anything); checks GPU,
      Python/torch/CUDA, internet (GitHub, NEMAR) and disk (`/tmp` ≥ 20 GB, `/kaggle/working` ≥ 10 GB free);
@@ -256,7 +265,7 @@ validation-concept hash; Kaggle run type `Batch`. Each subject's restore/rebuild
 | Budget item | Value |
 |---|---|
 | Training per subject (8 configs) | about 7 h on a T4 (Phase 3: Conformer-family runs 24–50 min, A3 85–110 min) |
-| Download per subject | 4.7–5.2 GB (sub-01 4.692 GB, sub-02 5.243 GB), about 1.2–1.35 GB per session; about 5 min at the probed 16.6 MB/s |
+| Download per subject | 4.7–5.2 GB (sub-01 4.692 GB, sub-02 5.243 GB), about 1.2–1.35 GB per session; about 5 min at the probed 16.6 MB/s (CPU image; 59.3 MB/s on the GPU image) |
 | Preparation per subject | under 1 h expected (the pilot measures it; budgeted 1.5 h) |
 | Sessions | about one 12 h Save & Run All per subject |
 | Per 2-subject person (P1–P4) | about 15–18 GPU-h, inside the ~30 h/week quota |
@@ -298,8 +307,8 @@ not enough space in `/kaggle/working`; repeated run failures. Runs are never edi
 ## 12. Open items
 
 - Names and Kaggle accounts for P1–P4 (section 8).
-- The pins come from a CPU-session probe. The GPU image is expected to match, and the first GPU session (the pilot)
-  confirms it: a mismatch stops at preflight, before any download.
+- The pins first came from a CPU-session probe; the GPU probe (section 4) confirmed them. Every session still
+  checks them: a mismatch stops at preflight, before any download.
 - Preparation time on Kaggle CPUs (the pilot measures it).
 - Whether Kaggle saves and re-attaches a notebook output of about 6.3 GB as expected, and how long the save and the
   restore take (the pilot and its rehearsal measure them). If it does not, a resume falls back to the byte-identical
