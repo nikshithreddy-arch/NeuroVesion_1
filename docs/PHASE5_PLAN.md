@@ -1,7 +1,7 @@
 # Phase 5A plan: visual-target depth on the frozen C0 EEG pipeline (THINGS-EEG2 sub-01 … sub-10)
 
-**Status: DRAFT, not frozen.** Section 4.6 holds the visual-cache SHA-256s. They are filled in after the cache is
-built (section 12, step 3), and before the freeze.
+**Status: FROZEN** under the git tag `phase5-frozen`. The visual caches are built (section 12, step 3) and their
+SHA-256s are in section 4.6. No Phase 5 EEG run was made before the freeze.
 
 **Pre-registration.** This document, the code that implements it and the pins in `kaggle/requirements_phase5.txt`
 are frozen together under the git tag **`phase5-frozen`** before any Phase 5 EEG run. As in Phase 4, the document
@@ -81,7 +81,9 @@ that no other key differs.
   center crop, no augmentation), applied to `img.convert("RGB")`. This is the same path as
   `src/vision/clip_features.py`.
 - Inference under `torch.no_grad()` in fp32, with no autocast or AMP.
-- The SHA-256 of the downloaded weights file is recorded in `cache_info.json`.
+- Weights file (also recorded in `cache_info.json`): `open_clip_model.safetensors`, 3,944,517,836 bytes, Hugging Face
+  revision `1c2b8495b28150b8a4922ee1c8edee224c284c0c`, SHA-256
+  `0084e75319a50ad85ef45377bad5bc38f2f58824459eb690048d51c9f8863be5`.
 - **Image source:** the private Kaggle dataset **`sarampallivamshith/neurovision-stimuli`** used for the Phase 2 cache,
   attached read-only. `kaggle/README_KAGGLE.md` gives the dataset name and contents (`stimuli/stimuli.tsv`,
   `stimuli/training_images_full/`, `stimuli/test_images/`); the owner comes from the mount path recorded in
@@ -103,6 +105,13 @@ that no other key differs.
   - **Every** image must reach cosine ≥ 0.9999 with its b32q row, or the build stops. The minimum, median and maximum
     are logged and stored in `cache_info.json`.
   - The ViT-B/32 model is then deleted and `torch.cuda.empty_cache()` is called.
+- **Build record (section 12, step 3; Kaggle Batch run).** All checks passed:
+  - code commit `8ab73dfaa7ed28424f137424afa161f74603aeb7`, `git_dirty` false; open_clip_torch 4.3.0; `timm` 1.0.30,
+    unchanged by the install;
+  - ViT-H-14 activations: `quick_gelu_modules: 0`, `visual_gelu_modules: 32`;
+  - indexing guard (section 4.3): both maximum absolute differences 0.0;
+  - b32q provenance check: minimum cosine 1.00000000 and maximum |difference| 0.00e+00 on the 64 sampled training
+    images. The check covers only those 64 images; from here on `image_sha256.csv` pins all 16,740 stimulus files.
 
 Both targets come from **one call per batch**:
 
@@ -188,21 +197,28 @@ Only stimulus images and the model weights. No EEG, no labels beyond the existin
 retrieval results. The b32q cache already contains test images in the same way. The features are frozen and
 nothing is fitted on them.
 
-### 4.6 Frozen hashes (fill in before `phase5-frozen`)
+### 4.6 Frozen hashes
 
 Full 64-character SHA-256s. `run_phase5.py` and `aggregate_phase5.py` compare against these exact values
-(`PHASE5_CACHE_SHA256` in `scripts/run_phase5.py`; `tests/test_phase5.py` checks that it equals this table). While any
-value is `TBD`, both scripts refuse every run except the local synthetic smoke test.
+(`PHASE5_CACHE_SHA256` in `scripts/run_phase5.py`; `tests/test_phase5.py` checks that it equals this table). Both scripts
+refuse every run except the local synthetic smoke test if any value is not a full SHA-256.
 
 | Cache | File | SHA-256 |
 |---|---|---|
-| `h14final` (V1) | `image_features.npz` | TBD |
+| `h14final` (V1) | `image_features.npz` | `d9a0e18c59d0a807548d89dfaf0174cfa826a1f73db457ae2d3c65a3aee56171` |
 | `h14final` (V1) | `image_metadata.csv` | `df272bfc1ded7671c983a66a7809be1c45dff3bbb37652623e4903d3c1be8345` (= b32q) |
-| `h14final` (V1) | `cache_info.json` | TBD |
-| `h14b11mean` (V2) | `image_features.npz` | TBD |
+| `h14final` (V1) | `cache_info.json` | `9b9c9b07e8cad2d88b6e586942e4d6dc1f54da117125ca0f3998ad5f6c33567c` |
+| `h14b11mean` (V2) | `image_features.npz` | `ca6c73f44c6b030f3ec8f8e60041d420225ce46e806eded99997d94aec3ffde1` |
 | `h14b11mean` (V2) | `image_metadata.csv` | `df272bfc1ded7671c983a66a7809be1c45dff3bbb37652623e4903d3c1be8345` (= b32q) |
-| `h14b11mean` (V2) | `cache_info.json` | TBD |
-| both | `image_sha256.csv` | TBD |
+| `h14b11mean` (V2) | `cache_info.json` | `ddea388a308a1603cf4211c1d573ffa35f65037fee3346b3c8b9b2e51b49495f` |
+| both | `image_sha256.csv` | `1e94fce6dcbe877d9b777d469338f1e1431bb65135ac97d34bf0b7e3e93ef76e` |
+
+Private Kaggle datasets, version 1, with the four files at the root:
+- V1: **`sainikshithreddy/neurovision-h14final-cache`**
+- V2: **`sainikshithreddy/neurovision-h14b11mean-cache`**
+
+Subject runs attach these two. The pilot attaches them and `neurovision-b32q-cache`, because its cache gate (section 8)
+checks all three caches. The notebook identifies every cache by SHA-256, not by dataset name.
 
 Reference, the b32q cache (B1 and C0; all three full hashes verified against
 `results/phase3_final/reproducibility_manifest.json`):
@@ -338,7 +354,10 @@ edited, deleted or rerun to change a result.
 
 ## 14. Open items
 
+Open:
 - Runner assignments (`docs/PHASE5_ROSTER.md`).
-- Cache and image hashes (section 4.6).
-- That P5's account can attach `sarampallivamshith/neurovision-stimuli` (section 4.1).
-- open_clip 4.3.0 install with torch 2.11.0+cu130 on the Kaggle image (section 12, step 3).
+
+Resolved by the cache build (section 12, step 3):
+- Cache and image hashes: in section 4.6.
+- P5's account can attach `sarampallivamshith/neurovision-stimuli` (section 4.1).
+- open_clip 4.3.0 installs and works with torch 2.11.0+cu130 on the Kaggle image.

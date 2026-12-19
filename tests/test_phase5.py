@@ -719,6 +719,16 @@ def test_plan_uses_the_top_level_call():
     assert kw == {"image_indices": [pb.LAYER], **pb.FORWARD_KWARGS}
 
 
+def test_live_hashes_are_frozen():
+    assert r5.unfrozen_hashes() == []
+    r5.require_frozen_hashes()
+    for cid in ("V1", "V2"):                                               # all four files of each cache are checked
+        want = r5.expected_cache_sha256(cid)
+        assert set(want) == set(pb.CACHE_FILES) and want["image_metadata.csv"] == rp.phase3_cache_sha256()["image_metadata.csv"]
+        assert len(r5.check_cache(ROOT / "no-such-folder", cid)[1]) == 4
+    assert len({h for f in r5.PHASE5_CACHE_SHA256.values() for h in f.values()}) == 6      # 2 + 2, and two shared files
+
+
 def test_tbd_hashes_stop_every_real_run(tmp_path, tbd, capsys):
     common = ["--results-root", str(tmp_path / "res"), "--checkpoint-root", str(tmp_path / "ck")]
     assert r5.main(["--subject", "02", "--config", "V1", "--require-tag", "phase5-go", *common]) == 1
@@ -1184,6 +1194,38 @@ def test_cache_notebook_builds_from_the_step_2_commit():
     ns["os"].environ["KAGGLE_KERNEL_RUN_TYPE"] = "Interactive"
     with pytest.raises(RuntimeError, match="Interactive"):
         exec(cells[1], ns)
+
+
+def test_subject_notebook_cache_cell(tmp_path, frozen):
+    """Subjects need the V1 and V2 datasets; the pilot also needs b32q, and stops at once if any of the three is missing."""
+    cell, dirs = _cells("neurovision_phase5.ipynb")[4], {}
+    for cid, name in r5.CACHE_OF.items():
+        dirs[cid] = tmp_path / "input" / name
+        dirs[cid].mkdir(parents=True)
+        for fn in r5.expected_cache_sha256(cid):
+            (dirs[cid] / fn).write_bytes(f"{name}/{fn}".encode())
+    sha = {cid: {f.name: rp.sha256_file(f) for f in d.iterdir()} for cid, d in dirs.items()}
+
+    def run(pilot, attached):
+        ns = {"__name__": "nb"}
+        exec(_cells("neurovision_phase5.ipynb")[0], ns)
+        ns.update(PILOT=pilot, EMB_ROOT=str(tmp_path / "emb"), rp=rp, r5=SimpleNamespace(
+            CACHE_OF=r5.CACHE_OF, expected_cache_sha256=sha.get, check_cache=lambda d, cid: (
+                None, [fn for fn, h in sha[cid].items() if rp.sha256_file(Path(d) / fn) != h])), shutil=shutil, Path=Path)
+        hits = [str(dirs[c] / "image_features.npz") for c in attached]
+        exec(cell.replace("cands = sorted(", "find_under_input = FIND\ncands = sorted("), {**ns, "FIND": lambda *a: hits})
+
+    run(False, ["V1", "V2"])
+    run(True, ["B1", "V1", "V2"])
+    assert sorted(p.name for p in (tmp_path / "emb").iterdir()) == ["b32q", "h14b11mean", "h14final"]
+    for pilot, attached, dataset in ((True, ["B1"], "sainikshithreddy/neurovision-h14final-cache"),
+                                     (True, ["V1", "V2"], "neurovision-b32q-cache"),
+                                     (False, ["V1"], "sainikshithreddy/neurovision-h14b11mean-cache")):
+        with pytest.raises(RuntimeError, match=f"Add Input -> {dataset}"):
+            run(pilot, attached)
+    (dirs["V1"] / "image_sha256.csv").write_bytes(b"changed")              # every file counts, not only the features
+    with pytest.raises(RuntimeError, match="h14final"):
+        run(False, ["V1", "V2"])
 
 
 def _notebook_session(tmp_path, subjects, pilot, fail=()):

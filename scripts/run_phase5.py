@@ -73,16 +73,22 @@ ALL_SUBJECTS = rp.ALL_SUBJECTS
 # The Phase 4 validation-concept split (83 concepts), section 3.
 VAL_CONCEPTS_SHA256 = "f30773abf132114a2bb9774b5532772e60117318404ca7acd7e4f35297040424"
 
-# docs/PHASE5_PLAN.md, section 4.6. Replace every TBD, here and in the plan, after the cache build and before
-# phase5-frozen (tests/test_phase5.py checks that the two agree). image_metadata.csv is the b32q file.
+# docs/PHASE5_PLAN.md, section 4.6 (tests/test_phase5.py checks that the two agree). Frozen: never edit these values.
+# image_metadata.csv is the b32q file. An entry equal to TBD, or anything else that is not a SHA-256, stops every real run.
 TBD = "TBD"
 _B32Q_METADATA = rp.phase3_cache_sha256()["image_metadata.csv"]
-_IMAGE_SHA256_CSV = TBD                                              # the same file in both folders
+_IMAGE_SHA256_CSV = "1e94fce6dcbe877d9b777d469338f1e1431bb65135ac97d34bf0b7e3e93ef76e"     # the same file in both folders
 PHASE5_CACHE_SHA256: Dict[str, Dict[str, str]] = {
-    "h14final": {"image_features.npz": TBD, "image_metadata.csv": _B32Q_METADATA, "cache_info.json": TBD,
-                 "image_sha256.csv": _IMAGE_SHA256_CSV},
-    "h14b11mean": {"image_features.npz": TBD, "image_metadata.csv": _B32Q_METADATA, "cache_info.json": TBD,
-                   "image_sha256.csv": _IMAGE_SHA256_CSV},
+    "h14final": {
+        "image_features.npz": "d9a0e18c59d0a807548d89dfaf0174cfa826a1f73db457ae2d3c65a3aee56171",
+        "image_metadata.csv": _B32Q_METADATA,
+        "cache_info.json": "9b9c9b07e8cad2d88b6e586942e4d6dc1f54da117125ca0f3998ad5f6c33567c",
+        "image_sha256.csv": _IMAGE_SHA256_CSV},
+    "h14b11mean": {
+        "image_features.npz": "ca6c73f44c6b030f3ec8f8e60041d420225ce46e806eded99997d94aec3ffde1",
+        "image_metadata.csv": _B32Q_METADATA,
+        "cache_info.json": "ddea388a308a1603cf4211c1d573ffa35f65037fee3346b3c8b9b2e51b49495f",
+        "image_sha256.csv": _IMAGE_SHA256_CSV},
 }
 
 RUN_LABEL_KEYS = ("training.run_name",)                              # must be exactly run_name_of(config)
