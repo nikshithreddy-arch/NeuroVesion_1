@@ -1,0 +1,43 @@
+# NeuroVision Phase 5A - pinned environment. Read by
+#   scripts/run_phase5.py --check-env   (notebook preflight, and before every real run)
+#   scripts/aggregate_phase5.py         (environment identity check in validation_report.txt)
+#   scripts/phase5_build_cache.py       (the cache build: torch and the "#cache" pins)
+#   tests/test_phase5.py                (the "#assert" pins must equal kaggle/requirements_phase4.txt)
+#
+# Format (as kaggle/requirements_phase4.txt, plus "#cache")
+#   "#assert NAME==VALUE"  checked against the running Kaggle image, never installed (comment lines, so pip skips them)
+#   "NAME==VERSION"        installed with pip, exact pin, together with a constraints file generated from the
+#                          #assert package pins so pip cannot change any of them
+#   "#cache NAME==VERSION" installed ONLY by kaggle/neurovision_phase5_cache.ipynb, with a constraints file written at
+#                          runtime (torch, every other #assert package, and the image's preinstalled torchvision).
+#                          Subject runs and the pilot never install these. If this install upgrades timm, that happens
+#                          only in the cache notebook's session: timm is not pinned, installed or used by any other run.
+#   "#local NAME"          local (WSL) aggregation and test environment only; not used on Kaggle
+# A comment after a pin must be separated from it by two or more spaces.
+
+# ---- Asserted on the Kaggle image (identical to Phase 4) ----
+#assert python==3.13                major.minor gate only; the full patch version is logged
+#assert torch==2.11.0+cu130
+#assert cuda==13.0                  torch.version.cuda
+#assert gpu==Tesla T4               pinned to cuda:0
+#assert numpy==2.1.3
+#assert scipy==1.16.3
+#assert pandas==2.3.3
+#assert PyYAML==6.0.3
+#assert mne==1.13.2                 preinstalled
+#assert torch_geometric==2.8.1      checked after the install below
+
+# ---- Installed with pip for the pilot and the subject runs (exact pin, as Phase 4) ----
+torch_geometric==2.8.1
+
+# ---- Cache build only (docs/PHASE5_PLAN.md, section 12, step 3) ----
+#cache open_clip_torch==4.3.0       needs timm >= 1.0.30; timm before and after: stdout and cache_info.json
+
+# ---- Local (WSL) environment for aggregation and tests; not used on Kaggle ----
+#local numpy
+#local scipy
+#local pandas
+#local PyYAML
+#local pytest
+#local torch                        tests/test_phase5.py mock-model and synthetic runs
+#local matplotlib                   scripts/aggregate_phase5.py per-subject paired plot
