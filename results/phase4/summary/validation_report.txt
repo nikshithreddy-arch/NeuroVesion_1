@@ -1,0 +1,30 @@
+NeuroVision Phase 4 - validation report
+generated: 2026-12-19T14:11:25Z
+expected tag: phase4-frozen -> ce7a717e91a7037a2e668cff3ab0ee9849f54dad
+phase4-go: ce7a717e91a7037a2e668cff3ab0ee9849f54dad
+phase4 root: results/phase4
+STATUS: PASS
+
+FAILURES (0):
+  (none)
+
+INCOMPLETE (0):
+  (none)
+
+FLAGS (not failing) (0):
+  (none)
+
+CHECKS (13):
+  - tags: phase4-frozen = ce7a717e91a7037a2e668cff3ab0ee9849f54dad; phase4-go = ce7a717e91a7037a2e668cff3ab0ee9849f54dad
+  - pilot reference val-concept sha256 = f30773abf132114a2bb9774b5532772e60117318404ca7acd7e4f35297040424
+  - sub-01: Phase 3 seed-42 rows present in master_runs.csv and phase3_repeat_curve.csv
+  - sub-02 preprocessing: built once; 0/0 restores of the persisted files verified, 0/0 rebuilds byte-identical
+  - sub-03 preprocessing: built once; 1/1 restores of the persisted files verified, 0/0 rebuilds byte-identical
+  - sub-04 preprocessing: built once; 0/0 restores of the persisted files verified, 0/0 rebuilds byte-identical
+  - sub-05 preprocessing: built once; 1/1 restores of the persisted files verified, 0/0 rebuilds byte-identical
+  - sub-06 preprocessing: built once; 0/0 restores of the persisted files verified, 0/0 rebuilds byte-identical
+  - sub-07 preprocessing: built once; 1/1 restores of the persisted files verified, 0/0 rebuilds byte-identical
+  - sub-08 preprocessing: built once; 0/0 restores of the persisted files verified, 0/0 rebuilds byte-identical
+  - sub-09 preprocessing: built once; 1/1 restores of the persisted files verified, 0/0 rebuilds byte-identical
+  - sub-10 preprocessing: built once; 0/0 restores of the persisted files verified, 0/0 rebuilds byte-identical
+  - runs: 72 expected, 72 valid, 0 missing

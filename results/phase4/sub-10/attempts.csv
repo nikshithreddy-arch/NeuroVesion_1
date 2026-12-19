@@ -1,0 +1,9 @@
+utc_start,utc_end,subject,config_id,variant,seed,run_name,status,wall_clock_s,git_commit,git_tag,kaggle_run_type,error
+2026-12-18T17:43:28Z,2026-12-18T18:34:06Z,sub-10,C0,C0_conformer_anchor,42,C0_conformer_anchor_s42,ok,3037.5,ce7a717e91a7037a2e668cff3ab0ee9849f54dad,phase4-go,Batch,
+2026-12-18T18:34:11Z,2026-12-18T19:03:09Z,sub-10,A1,A1_eegnet,42,A1_eegnet_s42,ok,1737.5,ce7a717e91a7037a2e668cff3ab0ee9849f54dad,phase4-go,Batch,
+2026-12-18T19:03:10Z,2026-12-18T20:52:25Z,sub-10,A3,A3_gnn_conformer,42,A3_gnn_conformer_s42,ok,6554.8,ce7a717e91a7037a2e668cff3ab0ee9849f54dad,phase4-go,Batch,
+2026-12-18T20:52:27Z,2026-12-18T21:35:28Z,sub-10,B1,B1_clip_only,42,B1_clip_only_s42,ok,2580.8,ce7a717e91a7037a2e668cff3ab0ee9849f54dad,phase4-go,Batch,
+2026-12-18T21:35:29Z,2026-12-18T22:25:48Z,sub-10,B2,B2_dino_only,42,B2_dino_only_s42,ok,3018.5,ce7a717e91a7037a2e668cff3ab0ee9849f54dad,phase4-go,Batch,
+2026-12-18T22:25:50Z,2026-12-18T22:50:34Z,sub-10,C2,C2_mlp_head,42,C2_mlp_head_s42,ok,1484.2,ce7a717e91a7037a2e668cff3ab0ee9849f54dad,phase4-go,Batch,
+2026-12-18T22:50:35Z,2026-12-18T23:40:58Z,sub-10,D2,D2_mvnn_fixed_005,42,D2_mvnn_fixed_005_s42,ok,3023.0,ce7a717e91a7037a2e668cff3ab0ee9849f54dad,phase4-go,Batch,
+2026-12-18T23:41:00Z,2026-12-19T00:30:53Z,sub-10,D3,D3_no_mvnn,42,D3_no_mvnn_s42,ok,2992.6,ce7a717e91a7037a2e668cff3ab0ee9849f54dad,phase4-go,Batch,

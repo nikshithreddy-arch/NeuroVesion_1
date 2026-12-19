@@ -1,0 +1,912 @@
+{
+  "schema": "neurovision-phase4-preprocessing/1",
+  "status": "ok",
+  "subject": "sub-02",
+  "utc_start": "2026-12-17T14:26:01Z",
+  "git": {
+    "commit": "ce7a717e91a7037a2e668cff3ab0ee9849f54dad",
+    "dirty": false,
+    "tags_at_head": [
+      "phase4-frozen",
+      "phase4-go"
+    ],
+    "tag": null,
+    "tag_commit": null
+  },
+  "environment": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "mne": "1.13.2",
+    "scipy": "1.16.3",
+    "numpy": "2.1.3",
+    "pandas": "2.3.3",
+    "PyYAML": "6.0.3"
+  },
+  "disk_start": {
+    "/tmp/nv": {
+      "free_gb": 2512.98,
+      "total_gb": 8156.88
+    },
+    "/kaggle/working/processed/sub-02": {
+      "free_gb": 19.5,
+      "total_gb": 19.52
+    },
+    "/kaggle/working/results/phase4/sub-02": {
+      "free_gb": 19.5,
+      "total_gb": 19.52
+    }
+  },
+  "timings_s": {
+    "ses-01": {
+      "download": 54.4,
+      "build": 75.8
+    },
+    "ses-02": {
+      "download": 107.4,
+      "build": 75.8
+    },
+    "ses-03": {
+      "download": 80.4,
+      "build": 75.7
+    },
+    "ses-04": {
+      "download": 69.0,
+      "build": 73.8
+    },
+    "total": 632.4
+  },
+  "nemar": {
+    "base": "https://data.nemar.org/nm000232/v1.1.1",
+    "manifest_url": "https://data.nemar.org/nm000232/v1.1.1/manifest.json",
+    "manifest_sha256": "4f24e3af399e5f86cb17f3b534cfbfe468433e4678656dfd3f71e6848a91ec49",
+    "manifest_bytes": 1474504,
+    "n_entries": 3696,
+    "prefix": ""
+  },
+  "build": {
+    "base_config": "configs/phase1_repro.yaml",
+    "base_config_sha256": "cf73f5adf5c6f9990c53404a1a3f33a6950786c59f888165e2ec4c9d58bb85fb",
+    "build_epochs_sha256": "9c436345e4bbc63a54c1fd62b24bd9ffb9d63df6e863d36b83fb835fe9448c73",
+    "config_keys_changed": [
+      "dataset.bids_root",
+      "dataset.processed_dir",
+      "dataset.stimuli_dir",
+      "dataset.stimuli_tsv",
+      "dataset.subject",
+      "dataset.subjects",
+      "dataset.test_images_dir",
+      "dataset.training_images_dir",
+      "dataset.training_zip"
+    ],
+    "args": [
+      "--epoch-start",
+      "-0.2",
+      "--epoch-end",
+      "1.0",
+      "--normalization",
+      "none"
+    ],
+    "per_session_calls": true
+  },
+  "raw_files": [
+    {
+      "relpath": "stimuli/stimuli.tsv",
+      "nemar_path": "stimuli/stimuli.tsv",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/stimuli/stimuli.tsv",
+      "checksum_algorithm": "git",
+      "checksum": "42641d3bf0cb4e814f2fd15fc550475d64ea9eaf",
+      "size_bytes": 4934517,
+      "git_sha1": "42641d3bf0cb4e814f2fd15fc550475d64ea9eaf",
+      "sha256": "9669cd5ec4cb544e82e74c5fbd80b88e60197c30c663768dfc684aa112a55715",
+      "sha256_lf": "9669cd5ec4cb544e82e74c5fbd80b88e60197c30c663768dfc684aa112a55715"
+    },
+    {
+      "relpath": "sub-02/ses-01/eeg/sub-02_ses-01_task-test_eeg.bdf",
+      "nemar_path": "sub-02/ses-01/eeg/sub-02_ses-01_task-test_eeg.bdf",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-01/eeg/sub-02_ses-01_task-test_eeg.bdf",
+      "checksum_algorithm": "sha256",
+      "checksum": "09d998358b59cf90581ad5f062f01a09225325bb2fc613ca46d55aac16e805fa",
+      "size_bytes": 270204236,
+      "git_sha1": "aa9985c2a33c3611f804a6362b1c850e8bb365b9",
+      "sha256": "09d998358b59cf90581ad5f062f01a09225325bb2fc613ca46d55aac16e805fa",
+      "sha256_lf": ""
+    },
+    {
+      "relpath": "sub-02/ses-01/eeg/sub-02_ses-01_task-test_events.tsv",
+      "nemar_path": "sub-02/ses-01/eeg/sub-02_ses-01_task-test_events.tsv",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-01/eeg/sub-02_ses-01_task-test_events.tsv",
+      "checksum_algorithm": "git",
+      "checksum": "02ea731f95426e8267380955e5fd5907693bcf83",
+      "size_bytes": 375635,
+      "git_sha1": "02ea731f95426e8267380955e5fd5907693bcf83",
+      "sha256": "5f0698d762fc5f8f822dc5b888db91bef612149d5ea460a891bd8ea56a1333c9",
+      "sha256_lf": "5f0698d762fc5f8f822dc5b888db91bef612149d5ea460a891bd8ea56a1333c9"
+    },
+    {
+      "relpath": "sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-01_eeg.bdf",
+      "nemar_path": "sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-01_eeg.bdf",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-01_eeg.bdf",
+      "checksum_algorithm": "sha256",
+      "checksum": "4d578a2f6946ae047161059c117f0f8c0663cb23e63068736228aee6566de18b",
+      "size_bytes": 217618490,
+      "git_sha1": "8e53d6126634e1d163fbdb4f7d94846b916c91c1",
+      "sha256": "4d578a2f6946ae047161059c117f0f8c0663cb23e63068736228aee6566de18b",
+      "sha256_lf": ""
+    },
+    {
+      "relpath": "sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-01_events.tsv",
+      "nemar_path": "sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-01_events.tsv",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-01_events.tsv",
+      "checksum_algorithm": "git",
+      "checksum": "fa7c02a59d76bcda27126298d44e89abb6ed034e",
+      "size_bytes": 315549,
+      "git_sha1": "fa7c02a59d76bcda27126298d44e89abb6ed034e",
+      "sha256": "495686b9258d6691dc63a460a525f7e10d6c4845e038c34ff381bab6e48b1735",
+      "sha256_lf": "495686b9258d6691dc63a460a525f7e10d6c4845e038c34ff381bab6e48b1735"
+    },
+    {
+      "relpath": "sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-02_eeg.bdf",
+      "nemar_path": "sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-02_eeg.bdf",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-02_eeg.bdf",
+      "checksum_algorithm": "sha256",
+      "checksum": "5b9ef724d278bd597992c77b0081500b24a65561c572fb7b341f472bb24d1856",
+      "size_bytes": 211360859,
+      "git_sha1": "0fb0cd3c7d5b8a435001cc03c9833c11afc59f8a",
+      "sha256": "5b9ef724d278bd597992c77b0081500b24a65561c572fb7b341f472bb24d1856",
+      "sha256_lf": ""
+    },
+    {
+      "relpath": "sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-02_events.tsv",
+      "nemar_path": "sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-02_events.tsv",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-02_events.tsv",
+      "checksum_algorithm": "git",
+      "checksum": "677820c860a75be1ed46a5169d94eec9e611789d",
+      "size_bytes": 315539,
+      "git_sha1": "677820c860a75be1ed46a5169d94eec9e611789d",
+      "sha256": "24027146c15695977a547556ba39216aa671177b3b7b26978e6f54c287a8a969",
+      "sha256_lf": "24027146c15695977a547556ba39216aa671177b3b7b26978e6f54c287a8a969"
+    },
+    {
+      "relpath": "sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-03_eeg.bdf",
+      "nemar_path": "sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-03_eeg.bdf",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-03_eeg.bdf",
+      "checksum_algorithm": "sha256",
+      "checksum": "4926441a99464322a31e69f40e77a261d9a63d7bd0050bb9e6a40eb6c8f9d311",
+      "size_bytes": 203042189,
+      "git_sha1": "55346f0960bad957eb20282e337b5311dc3c258c",
+      "sha256": "4926441a99464322a31e69f40e77a261d9a63d7bd0050bb9e6a40eb6c8f9d311",
+      "sha256_lf": ""
+    },
+    {
+      "relpath": "sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-03_events.tsv",
+      "nemar_path": "sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-03_events.tsv",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-03_events.tsv",
+      "checksum_algorithm": "git",
+      "checksum": "f4392db7d6dd5d853a84db7d65bab162eee0adf9",
+      "size_bytes": 315198,
+      "git_sha1": "f4392db7d6dd5d853a84db7d65bab162eee0adf9",
+      "sha256": "0e278552f41bc5a02425f84f064474d0e21495931bef388019628fe498c24d71",
+      "sha256_lf": "0e278552f41bc5a02425f84f064474d0e21495931bef388019628fe498c24d71"
+    },
+    {
+      "relpath": "sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-04_eeg.bdf",
+      "nemar_path": "sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-04_eeg.bdf",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-04_eeg.bdf",
+      "checksum_algorithm": "sha256",
+      "checksum": "f0cb368f9e7b7c1b5d9babce93bedc5cd38ea9fdb372c778fb54a7eb38a1af49",
+      "size_bytes": 204190415,
+      "git_sha1": "d9328ec8850655cf3df8ada8b3321ca327420366",
+      "sha256": "f0cb368f9e7b7c1b5d9babce93bedc5cd38ea9fdb372c778fb54a7eb38a1af49",
+      "sha256_lf": ""
+    },
+    {
+      "relpath": "sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-04_events.tsv",
+      "nemar_path": "sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-04_events.tsv",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-04_events.tsv",
+      "checksum_algorithm": "git",
+      "checksum": "8736ab2eb182e9a36dddf4f9cd8f97940b75b095",
+      "size_bytes": 318770,
+      "git_sha1": "8736ab2eb182e9a36dddf4f9cd8f97940b75b095",
+      "sha256": "dee56d2d32901997222111f4186c9c72701730f71d42af8221180675d2b0bb09",
+      "sha256_lf": "dee56d2d32901997222111f4186c9c72701730f71d42af8221180675d2b0bb09"
+    },
+    {
+      "relpath": "sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-05_eeg.bdf",
+      "nemar_path": "sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-05_eeg.bdf",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-05_eeg.bdf",
+      "checksum_algorithm": "sha256",
+      "checksum": "015a0c55c5ec140475615a4f9df8d73d4b40238a45a49d8db151f7792a509931",
+      "size_bytes": 208317032,
+      "git_sha1": "bff2434ef2ac0ff5ee1a51e1851142bb09be5ef9",
+      "sha256": "015a0c55c5ec140475615a4f9df8d73d4b40238a45a49d8db151f7792a509931",
+      "sha256_lf": ""
+    },
+    {
+      "relpath": "sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-05_events.tsv",
+      "nemar_path": "sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-05_events.tsv",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-01/eeg/sub-02_ses-01_task-train_run-05_events.tsv",
+      "checksum_algorithm": "git",
+      "checksum": "85ccdf2a9836f2721d65f404a9cdce95d45adb4b",
+      "size_bytes": 318698,
+      "git_sha1": "85ccdf2a9836f2721d65f404a9cdce95d45adb4b",
+      "sha256": "3e61e90e4e1255a7a5e207a4ae6ff86ec8f192cacc6c843417a434ee6cfe9518",
+      "sha256_lf": "3e61e90e4e1255a7a5e207a4ae6ff86ec8f192cacc6c843417a434ee6cfe9518"
+    },
+    {
+      "relpath": "sub-02/ses-02/eeg/sub-02_ses-02_task-test_eeg.bdf",
+      "nemar_path": "sub-02/ses-02/eeg/sub-02_ses-02_task-test_eeg.bdf",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-02/eeg/sub-02_ses-02_task-test_eeg.bdf",
+      "checksum_algorithm": "sha256",
+      "checksum": "ca9e226f64f25ea31304fcd54724fb59c46d4649cc85c106394f6ea8018836a5",
+      "size_bytes": 276267620,
+      "git_sha1": "44ed2f3d1276d19c00479e2d9b5239ac5ac1ea74",
+      "sha256": "ca9e226f64f25ea31304fcd54724fb59c46d4649cc85c106394f6ea8018836a5",
+      "sha256_lf": ""
+    },
+    {
+      "relpath": "sub-02/ses-02/eeg/sub-02_ses-02_task-test_events.tsv",
+      "nemar_path": "sub-02/ses-02/eeg/sub-02_ses-02_task-test_events.tsv",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-02/eeg/sub-02_ses-02_task-test_events.tsv",
+      "checksum_algorithm": "git",
+      "checksum": "305bbe357b2fbceefbf372e4ee52b3c3b3a77cce",
+      "size_bytes": 375644,
+      "git_sha1": "305bbe357b2fbceefbf372e4ee52b3c3b3a77cce",
+      "sha256": "e141ed196e35eeac4bf3f3812f8f73abbeb17ad7d418210f327e67735848180e",
+      "sha256_lf": "e141ed196e35eeac4bf3f3812f8f73abbeb17ad7d418210f327e67735848180e"
+    },
+    {
+      "relpath": "sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-01_eeg.bdf",
+      "nemar_path": "sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-01_eeg.bdf",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-01_eeg.bdf",
+      "checksum_algorithm": "sha256",
+      "checksum": "e38d03f4def4c684cb8258869589b54bef772d37fabc02b6a45c2d2cf37b38cd",
+      "size_bytes": 230478074,
+      "git_sha1": "ca1c3265842f68ab8f1d1dd8a69368acbdc86ed3",
+      "sha256": "e38d03f4def4c684cb8258869589b54bef772d37fabc02b6a45c2d2cf37b38cd",
+      "sha256_lf": ""
+    },
+    {
+      "relpath": "sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-01_events.tsv",
+      "nemar_path": "sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-01_events.tsv",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-01_events.tsv",
+      "checksum_algorithm": "git",
+      "checksum": "ad62b5c2c57500716184f9c7dbe1d6a8d4c2d3fa",
+      "size_bytes": 316364,
+      "git_sha1": "ad62b5c2c57500716184f9c7dbe1d6a8d4c2d3fa",
+      "sha256": "9c937be95caf707c69e1eb3801d316d96be9c7e4e8e05555b95945c4a400ad23",
+      "sha256_lf": "9c937be95caf707c69e1eb3801d316d96be9c7e4e8e05555b95945c4a400ad23"
+    },
+    {
+      "relpath": "sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-02_eeg.bdf",
+      "nemar_path": "sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-02_eeg.bdf",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-02_eeg.bdf",
+      "checksum_algorithm": "sha256",
+      "checksum": "43dcb03ef7226170943cf2921d317e375ba6213420ca2639238ae5fc8cb64c87",
+      "size_bytes": 239912096,
+      "git_sha1": "0a28838281332b8847056eacc94a310d9acf6488",
+      "sha256": "43dcb03ef7226170943cf2921d317e375ba6213420ca2639238ae5fc8cb64c87",
+      "sha256_lf": ""
+    },
+    {
+      "relpath": "sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-02_events.tsv",
+      "nemar_path": "sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-02_events.tsv",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-02_events.tsv",
+      "checksum_algorithm": "git",
+      "checksum": "41ec03fba1a5ec79fa3b6455dbe235fce488f1f4",
+      "size_bytes": 316123,
+      "git_sha1": "41ec03fba1a5ec79fa3b6455dbe235fce488f1f4",
+      "sha256": "d3b2d0a8e1b69231f67f42f07a6e9541160de06ad93e1ac61b4087756d45c1de",
+      "sha256_lf": "d3b2d0a8e1b69231f67f42f07a6e9541160de06ad93e1ac61b4087756d45c1de"
+    },
+    {
+      "relpath": "sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-03_eeg.bdf",
+      "nemar_path": "sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-03_eeg.bdf",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-03_eeg.bdf",
+      "checksum_algorithm": "sha256",
+      "checksum": "158ecee4969cac2d7359993fd2201788350372d12680555327119815008e08dd",
+      "size_bytes": 243128360,
+      "git_sha1": "43c86818333825df09377b3665b493305ebca1bc",
+      "sha256": "158ecee4969cac2d7359993fd2201788350372d12680555327119815008e08dd",
+      "sha256_lf": ""
+    },
+    {
+      "relpath": "sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-03_events.tsv",
+      "nemar_path": "sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-03_events.tsv",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-03_events.tsv",
+      "checksum_algorithm": "git",
+      "checksum": "2c70cb985fa5413bf19d19cbc68f8e6d376feece",
+      "size_bytes": 316750,
+      "git_sha1": "2c70cb985fa5413bf19d19cbc68f8e6d376feece",
+      "sha256": "d0e25303e064145ec31e1401d71ef4f6cabf96d939b3dba310c52c3d47130446",
+      "sha256_lf": "d0e25303e064145ec31e1401d71ef4f6cabf96d939b3dba310c52c3d47130446"
+    },
+    {
+      "relpath": "sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-04_eeg.bdf",
+      "nemar_path": "sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-04_eeg.bdf",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-04_eeg.bdf",
+      "checksum_algorithm": "sha256",
+      "checksum": "8d773658b454a29fa9631310b4f2c2dae442f77474d84d8a91c95cf219f478c9",
+      "size_bytes": 236907560,
+      "git_sha1": "333c4cb7377ca7ce2cc56160db8d224aff296c69",
+      "sha256": "8d773658b454a29fa9631310b4f2c2dae442f77474d84d8a91c95cf219f478c9",
+      "sha256_lf": ""
+    },
+    {
+      "relpath": "sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-04_events.tsv",
+      "nemar_path": "sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-04_events.tsv",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-04_events.tsv",
+      "checksum_algorithm": "git",
+      "checksum": "e662e40b4f74dd2fbc0bc105ec8759aed2877607",
+      "size_bytes": 320264,
+      "git_sha1": "e662e40b4f74dd2fbc0bc105ec8759aed2877607",
+      "sha256": "79cdf6236758d149a7677acc49b8d96491b381302722e98e7c070dd5a3f0d797",
+      "sha256_lf": "79cdf6236758d149a7677acc49b8d96491b381302722e98e7c070dd5a3f0d797"
+    },
+    {
+      "relpath": "sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-05_eeg.bdf",
+      "nemar_path": "sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-05_eeg.bdf",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-05_eeg.bdf",
+      "checksum_algorithm": "sha256",
+      "checksum": "1806a15b6c4c829d02c5f097527aaf49f53145ea04aee3c983dd299b4a8aa15f",
+      "size_bytes": 249939272,
+      "git_sha1": "ec24cbbc075b5691d212c743d97ce3fdd985ff03",
+      "sha256": "1806a15b6c4c829d02c5f097527aaf49f53145ea04aee3c983dd299b4a8aa15f",
+      "sha256_lf": ""
+    },
+    {
+      "relpath": "sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-05_events.tsv",
+      "nemar_path": "sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-05_events.tsv",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-02/eeg/sub-02_ses-02_task-train_run-05_events.tsv",
+      "checksum_algorithm": "git",
+      "checksum": "c7095483d5a732e3f0c94c4c13d9923b440f57f4",
+      "size_bytes": 320306,
+      "git_sha1": "c7095483d5a732e3f0c94c4c13d9923b440f57f4",
+      "sha256": "141888fd8e29d5e07d47021307d23e175b8b5b16babd58843a5e3a7bd9c60c4b",
+      "sha256_lf": "141888fd8e29d5e07d47021307d23e175b8b5b16babd58843a5e3a7bd9c60c4b"
+    },
+    {
+      "relpath": "sub-02/ses-03/eeg/sub-02_ses-03_task-test_eeg.bdf",
+      "nemar_path": "sub-02/ses-03/eeg/sub-02_ses-03_task-test_eeg.bdf",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-03/eeg/sub-02_ses-03_task-test_eeg.bdf",
+      "checksum_algorithm": "sha256",
+      "checksum": "de5919f3671f1cc7465577d20da5aee7a405472bea6fde3b4bdf96574a913008",
+      "size_bytes": 280777568,
+      "git_sha1": "8a8202685b3cede532d74f6eb9201160178e8584",
+      "sha256": "de5919f3671f1cc7465577d20da5aee7a405472bea6fde3b4bdf96574a913008",
+      "sha256_lf": ""
+    },
+    {
+      "relpath": "sub-02/ses-03/eeg/sub-02_ses-03_task-test_events.tsv",
+      "nemar_path": "sub-02/ses-03/eeg/sub-02_ses-03_task-test_events.tsv",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-03/eeg/sub-02_ses-03_task-test_events.tsv",
+      "checksum_algorithm": "git",
+      "checksum": "1e4400a1fa1c48c088bf15e93975cd35122d7d94",
+      "size_bytes": 375861,
+      "git_sha1": "1e4400a1fa1c48c088bf15e93975cd35122d7d94",
+      "sha256": "49b91d25abb844ffd5d4ac6db7818017b2ac8ad2b5d6c8e8e42920ef9b9f15c0",
+      "sha256_lf": "49b91d25abb844ffd5d4ac6db7818017b2ac8ad2b5d6c8e8e42920ef9b9f15c0"
+    },
+    {
+      "relpath": "sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-01_eeg.bdf",
+      "nemar_path": "sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-01_eeg.bdf",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-01_eeg.bdf",
+      "checksum_algorithm": "sha256",
+      "checksum": "cbbbb770c0490cf95f5ae740cdb075c2494549e119a4e779ceff7d20ddb6d7e8",
+      "size_bytes": 245205584,
+      "git_sha1": "9c40b5fe66843c39fdfa33bc53d56d4da355db94",
+      "sha256": "cbbbb770c0490cf95f5ae740cdb075c2494549e119a4e779ceff7d20ddb6d7e8",
+      "sha256_lf": ""
+    },
+    {
+      "relpath": "sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-01_events.tsv",
+      "nemar_path": "sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-01_events.tsv",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-01_events.tsv",
+      "checksum_algorithm": "git",
+      "checksum": "8be1d00ebf117a65de20b2bc7401fe5c03a5f8ce",
+      "size_bytes": 317340,
+      "git_sha1": "8be1d00ebf117a65de20b2bc7401fe5c03a5f8ce",
+      "sha256": "6ca41b8fa8c50aebf751252ba60082831826e9a26b41f47a76fb2247229d4fe8",
+      "sha256_lf": "6ca41b8fa8c50aebf751252ba60082831826e9a26b41f47a76fb2247229d4fe8"
+    },
+    {
+      "relpath": "sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-02_eeg.bdf",
+      "nemar_path": "sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-02_eeg.bdf",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-02_eeg.bdf",
+      "checksum_algorithm": "sha256",
+      "checksum": "767a2761875e36cec566b6b4dd0daa561e56e3e077035499990b92d370cef9e4",
+      "size_bytes": 231398456,
+      "git_sha1": "81a3ae93af5b00d934c16680b2b3c9e552de7eb5",
+      "sha256": "767a2761875e36cec566b6b4dd0daa561e56e3e077035499990b92d370cef9e4",
+      "sha256_lf": ""
+    },
+    {
+      "relpath": "sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-02_events.tsv",
+      "nemar_path": "sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-02_events.tsv",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-02_events.tsv",
+      "checksum_algorithm": "git",
+      "checksum": "f7d046e8abfc89667e83dc755b08555fa07d03e9",
+      "size_bytes": 316421,
+      "git_sha1": "f7d046e8abfc89667e83dc755b08555fa07d03e9",
+      "sha256": "60e0f676e6bb2e408021775a77614e50515a09001d01e06be6369fb95cfb932b",
+      "sha256_lf": "60e0f676e6bb2e408021775a77614e50515a09001d01e06be6369fb95cfb932b"
+    },
+    {
+      "relpath": "sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-03_eeg.bdf",
+      "nemar_path": "sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-03_eeg.bdf",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-03_eeg.bdf",
+      "checksum_algorithm": "sha256",
+      "checksum": "4fff1af779399cd45d9913109fe0ae79ebadcf14d44242aa3d4dfb2f4bf211ab",
+      "size_bytes": 243340700,
+      "git_sha1": "e6ec053639458fda97fe447203088346d85d7a26",
+      "sha256": "4fff1af779399cd45d9913109fe0ae79ebadcf14d44242aa3d4dfb2f4bf211ab",
+      "sha256_lf": ""
+    },
+    {
+      "relpath": "sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-03_events.tsv",
+      "nemar_path": "sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-03_events.tsv",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-03_events.tsv",
+      "checksum_algorithm": "git",
+      "checksum": "a609523fab6bf471fc87c36b6e0e142d646a6c12",
+      "size_bytes": 317025,
+      "git_sha1": "a609523fab6bf471fc87c36b6e0e142d646a6c12",
+      "sha256": "7f3e70d0b61b1432020e2a2d4a02213abc56cf837e87a9da8cff54f5866aa679",
+      "sha256_lf": "7f3e70d0b61b1432020e2a2d4a02213abc56cf837e87a9da8cff54f5866aa679"
+    },
+    {
+      "relpath": "sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-04_eeg.bdf",
+      "nemar_path": "sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-04_eeg.bdf",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-04_eeg.bdf",
+      "checksum_algorithm": "sha256",
+      "checksum": "fb4dda1ac117d2d456f7d40cafd02ede3e93aaacf09ee8a6f00ddd1acc93bfe4",
+      "size_bytes": 222506432,
+      "git_sha1": "3fdf1281b6a0bc8bc5acd25ea4d1c266f4436974",
+      "sha256": "fb4dda1ac117d2d456f7d40cafd02ede3e93aaacf09ee8a6f00ddd1acc93bfe4",
+      "sha256_lf": ""
+    },
+    {
+      "relpath": "sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-04_events.tsv",
+      "nemar_path": "sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-04_events.tsv",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-04_events.tsv",
+      "checksum_algorithm": "git",
+      "checksum": "e7eb92dc5cf19c58a3b5a740dd7cb87caa8b7a8a",
+      "size_bytes": 319447,
+      "git_sha1": "e7eb92dc5cf19c58a3b5a740dd7cb87caa8b7a8a",
+      "sha256": "8f0f1d852c4699d47a32f4869de2356dc33d40f7fdfe0214267351dce164785a",
+      "sha256_lf": "8f0f1d852c4699d47a32f4869de2356dc33d40f7fdfe0214267351dce164785a"
+    },
+    {
+      "relpath": "sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-05_eeg.bdf",
+      "nemar_path": "sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-05_eeg.bdf",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-05_eeg.bdf",
+      "checksum_algorithm": "sha256",
+      "checksum": "4fcd5ed3e47a446f608a60bd15b871b5635669387eb037244d83833bea1f6de3",
+      "size_bytes": 215719460,
+      "git_sha1": "54112fe393ec2b61182c31a367525444cf7dea8f",
+      "sha256": "4fcd5ed3e47a446f608a60bd15b871b5635669387eb037244d83833bea1f6de3",
+      "sha256_lf": ""
+    },
+    {
+      "relpath": "sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-05_events.tsv",
+      "nemar_path": "sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-05_events.tsv",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-03/eeg/sub-02_ses-03_task-train_run-05_events.tsv",
+      "checksum_algorithm": "git",
+      "checksum": "46e542447b2de2c086e8eabd5765a015d6e0d9f4",
+      "size_bytes": 319642,
+      "git_sha1": "46e542447b2de2c086e8eabd5765a015d6e0d9f4",
+      "sha256": "5be0ead086ae194a94ef2fb2e22ce383a4d681c46009704eefba08b0c27cba5b",
+      "sha256_lf": "5be0ead086ae194a94ef2fb2e22ce383a4d681c46009704eefba08b0c27cba5b"
+    },
+    {
+      "relpath": "sub-02/ses-04/eeg/sub-02_ses-04_task-test_eeg.bdf",
+      "nemar_path": "sub-02/ses-04/eeg/sub-02_ses-04_task-test_eeg.bdf",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-04/eeg/sub-02_ses-04_task-test_eeg.bdf",
+      "checksum_algorithm": "sha256",
+      "checksum": "8a734cbe585b459a270570520c65282ba22aa5d33ce722e6e48afd3e699c13c5",
+      "size_bytes": 265642208,
+      "git_sha1": "8bf34261b04b47b6df4487c51096d209b6b7f6a4",
+      "sha256": "8a734cbe585b459a270570520c65282ba22aa5d33ce722e6e48afd3e699c13c5",
+      "sha256_lf": ""
+    },
+    {
+      "relpath": "sub-02/ses-04/eeg/sub-02_ses-04_task-test_events.tsv",
+      "nemar_path": "sub-02/ses-04/eeg/sub-02_ses-04_task-test_events.tsv",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-04/eeg/sub-02_ses-04_task-test_events.tsv",
+      "checksum_algorithm": "git",
+      "checksum": "5649bd4ca186d93eb63a1f9c2c66f9acbd1f0706",
+      "size_bytes": 375518,
+      "git_sha1": "5649bd4ca186d93eb63a1f9c2c66f9acbd1f0706",
+      "sha256": "fb8bd1e40bc839daf09180a58b2ca8e4315afa1e54fc28da183720c9ea9c4373",
+      "sha256_lf": "fb8bd1e40bc839daf09180a58b2ca8e4315afa1e54fc28da183720c9ea9c4373"
+    },
+    {
+      "relpath": "sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-01_eeg.bdf",
+      "nemar_path": "sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-01_eeg.bdf",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-01_eeg.bdf",
+      "checksum_algorithm": "sha256",
+      "checksum": "db07081456c9e5b837993bb61f23fab697695e795472541385e7274234d826db",
+      "size_bytes": 223830776,
+      "git_sha1": "9ede632cc8c64b9aaa922b48b0278cd2621ed2b8",
+      "sha256": "db07081456c9e5b837993bb61f23fab697695e795472541385e7274234d826db",
+      "sha256_lf": ""
+    },
+    {
+      "relpath": "sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-01_events.tsv",
+      "nemar_path": "sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-01_events.tsv",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-01_events.tsv",
+      "checksum_algorithm": "git",
+      "checksum": "7cb358144b9024d59627521931257ecac8747a00",
+      "size_bytes": 315732,
+      "git_sha1": "7cb358144b9024d59627521931257ecac8747a00",
+      "sha256": "679e7c29cf30391831299adce62b2da2167ef79302251e9cf984e756d5fbf903",
+      "sha256_lf": "679e7c29cf30391831299adce62b2da2167ef79302251e9cf984e756d5fbf903"
+    },
+    {
+      "relpath": "sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-02_eeg.bdf",
+      "nemar_path": "sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-02_eeg.bdf",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-02_eeg.bdf",
+      "checksum_algorithm": "sha256",
+      "checksum": "df099113cfe22f34b8aa9daf3523b28556c29c7dbe42381e7fef055266681951",
+      "size_bytes": 232533608,
+      "git_sha1": "ee87f6ace9f8c357e4de6db31cfea90f9ff23aaf",
+      "sha256": "df099113cfe22f34b8aa9daf3523b28556c29c7dbe42381e7fef055266681951",
+      "sha256_lf": ""
+    },
+    {
+      "relpath": "sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-02_events.tsv",
+      "nemar_path": "sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-02_events.tsv",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-02_events.tsv",
+      "checksum_algorithm": "git",
+      "checksum": "a58417a8486caecde7d8a5a45c1a79b46ffd3963",
+      "size_bytes": 315962,
+      "git_sha1": "a58417a8486caecde7d8a5a45c1a79b46ffd3963",
+      "sha256": "ade81b3f1c1ac6c9b4ececb3f3663e5a0cbfb1c45578e9b21c506186834bb15b",
+      "sha256_lf": "ade81b3f1c1ac6c9b4ececb3f3663e5a0cbfb1c45578e9b21c506186834bb15b"
+    },
+    {
+      "relpath": "sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-03_eeg.bdf",
+      "nemar_path": "sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-03_eeg.bdf",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-03_eeg.bdf",
+      "checksum_algorithm": "sha256",
+      "checksum": "7616213ff108a02147732b831af25412404b5ae999bee7d354c522c6efb48c5a",
+      "size_bytes": 227465090,
+      "git_sha1": "5662bee40cace81b612cc1e5681b6fd96aa200e4",
+      "sha256": "7616213ff108a02147732b831af25412404b5ae999bee7d354c522c6efb48c5a",
+      "sha256_lf": ""
+    },
+    {
+      "relpath": "sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-03_events.tsv",
+      "nemar_path": "sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-03_events.tsv",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-03_events.tsv",
+      "checksum_algorithm": "git",
+      "checksum": "bf1d04f6402ba9fddc078b563f972628974c5cdd",
+      "size_bytes": 316503,
+      "git_sha1": "bf1d04f6402ba9fddc078b563f972628974c5cdd",
+      "sha256": "42f6def56414e867e06fcdb876d7ed0b20314a4a03984fe89cfd189ee058002d",
+      "sha256_lf": "42f6def56414e867e06fcdb876d7ed0b20314a4a03984fe89cfd189ee058002d"
+    },
+    {
+      "relpath": "sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-04_eeg.bdf",
+      "nemar_path": "sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-04_eeg.bdf",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-04_eeg.bdf",
+      "checksum_algorithm": "sha256",
+      "checksum": "5d0c4a4e343d6c7a6865a9103d65674ff17b0f892eb0632d72cc6ca7ccbee5ba",
+      "size_bytes": 218186147,
+      "git_sha1": "ad9816993836eec35cb33469da02919b1f2eacbe",
+      "sha256": "5d0c4a4e343d6c7a6865a9103d65674ff17b0f892eb0632d72cc6ca7ccbee5ba",
+      "sha256_lf": ""
+    },
+    {
+      "relpath": "sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-04_events.tsv",
+      "nemar_path": "sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-04_events.tsv",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-04_events.tsv",
+      "checksum_algorithm": "git",
+      "checksum": "3d323db3ccd66236e4c680489685e4933d2c5b0f",
+      "size_bytes": 319491,
+      "git_sha1": "3d323db3ccd66236e4c680489685e4933d2c5b0f",
+      "sha256": "c8044f97c7b055afda8977cd96b22bd87ca03481f9696e9d4e1a80d1c9b1a7a9",
+      "sha256_lf": "c8044f97c7b055afda8977cd96b22bd87ca03481f9696e9d4e1a80d1c9b1a7a9"
+    },
+    {
+      "relpath": "sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-05_eeg.bdf",
+      "nemar_path": "sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-05_eeg.bdf",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-05_eeg.bdf",
+      "checksum_algorithm": "sha256",
+      "checksum": "e3a6c53e66123d0914655b2def6d56581761b5e39270282cf03054fea16163a1",
+      "size_bytes": 223452392,
+      "git_sha1": "19d2611dd2e76f16ffae3854082f1fda471c0503",
+      "sha256": "e3a6c53e66123d0914655b2def6d56581761b5e39270282cf03054fea16163a1",
+      "sha256_lf": ""
+    },
+    {
+      "relpath": "sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-05_events.tsv",
+      "nemar_path": "sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-05_events.tsv",
+      "url": "https://data.nemar.org/nm000232/v1.1.1/sub-02/ses-04/eeg/sub-02_ses-04_task-train_run-05_events.tsv",
+      "checksum_algorithm": "git",
+      "checksum": "99cb5e4d4fa6cc4451a773d3ada062d9baaaeab5",
+      "size_bytes": 319352,
+      "git_sha1": "99cb5e4d4fa6cc4451a773d3ada062d9baaaeab5",
+      "sha256": "dc7d12dd34ed0064b4aac925512310affa3a5f21ec44392d14c752f4961a5513",
+      "sha256_lf": "dc7d12dd34ed0064b4aac925512310affa3a5f21ec44392d14c752f4961a5513"
+    }
+  ],
+  "processed_files": [
+    {
+      "name": "sub-02_ses-01_test_eeg.npy",
+      "size_bytes": 306633728,
+      "sha256": "3a7efbaa5c1480da073ef23a9f2c3605523cf2562b879c06e4ffd61747401280"
+    },
+    {
+      "name": "sub-02_ses-01_test_info.json",
+      "size_bytes": 893,
+      "sha256": "5833d45225f9efb4054c9ecae29614f0f0e65e3aa331d17dca84e794346f4af8"
+    },
+    {
+      "name": "sub-02_ses-01_test_meta.csv",
+      "size_bytes": 788917,
+      "sha256": "adc116e850a7e77065229c3ce3343714878828acb9070322b532b036fa68617e",
+      "sha256_crlf": "5e82ce6e5c19a58101973914193f8243b3b8640a0e127e802e6e155fcd81dafd"
+    },
+    {
+      "name": "sub-02_ses-01_train_eeg.npy",
+      "size_bytes": 1263276128,
+      "sha256": "0a19fb32e26f5b5c48e339e777c5fe5f53a154f9337fbbe72f0dc2fc6c57bc16"
+    },
+    {
+      "name": "sub-02_ses-01_train_info.json",
+      "size_bytes": 893,
+      "sha256": "5833d45225f9efb4054c9ecae29614f0f0e65e3aa331d17dca84e794346f4af8"
+    },
+    {
+      "name": "sub-02_ses-01_train_meta.csv",
+      "size_bytes": 3615321,
+      "sha256": "e85cbd0ebf9ae3884c99b31c9f67217ead29a1041c56c5a7d3f5dcf4525fd74c",
+      "sha256_crlf": "dca8893287704ef4403b43956f169eb9568669f0102f1ca9a7f8a06b13e0fa3d"
+    },
+    {
+      "name": "sub-02_ses-02_test_eeg.npy",
+      "size_bytes": 306633728,
+      "sha256": "521834f0e15d77f9564aadb0bbd8461e0833fe9192ca00edc138761dab6ea9b2"
+    },
+    {
+      "name": "sub-02_ses-02_test_info.json",
+      "size_bytes": 893,
+      "sha256": "5833d45225f9efb4054c9ecae29614f0f0e65e3aa331d17dca84e794346f4af8"
+    },
+    {
+      "name": "sub-02_ses-02_test_meta.csv",
+      "size_bytes": 788895,
+      "sha256": "e74bb513b62ae5dbe8744a83104a1bdeb2dd92f0b467539252ee6fc653186164",
+      "sha256_crlf": "fe61dec1439766f7428c9e1c344c8e2d6cd50df6e64495f50f7518ea5b2f98f1"
+    },
+    {
+      "name": "sub-02_ses-02_train_eeg.npy",
+      "size_bytes": 1263276128,
+      "sha256": "11b9ee8e88a158049df9e07b16715668c70053fc63544a5e80a1ed4b88f29d2c"
+    },
+    {
+      "name": "sub-02_ses-02_train_info.json",
+      "size_bytes": 893,
+      "sha256": "5833d45225f9efb4054c9ecae29614f0f0e65e3aa331d17dca84e794346f4af8"
+    },
+    {
+      "name": "sub-02_ses-02_train_meta.csv",
+      "size_bytes": 3617954,
+      "sha256": "77bd692efc96178ce081d5e2e870ab3af4e62571f7a4924c7c8cca5bff7bbfc2",
+      "sha256_crlf": "8ad79b86e08b21873595be943c81017c1ece7d4001b90a948c633ad7b851e26d"
+    },
+    {
+      "name": "sub-02_ses-03_test_eeg.npy",
+      "size_bytes": 306633728,
+      "sha256": "648126cd92b6aab1318161ed06bbef26ef31da212e7c47dbaef1922b2c02d27a"
+    },
+    {
+      "name": "sub-02_ses-03_test_info.json",
+      "size_bytes": 893,
+      "sha256": "5833d45225f9efb4054c9ecae29614f0f0e65e3aa331d17dca84e794346f4af8"
+    },
+    {
+      "name": "sub-02_ses-03_test_meta.csv",
+      "size_bytes": 789003,
+      "sha256": "a68df3571a598b5af4042b7226f2cc8d231c5b4b6934500e3d73e5a491cc3ed9",
+      "sha256_crlf": "098815b143afdb3f0b201e3cfd690c96c39fa96817de38aa38cdc5e6a0b27112"
+    },
+    {
+      "name": "sub-02_ses-03_train_eeg.npy",
+      "size_bytes": 1263276128,
+      "sha256": "a6d2e08e93ec3c368722163d8f296fe8aa4c9f2c1e8329889e2ee411b2ac7791"
+    },
+    {
+      "name": "sub-02_ses-03_train_info.json",
+      "size_bytes": 893,
+      "sha256": "5833d45225f9efb4054c9ecae29614f0f0e65e3aa331d17dca84e794346f4af8"
+    },
+    {
+      "name": "sub-02_ses-03_train_meta.csv",
+      "size_bytes": 3624431,
+      "sha256": "e17fea2b204b054ce962e1e22275e44aeba463f9f589f58710dd352d734dc365",
+      "sha256_crlf": "e5c4a5cbdc522e7fb0ad50f24192f82df6fdc94dbe7b1d3f9221013e55c946e0"
+    },
+    {
+      "name": "sub-02_ses-04_test_eeg.npy",
+      "size_bytes": 306633728,
+      "sha256": "264dc70ec6824bfbb7090f91e28616133a7fd602fc8da8df6b7180e35503ad53"
+    },
+    {
+      "name": "sub-02_ses-04_test_info.json",
+      "size_bytes": 893,
+      "sha256": "5833d45225f9efb4054c9ecae29614f0f0e65e3aa331d17dca84e794346f4af8"
+    },
+    {
+      "name": "sub-02_ses-04_test_meta.csv",
+      "size_bytes": 788688,
+      "sha256": "20ba2245c27ef34f4c2b225abb7de2a62e68f35fa4620182646a833b8087d6a0",
+      "sha256_crlf": "7f079e2681d56b7a80a0549d80d254796ee0b95ca59a1993303f1ff960606b5d"
+    },
+    {
+      "name": "sub-02_ses-04_train_eeg.npy",
+      "size_bytes": 1263276128,
+      "sha256": "a103ea53922f97bd340e9af184ea927aab25164476edebe813e3ef19b6c0b562"
+    },
+    {
+      "name": "sub-02_ses-04_train_info.json",
+      "size_bytes": 893,
+      "sha256": "5833d45225f9efb4054c9ecae29614f0f0e65e3aa331d17dca84e794346f4af8"
+    },
+    {
+      "name": "sub-02_ses-04_train_meta.csv",
+      "size_bytes": 3611840,
+      "sha256": "f38dcbc8e1ac8376dd84103730a1c976f04af96f4a66a3987fc2728f19223b41",
+      "sha256_crlf": "f34db43b6d27829ebb4ed82714a5c7ddea51393527c4722b9f8f9d50ed362229"
+    }
+  ],
+  "split": {
+    "val_split": "concept",
+    "val_fraction": 0.05,
+    "split_seed": 42
+  },
+  "counts": {
+    "pool_trials": 66840,
+    "train_trials": 63487,
+    "val_trials": 3353,
+    "test_trials": 16224,
+    "n_pool_images": 16540,
+    "n_pool_concepts": 1654,
+    "n_train_images": 15710,
+    "n_val_images": 830,
+    "n_train_concepts": 1571,
+    "n_val_concepts": 83,
+    "n_test_images": 200,
+    "test_repeats_min": 80,
+    "test_repeats_max": 83
+  },
+  "val_concepts": [
+    "00072_barrel",
+    "00103_beet",
+    "00110_bib",
+    "00126_blind",
+    "00136_boar",
+    "00141_bologna",
+    "00148_bookmark",
+    "00149_bookshelf",
+    "00204_button2",
+    "00214_calf2",
+    "00252_cassette",
+    "00266_chalice",
+    "00267_chalk",
+    "00291_chinaware",
+    "00312_clipboard",
+    "00316_clock",
+    "00319_clothesline",
+    "00365_cornmeal",
+    "00375_cow",
+    "00446_doorknob",
+    "00534_flan",
+    "00545_flute",
+    "00573_gallows",
+    "00591_gift",
+    "00600_go-kart",
+    "00608_gong",
+    "00644_hair",
+    "00673_headlight",
+    "00683_helmet",
+    "00692_holster",
+    "00710_hotdog",
+    "00717_humvee",
+    "00722_ice_cream",
+    "00723_icemaker",
+    "00759_kale",
+    "00762_kayak",
+    "00771_kimono",
+    "00784_ladybug",
+    "00797_lavender",
+    "00810_leopard",
+    "00816_life_jacket",
+    "00833_locket",
+    "00873_matchbox",
+    "00890_mint",
+    "00891_mirror",
+    "00932_napkin_ring",
+    "01018_pennant",
+    "01029_phone",
+    "01031_photo_booth",
+    "01099_prism",
+    "01102_prune",
+    "01106_puffin",
+    "01115_quad",
+    "01130_rag",
+    "01131_railing",
+    "01138_rat",
+    "01166_road_sign",
+    "01207_sauce",
+    "01212_saxophone",
+    "01217_scanner",
+    "01218_scarecrow",
+    "01223_scoop",
+    "01233_scuba",
+    "01248_shaving_cream",
+    "01262_shoe_polish",
+    "01307_smoothie",
+    "01316_snowmobile",
+    "01332_soy_sauce",
+    "01336_spam",
+    "01355_spur",
+    "01381_sticker",
+    "01426_swizzle_stick",
+    "01446_tapestry",
+    "01479_timer",
+    "01484_toaster",
+    "01506_towel",
+    "01545_turnstile",
+    "01554_umbrella",
+    "01570_vial",
+    "01582_walker2",
+    "01596_water_fountain",
+    "01618_whoopee_cushion",
+    "01624_windshield_wiper"
+  ],
+  "val_concepts_sha256": "f30773abf132114a2bb9774b5532772e60117318404ca7acd7e4f35297040424",
+  "structure_checks": {
+    "n_pool_images": {
+      "expected": 16540,
+      "observed": 16540,
+      "ok": true
+    },
+    "n_pool_concepts": {
+      "expected": 1654,
+      "observed": 1654,
+      "ok": true
+    },
+    "n_val_concepts": {
+      "expected": 83,
+      "observed": 83,
+      "ok": true
+    },
+    "n_train_concepts": {
+      "expected": 1571,
+      "observed": 1571,
+      "ok": true
+    },
+    "n_test_images": {
+      "expected": 200,
+      "observed": 200,
+      "ok": true
+    }
+  },
+  "disk_end": {
+    "/tmp/nv": {
+      "free_gb": 2512.96,
+      "total_gb": 8156.88
+    },
+    "/kaggle/working/processed/sub-02": {
+      "free_gb": 13.64,
+      "total_gb": 19.52
+    },
+    "/kaggle/working/results/phase4/sub-02": {
+      "free_gb": 13.64,
+      "total_gb": 19.52
+    }
+  },
+  "df_h": "Filesystem                         Size  Used Avail Use% Mounted on\noverlay                            8.0T  5.6T  2.5T  70% /\ntmpfs                               64M     0   64M   0% /dev\nshm                                 14G     0   14G   0% /dev/shm\n/dev/sda1                          122G   11G  112G   9% /opt/bin\n/dev/loop2                          20G  5.9G   14G  31% /kaggle/lib\nkkb-production-mirror-us-central1  1.0P     0  1.0P   0% /kaggle/input/datasets/sainikshithreddy/neurovision-b32q-cache\n/dev/mapper/snap                   8.0T  5.6T  2.5T  70% /etc/hosts\ntmpfs                              4.0K     0  4.0K   0% /proc/acpi\n",
+  "utc_end": "2026-12-17T14:36:33Z"
+}

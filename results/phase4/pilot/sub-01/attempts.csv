@@ -1,0 +1,2 @@
+utc_start,utc_end,subject,config_id,variant,seed,run_name,status,wall_clock_s,git_commit,git_tag,kaggle_run_type,error
+2026-12-15T23:10:59Z,2026-12-16T00:01:15Z,sub-01,C0,C0_conformer_anchor,42,C0_conformer_anchor_s42,ok,3015.5,ce7a717e91a7037a2e668cff3ab0ee9849f54dad,phase4-frozen,Batch,

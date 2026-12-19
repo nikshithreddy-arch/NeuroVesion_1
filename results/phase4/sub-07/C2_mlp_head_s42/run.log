@@ -1,0 +1,42 @@
+[2026-12-17 05:07:32,998] [INFO] [neurovision.train]: Epoch view: window [-0.100, +0.800) s = 225 samples, 63 channels, normalization=trial_zscore
+[2026-12-17 05:07:33,118] [INFO] [neurovision.train]: Validation split: by concept
+[2026-12-17 05:07:38,865] [INFO] [neurovision.train]: MVNN fitted for 4 session(s) on training trials only (5.7s).
+[2026-12-17 05:07:38,993] [INFO] [neurovision.train]: Images: train=15710 val=830 test=200
+[2026-12-17 05:07:39,239] [INFO] [neurovision.train]: Encoder=conformer | params=5,321,233 | device=cuda | train_trials=63485 | val_trials=3355 | adversarial=False | mvnn=True
+[2026-12-17 05:08:32,661] [INFO] [neurovision.train]: epoch 001/60 loss=5.6028 batch_acc=0.004 val_e2i_mrr=0.0087 val_e2i_R@1=0.001 (52.3s)
+[2026-12-17 05:09:22,582] [INFO] [neurovision.train]: epoch 002/60 loss=5.5536 batch_acc=0.004 val_e2i_mrr=0.0088 val_e2i_R@1=0.001 (49.9s)
+[2026-12-17 05:10:12,860] [INFO] [neurovision.train]: epoch 003/60 loss=5.5477 batch_acc=0.005 val_e2i_mrr=0.0090 val_e2i_R@1=0.001 (50.2s)
+[2026-12-17 05:11:02,729] [INFO] [neurovision.train]: epoch 004/60 loss=5.5411 batch_acc=0.005 val_e2i_mrr=0.0078 val_e2i_R@1=0.000 (49.8s)
+[2026-12-17 05:11:52,897] [INFO] [neurovision.train]: epoch 005/60 loss=5.4657 batch_acc=0.010 val_e2i_mrr=0.0261 val_e2i_R@1=0.006 (50.2s)
+[2026-12-17 05:12:42,969] [INFO] [neurovision.train]: epoch 006/60 loss=5.2423 batch_acc=0.022 val_e2i_mrr=0.0433 val_e2i_R@1=0.014 (50.0s)
+[2026-12-17 05:13:33,070] [INFO] [neurovision.train]: epoch 007/60 loss=5.0663 batch_acc=0.035 val_e2i_mrr=0.0616 val_e2i_R@1=0.022 (50.1s)
+[2026-12-17 05:14:23,071] [INFO] [neurovision.train]: epoch 008/60 loss=4.9352 batch_acc=0.050 val_e2i_mrr=0.0755 val_e2i_R@1=0.031 (50.0s)
+[2026-12-17 05:15:13,071] [INFO] [neurovision.train]: epoch 009/60 loss=4.8131 batch_acc=0.062 val_e2i_mrr=0.0864 val_e2i_R@1=0.036 (50.0s)
+[2026-12-17 05:16:03,062] [INFO] [neurovision.train]: epoch 010/60 loss=4.6967 batch_acc=0.078 val_e2i_mrr=0.0808 val_e2i_R@1=0.033 (50.0s)
+[2026-12-17 05:16:53,122] [INFO] [neurovision.train]: epoch 011/60 loss=4.5810 batch_acc=0.095 val_e2i_mrr=0.0962 val_e2i_R@1=0.047 (50.1s)
+[2026-12-17 05:17:43,177] [INFO] [neurovision.train]: epoch 012/60 loss=4.4690 batch_acc=0.114 val_e2i_mrr=0.0795 val_e2i_R@1=0.028 (50.0s)
+[2026-12-17 05:18:33,361] [INFO] [neurovision.train]: epoch 013/60 loss=4.3521 batch_acc=0.134 val_e2i_mrr=0.0869 val_e2i_R@1=0.034 (50.2s)
+[2026-12-17 05:19:23,434] [INFO] [neurovision.train]: epoch 014/60 loss=4.2432 batch_acc=0.153 val_e2i_mrr=0.0803 val_e2i_R@1=0.028 (50.1s)
+[2026-12-17 05:20:13,519] [INFO] [neurovision.train]: epoch 015/60 loss=4.1506 batch_acc=0.173 val_e2i_mrr=0.0864 val_e2i_R@1=0.031 (50.1s)
+[2026-12-17 05:21:03,664] [INFO] [neurovision.train]: epoch 016/60 loss=4.0459 batch_acc=0.193 val_e2i_mrr=0.0919 val_e2i_R@1=0.034 (50.1s)
+[2026-12-17 05:21:53,835] [INFO] [neurovision.train]: epoch 017/60 loss=3.9598 batch_acc=0.210 val_e2i_mrr=0.0915 val_e2i_R@1=0.037 (50.2s)
+[2026-12-17 05:22:43,714] [INFO] [neurovision.train]: epoch 018/60 loss=3.8772 batch_acc=0.229 val_e2i_mrr=0.0908 val_e2i_R@1=0.033 (49.9s)
+[2026-12-17 05:23:33,604] [INFO] [neurovision.train]: epoch 019/60 loss=3.7999 batch_acc=0.247 val_e2i_mrr=0.0982 val_e2i_R@1=0.043 (49.9s)
+[2026-12-17 05:24:23,663] [INFO] [neurovision.train]: epoch 020/60 loss=3.7290 batch_acc=0.263 val_e2i_mrr=0.0929 val_e2i_R@1=0.036 (50.0s)
+[2026-12-17 05:25:13,702] [INFO] [neurovision.train]: epoch 021/60 loss=3.6618 batch_acc=0.282 val_e2i_mrr=0.0930 val_e2i_R@1=0.037 (50.0s)
+[2026-12-17 05:26:03,838] [INFO] [neurovision.train]: epoch 022/60 loss=3.5879 batch_acc=0.297 val_e2i_mrr=0.0909 val_e2i_R@1=0.037 (50.1s)
+[2026-12-17 05:26:53,929] [INFO] [neurovision.train]: epoch 023/60 loss=3.5376 batch_acc=0.312 val_e2i_mrr=0.0911 val_e2i_R@1=0.035 (50.1s)
+[2026-12-17 05:27:43,953] [INFO] [neurovision.train]: epoch 024/60 loss=3.4701 batch_acc=0.326 val_e2i_mrr=0.0965 val_e2i_R@1=0.046 (50.0s)
+[2026-12-17 05:28:34,059] [INFO] [neurovision.train]: epoch 025/60 loss=3.4047 batch_acc=0.345 val_e2i_mrr=0.0933 val_e2i_R@1=0.035 (50.1s)
+[2026-12-17 05:29:24,208] [INFO] [neurovision.train]: epoch 026/60 loss=3.3426 batch_acc=0.359 val_e2i_mrr=0.0913 val_e2i_R@1=0.034 (50.1s)
+[2026-12-17 05:30:14,445] [INFO] [neurovision.train]: epoch 027/60 loss=3.2895 batch_acc=0.373 val_e2i_mrr=0.0954 val_e2i_R@1=0.041 (50.2s)
+[2026-12-17 05:31:04,729] [INFO] [neurovision.train]: epoch 028/60 loss=3.2291 batch_acc=0.387 val_e2i_mrr=0.0917 val_e2i_R@1=0.033 (50.3s)
+[2026-12-17 05:31:55,199] [INFO] [neurovision.train]: epoch 029/60 loss=3.1812 batch_acc=0.401 val_e2i_mrr=0.0939 val_e2i_R@1=0.039 (50.5s)
+[2026-12-17 05:32:45,524] [INFO] [neurovision.train]: epoch 030/60 loss=3.1227 batch_acc=0.419 val_e2i_mrr=0.0914 val_e2i_R@1=0.035 (50.3s)
+[2026-12-17 05:33:35,817] [INFO] [neurovision.train]: epoch 031/60 loss=3.0898 batch_acc=0.425 val_e2i_mrr=0.0933 val_e2i_R@1=0.037 (50.3s)
+[2026-12-17 05:34:26,170] [INFO] [neurovision.train]: epoch 032/60 loss=3.0464 batch_acc=0.437 val_e2i_mrr=0.0904 val_e2i_R@1=0.033 (50.4s)
+[2026-12-17 05:35:16,510] [INFO] [neurovision.train]: epoch 033/60 loss=3.0215 batch_acc=0.447 val_e2i_mrr=0.0911 val_e2i_R@1=0.034 (50.3s)
+[2026-12-17 05:36:06,963] [INFO] [neurovision.train]: epoch 034/60 loss=2.9904 batch_acc=0.454 val_e2i_mrr=0.0934 val_e2i_R@1=0.039 (50.5s)
+[2026-12-17 05:36:06,963] [INFO] [neurovision.train]: Early stopping at epoch 34 (best epoch 19).
+[2026-12-17 05:36:25,366] [INFO] [neurovision.train]: TEST e2i_recall@1=0.1550 | e2i_recall@5=0.4350 | e2i_recall@10=0.5750 | e2i_mrr=0.2960 | e2i_chance_recall@1=0.0050
+[2026-12-17 05:36:25,366] [INFO] [neurovision.train]: TEST signal-averaged recall@1=0.1800 | recall@5=0.4150 | recall@10=0.5550 | median_rank=8.0000 | chance_recall@1=0.0050
