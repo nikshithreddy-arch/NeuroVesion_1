@@ -1,0 +1,2 @@
+utc_start,utc_end,subject,config_id,variant,seed,run_name,status,wall_clock_s,git_commit,git_tag,kaggle_run_type,error
+2026-12-19T20:15:12Z,2026-12-19T20:52:40Z,sub-01,B1,B1_clip_only,42,B1_clip_only_s42,ok,2247.9,1c328310cad21da3979f1cc1f6d864252e2f2221,phase5-frozen,Batch,

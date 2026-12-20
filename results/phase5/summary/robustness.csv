@@ -1,0 +1,4 @@
+metric,contrast,contrast_role,n,mean_delta,p_sign_flip,w_plus,w_minus,n_zero,p_wilcoxon_pratt,bca_ci_low,bca_ci_high,bca_resamples,bca_seed,p_sign_flip_holm,p_wilcoxon_pratt_holm
+sig_avg_r1,V2 - V1,primary,10,24.15,0.001953125,55.0,0.0,0,0.001953125,20.1,27.05,20000,1,0.005859375,0.005859375
+sig_avg_r1,V1 - B1,secondary,10,-2.7,0.115234375,10.5,44.5,0,0.08984375,-5.05,0.65,20000,1,0.115234375,0.08984375
+sig_avg_r1,V2 - C0,secondary,10,18.45,0.001953125,55.0,0.0,0,0.001953125,14.9,22.5,20000,1,0.005859375,0.005859375

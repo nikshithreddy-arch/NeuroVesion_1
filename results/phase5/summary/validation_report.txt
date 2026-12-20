@@ -1,0 +1,30 @@
+NeuroVision Phase 5A - validation report
+generated: 2026-12-20T13:43:13Z
+expected tag: phase5-frozen -> 1c328310cad21da3979f1cc1f6d864252e2f2221
+phase5-go: 1c328310cad21da3979f1cc1f6d864252e2f2221
+phase5 root: results/phase5
+STATUS: PASS
+
+FAILURES (0):
+  (none)
+
+INCOMPLETE (0):
+  (none)
+
+FLAGS (not failing) (0):
+  (none)
+
+CHECKS (13):
+  - tags: phase5-frozen = 1c328310cad21da3979f1cc1f6d864252e2f2221; phase5-go = 1c328310cad21da3979f1cc1f6d864252e2f2221
+  - comparators: B1 and C0 from phase4_master_runs.csv and phase4_repeat_curve.csv, identical to tag phase4-results
+  - sub-01 preprocessing: built once; 0/0 restores of the persisted files verified, 0/0 rebuilds byte-identical; 24/24 processed files byte-identical to Phase 4 (the pilot's rebuild; sub-01's B1 and C0 used the Phase 3 data)
+  - sub-02 preprocessing: built once; 0/0 restores of the persisted files verified, 0/0 rebuilds byte-identical; 24/24 processed files byte-identical to Phase 4
+  - sub-03 preprocessing: built once; 0/0 restores of the persisted files verified, 0/0 rebuilds byte-identical; 24/24 processed files byte-identical to Phase 4
+  - sub-04 preprocessing: built once; 0/0 restores of the persisted files verified, 0/0 rebuilds byte-identical; 24/24 processed files byte-identical to Phase 4
+  - sub-05 preprocessing: built once; 0/0 restores of the persisted files verified, 0/0 rebuilds byte-identical; 24/24 processed files byte-identical to Phase 4
+  - sub-06 preprocessing: built once; 0/0 restores of the persisted files verified, 0/0 rebuilds byte-identical; 24/24 processed files byte-identical to Phase 4
+  - sub-07 preprocessing: built once; 0/0 restores of the persisted files verified, 0/0 rebuilds byte-identical; 24/24 processed files byte-identical to Phase 4
+  - sub-08 preprocessing: built once; 0/0 restores of the persisted files verified, 0/0 rebuilds byte-identical; 24/24 processed files byte-identical to Phase 4
+  - sub-09 preprocessing: built once; 0/0 restores of the persisted files verified, 0/0 rebuilds byte-identical; 24/24 processed files byte-identical to Phase 4
+  - sub-10 preprocessing: built once; 0/0 restores of the persisted files verified, 0/0 rebuilds byte-identical; 24/24 processed files byte-identical to Phase 4
+  - runs: 20 expected, 20 present, 0 missing
