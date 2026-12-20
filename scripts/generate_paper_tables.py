@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 """
-Generate the Phase 3 result tables and table-derived text numbers in paper/NeuroVision_Section_VI_Results.tex
-from the canonical CSVs, so every value traces to results/phase3_final/.
+Generate the paper's result tables from the committed CSVs:
+  * phase3:  Tables IV/V and the table-derived text numbers in paper/NeuroVision_Section_VI_Results.tex
+             (from results/phase3_final/);
+  * phase45: the Phase 4 and Phase 5A tables and figure captions in paper/tables/ (from results/phase4/summary/ and
+             results/phase5/summary/; built by scripts/paper_tables_phase45.py). The manuscript does not input them yet.
+All rounding goes through scripts/paper_rounding.py: Decimal(csv_string), then ROUND_HALF_UP, with no floats in between.
 
     python3 scripts/generate_paper_tables.py            # dry run: print a diff, write nothing
     python3 scripts/generate_paper_tables.py --check    # exit 1 if the paper differs from the CSVs
-    python3 scripts/generate_paper_tables.py --write    # rewrite the file in place
+    python3 scripts/generate_paper_tables.py --write    # rewrite in place
+    ... --only phase3 | --only phase45                  # restrict any of the three to one part
 
-What it regenerates (everything else in the file is left byte-for-byte unchanged):
+What phase3 regenerates (everything else in the file is left byte-for-byte unchanged):
   * Table IV  (tab:phase3_primary):   R@1, R@5, R@10 (%), MRR      <- master_runs.csv sig_avg_{r1,r5,r10,mrr}
   * Table V   (tab:phase3_secondary): Emb-Avg, 1-Repeat k=1, All-Trials R@1 (%)
                                        <- emb_avg_e2i_r1, one_repeat_k1_r1, all_trials_e2i_r1
@@ -29,11 +34,16 @@ import argparse
 import csv
 import difflib
 import re
-import statistics as st
 import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
+if str(REPO / "scripts") not in sys.path:
+    sys.path.insert(0, str(REPO / "scripts"))
+
+import paper_tables_phase45  # noqa: E402
+from paper_rounding import dec, mean, rnd, sample_sd  # noqa: E402
+
 PAPER = REPO / "paper/NeuroVision_Section_VI_Results.tex"
 MASTER = REPO / "results/phase3_final/master_runs.csv"
 CURVE = REPO / "results/phase3_final/phase3_repeat_curve.csv"
@@ -66,19 +76,19 @@ def compute_stats() -> dict:
     stats = {}
     for cfg, variant in VARS.items():
         for col, field in FIELD.items():
-            xs = [float(runs[f"{variant}_s{s}"][field]) for s in SEEDS]
-            stats[(cfg, col)] = (f"{st.mean(xs):.{dp(col)}f}", f"{st.stdev(xs):.{dp(col)}f}")
+            xs = [runs[f"{variant}_s{s}"][field] for s in SEEDS]
+            stats[(cfg, col)] = (rnd(mean(xs), dp(col)), rnd(sample_sd(xs), dp(col)))
     with open(CURVE, newline="") as f:
-        curve = {(r["run_name"], int(r["k_repeats"])): float(r["recall_at_1"]) for r in csv.DictReader(f)}
+        curve = {(r["run_name"], int(r["k_repeats"])): r["recall_at_1"] for r in csv.DictReader(f)}
     for cfg, variant in VARS.items():
         k1 = [curve[(f"{variant}_s{s}", 1)] for s in SEEDS]
-        if (f"{st.mean(k1):.2f}", f"{st.stdev(k1):.2f}") != stats[(cfg, "k=1")]:
+        if (rnd(mean(k1), 2), rnd(sample_sd(k1), 2)) != stats[(cfg, "k=1")]:
             sys.exit(f"ERROR: {cfg} k=1 differs between master_runs.csv and phase3_repeat_curve.csv")
     return stats
 
 
 def render(tex: str, stats: dict) -> str:
-    best = {col: max(VARS, key=lambda c: float(stats[(c, col)][0])) for cols in TABLES.values() for col in cols}
+    best = {col: max(VARS, key=lambda c: dec(stats[(c, col)][0])) for cols in TABLES.values() for col in cols}
     out = tex
     for label, cols in TABLES.items():
         a = out.index(r"\label{" + label + "}")
@@ -112,24 +122,33 @@ def render(tex: str, stats: dict) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     g = ap.add_mutually_exclusive_group()
-    g.add_argument("--write", action="store_true", help="rewrite the paper file in place")
-    g.add_argument("--check", action="store_true", help="exit 1 if the paper differs from the CSVs")
+    g.add_argument("--write", action="store_true", help="rewrite the paper files in place")
+    g.add_argument("--check", action="store_true", help="exit 1 if a paper file differs from the CSVs")
+    ap.add_argument("--only", choices=["phase3", "phase45"], help="default: both")
     a = ap.parse_args()
 
-    tex = PAPER.read_text(encoding="utf-8")
-    new = render(tex, compute_stats())
-    rel = PAPER.relative_to(REPO).as_posix()
-    if new == tex:
-        print(f"{rel}: up to date (Tables IV/V and 4 text numbers match the CSVs)")
-        return
-    sys.stdout.writelines(difflib.unified_diff(tex.splitlines(True), new.splitlines(True),
-                                               f"a/{rel}", f"b/{rel}", n=0))
-    if a.write:
-        PAPER.write_text(new, encoding="utf-8")
-        print(f"\nwritten: {rel}")
-    elif a.check:
+    want = {}
+    if a.only != "phase45":
+        want[PAPER] = render(PAPER.read_text(encoding="utf-8"), compute_stats())
+    if a.only != "phase3":
+        want.update(paper_tables_phase45.render())
+    stale = 0
+    for path, new in want.items():
+        rel = path.relative_to(REPO).as_posix()
+        old = path.read_text(encoding="utf-8") if path.is_file() else ""
+        if new == old:
+            print(f"{rel}: up to date")
+            continue
+        stale += 1
+        sys.stdout.writelines(difflib.unified_diff(old.splitlines(True), new.splitlines(True),
+                                                   f"a/{rel}", f"b/{rel}", n=0))
+        if a.write:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(new, encoding="utf-8", newline="\n")
+            print(f"written: {rel}")
+    if stale and a.check:
         sys.exit(1)
-    else:
+    if stale and not a.write:
         print("\n(dry run: nothing written; use --write)")
 
 
