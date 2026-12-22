@@ -189,4 +189,7 @@ def test_frozen_code_and_summaries_equal_the_results_tags():
               *(f"scripts/{n}.py" for n in ("run_phase4", "run_phase5", "aggregate_phase4", "aggregate_phase5",
                                             "phase4_prepare_subject", "phase4_hash_raw", "phase5_build_cache",
                                             "build_epochs", "run_ablation", "evaluate"))]
-    assert git("diff", "--name-only", "phase5-results", "--", *frozen).stdout == ""
+    # Phase 5B's own new files are not frozen by phase5-results (docs/PHASE5B_PLAN.md, section 1); everything else is.
+    phase5b_own = ["configs/phase5b", "kaggle/neurovision_phase5b.ipynb", "kaggle/neurovision_phase5b_cache.ipynb"]
+    assert git("diff", "--name-only", "phase5-results", "--", *frozen,
+               *(f":(exclude){p}" for p in phase5b_own)).stdout == ""

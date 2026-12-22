@@ -1,0 +1,17 @@
+# Phase 5B analysed run: V5 = B32-CLS (docs/PHASE5B_PLAN.md, sections 3 and 4). Read by scripts/run_phase5b.py.
+# The training config is NOT stored here: it is the Phase 3/4 B1_clip_only rebuild (run_phase4.phase3_config), exactly
+# as for 5A V1/V2, with only the Phase 4 path keys and training.run_name overridden. vision.clip_dim is set at runtime
+# from the cache (match_vision_to_cache) and must equal clip_dim below. Everything else equals 5A V2.
+config_id: V5
+variant: V5_h14_b32cls
+run_name: V5_h14_b32cls_s42
+label: B32-CLS
+base_variant: B1_clip_only
+seed: 42
+pilot: false
+visual_cache: h14b32cls
+block_index: 31          # 0-based index used in the code
+block_number: 32         # 1-based block number used in every label and name
+pooling: class token, before ln_post
+clip_dim: 1280
+expected_trainable_params: 4534545
