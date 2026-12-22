@@ -87,3 +87,16 @@
 - **Phase 5 pilot: PASS.** Sub-01 B1 through `run_phase5.py` reproduces the Phase 3 sub-01 B1 seed-42 run exactly on all 9 metrics (`sig_avg_r1`, `sig_avg_r5`, `sig_avg_r10`, `sig_avg_mrr`, `emb_avg_e2i_r1`, `one_repeat_k1_r1`, `all_trials_e2i_r1`, `best_val_mrr`, `best_epoch`), at the precision stored in `master_runs.csv`.
 - **Sub-08 V2 stopped at the epoch limit:** its best epoch is 60, the last one allowed. The validation EEG-to-image MRR is 0.2671 at epoch 45 and 0.2677 at epoch 60, and stays between 0.2631 and 0.2677 from epoch 45 on (`history.csv`, `val_e2i_mrr`). The curve is flat there, so there is no sign that the limit cut off a rising curve.
 <!-- END generated -->
+
+## 6. Dated Entries
+
+### 2026-12-22 — Checkpoint inventory and backups (supersedes the earlier 96/100 and 99/100 counts)
+- **Inventory:** 100 of 100 expected checkpoints listed in the `master_runs.csv` files are verified, plus 12 extra `best.pt` files: **112 unique SHA-256** values. Manifest: `~/neurovision_backup/SHA256SUMS_checkpoints.txt` (112 lines). None were missing, and none came from Vamshith.
+- **Recovered Phase 3 sub-01 seed-42 checkpoints:**
+  - A1 `68f8579a…`, B1 `e2fc94b3…`, B2 `22421ef3…`: from `sainikshithreddy/metrics-nik-part-2`, Version 1 (2026-12-13).
+  - C0 `10ee0848…` (17,476,471 B): from `1.local_archive/C0_s42_ckpt_backup.zip`.
+- **Two independent Google Drive copies** (two accounts, owner = me, not shortcuts), verified via Colab:
+  - `neurovision_ckpts_99of100.tar` (name kept from the earlier count; it holds 111 of the 112 files): 1,868,912,640 B, SHA-256 `0cf1a873df20e3a80dc926c920ad3aab26a8d4e486fe4346f949f4875e1fa70b`, MD5 `1880f83a076754b4b4d580d8910b5c8b`.
+  - `p0_supplement/`: 17 files, 18,479,672 B, including the C0 s42 zip, the Phase 4/5 zips and the 112-line manifest; 12/12 zip checks OK; folder fingerprint `7a2cbdbb4c277b85fca28bb7fd360e3e99d17a4ea6469bceee002dbfd1d0a82a`.
+  - The local `raw/` copy was deleted afterwards.
+- **Public Kaggle caches** (`b32q`, `h14final`, `h14b11mean`): THINGS (academic use) and THINGS-EEG2 (CC BY 4.0) attribution added; licence set to "Other (specified in description)". The files are unchanged.
