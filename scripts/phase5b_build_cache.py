@@ -66,6 +66,7 @@ import run_phase5 as r5  # noqa: E402  (frozen 5A section 4.6 hashes of the G1/G
 REQUIREMENTS = ROOT / "kaggle/requirements_phase5.txt"   # reused unchanged (docs/PHASE5B_PLAN.md, D5)
 MODEL_NAME = "ViT-H-14"
 PRETRAINED = "laion2b_s32b_b79k"
+KAGGLE_ACCOUNT_RE = r"[a-z0-9][a-z0-9_-]{2,49}"   # = run_phase5b.KAGGLE_ACCOUNT_RE (not imported: no training code here)
 LAYER = 10                       # 0-based index of block 11 of 32 (label B11). As 5A; fixed a priori, never swept.
 LAYER_LAST = 31                  # 0-based index of block 32 of 32 (label B32), the final block.
 IMAGE_INDICES = [LAYER, LAYER_LAST]
@@ -587,7 +588,15 @@ def cache_dir_problems(cache_dir: Path, name: str, b32q_dir: Path) -> List[str]:
         bad.append(f"{name}: dinov2 differs from b32q")
     if (cache_dir / "image_metadata.csv").read_bytes() != (b32q_dir / "image_metadata.csv").read_bytes():
         bad.append(f"{name}: image_metadata.csv is not byte-identical to b32q")
-    info = rp.read_json(cache_dir / "cache_info.json")
+    return bad + info_problems(rp.read_json(cache_dir / "cache_info.json"), name, want[0])
+
+
+def info_problems(info: Dict[str, Any], name: str, n_images: Optional[int] = None) -> List[str]:
+    """What a finished cache's cache_info.json must record (no arrays needed; the pilot gate uses this alone).
+    n_images defaults to all 16,740 stimulus images."""
+    bad = []
+    n_images = N_TRAIN_IMAGES + N_TEST_IMAGES if n_images is None else n_images
+    want = (n_images, CACHES[name]["clip_dim"])
     if info.get("cache") != name or info.get("clip_dim") != want[1] or info.get("n_images") != want[0]:
         bad.append(f"{name}: cache_info.json describes {info.get('cache')} / {info.get('clip_dim')} / "
                    f"{info.get('n_images')}")
@@ -675,6 +684,9 @@ def build(a: argparse.Namespace) -> Dict[str, Dict[str, str]]:
     from src.data.event_parser import StimuliResolver
 
     t0, b32q, stim, out_root = time.time(), Path(a.b32q_dir), Path(a.stimuli_dir), Path(a.out_root)
+    if not re.fullmatch(KAGGLE_ACCOUNT_RE, a.kaggle_account or ""):     # before any I/O; stored in phase5b_gates.json
+        raise CacheBuildError(f"--kaggle-account {a.kaggle_account!r} is missing or invalid: set KAGGLE_ACCOUNT in the "
+                              "notebook's first code cell to the Kaggle username that runs it.")
     git = rp.git_state()
     _stop_if(code_problems(git, a.commit_sha), "code")
     for name in CACHES:
@@ -739,7 +751,8 @@ def build(a: argparse.Namespace) -> Dict[str, Dict[str, str]]:
           flush=True)
     failed = [g for g, r in gates.items() if r.get("pass") is not True]
     if failed:
-        rp.write_json(out_root / "phase5b_gates_FAILED.json", {"code_commit": a.commit_sha, "gates": gates})
+        rp.write_json(out_root / "phase5b_gates_FAILED.json", {"code_commit": a.commit_sha,
+                                                               "kaggle_account": a.kaggle_account, "gates": gates})
         image_csv.unlink()
         raise CacheBuildError(f"gate(s) {failed} failed; no cache folder was written. See "
                               f"{out_root / 'phase5b_gates_FAILED.json'}. A tolerance is never relaxed after a build.")
@@ -771,7 +784,8 @@ def build(a: argparse.Namespace) -> Dict[str, Dict[str, str]]:
     hashes, rows = hash_table(out_root)                  # G4 (also checks image_metadata.csv and image_sha256.csv)
     gates["G4"] = {"sha256": hashes, "pass": True}
     rp.write_json(out_root / "phase5b_cache_hashes.json", {"code_commit": a.commit_sha, "sha256": hashes})
-    rp.write_json(out_root / "phase5b_gates.json", {"code_commit": a.commit_sha, "gates": gates,
+    rp.write_json(out_root / "phase5b_gates.json", {"code_commit": a.commit_sha, "kaggle_account": a.kaggle_account,
+                                                    "gates": gates,
                                                     "activation_stats": act, "utc": rp.utc_now()})
     print(f"\nall three caches built in {(time.time() - t0) / 60:.1f} min; gates G1-G4 PASS. Rows for "
           f"docs/PHASE5B_PLAN.md, section 4.6 (also copy the values into PHASE5B_CACHE_SHA256 in "
@@ -788,6 +802,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--stimuli-dir", required=True, help="folder with stimuli.tsv, training_images_full/, test_images/")
     ap.add_argument("--out-root", required=True)
     ap.add_argument("--commit-sha", required=True, help="full SHA of the checked-out code (section 12, step 2)")
+    ap.add_argument("--kaggle-account", required=True,
+                    help="the Kaggle username running the build (the notebook's KAGGLE_ACCOUNT; in phase5b_gates.json)")
     ap.add_argument("--preinstalled-json", help="package versions recorded before pip install (checked and logged)")
     ap.add_argument("--device", default="cuda")
     a = ap.parse_args(argv)

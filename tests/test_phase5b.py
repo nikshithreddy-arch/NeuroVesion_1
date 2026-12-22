@@ -35,6 +35,7 @@ import aggregate_phase5 as agg5  # noqa: E402
 import phase5_build_cache as pb5a  # noqa: E402
 import phase5b_aggregate as agg  # noqa: E402
 import phase5b_build_cache as pb  # noqa: E402
+import phase5b_frozen_check as fc  # noqa: E402
 import run_phase4 as rp  # noqa: E402
 import run_phase5 as r5  # noqa: E402
 import run_phase5b as r5b  # noqa: E402
@@ -43,10 +44,11 @@ import test_phase5 as t5  # noqa: E402  (helpers only: MockCLIP, fake open_clip,
 from src.data.channels import EXPECTED_63_CHANNELS  # noqa: E402
 
 SHA = "a" * 40
+ACCOUNT = "sainikshithreddy"
 PLAN = ROOT / "docs/PHASE5B_PLAN.md"
 NEW = ["V3", "V4", "V5"]
 NEW_FILES = ["scripts/phase5b_build_cache.py", "scripts/phase5b_smoke_tiny_vit.py", "scripts/run_phase5b.py",
-             "scripts/phase5b_aggregate.py", "kaggle/neurovision_phase5b.ipynb", "kaggle/neurovision_phase5b_cache.ipynb",
+             "scripts/phase5b_aggregate.py", "scripts/phase5b_frozen_check.py", "kaggle/neurovision_phase5b.ipynb", "kaggle/neurovision_phase5b_cache.ipynb",
              "docs/PHASE5B_PLAN.md", *[f"configs/phase5b/{p.name}" for p in sorted((ROOT / "configs/phase5b").glob("*.yaml"))]]
 
 
@@ -177,6 +179,166 @@ def test_plan_records_the_decisions():
     assert "805cc99e" in plan and agg.PILOT_REFERENCE_CKPT_PREFIX == "805cc99e"
     assert "## 14. Open items" in plan and "dilipili" in plan and "sarampallivamshith" in plan
     assert "scripts/phase5b_aggregate.py" in plan and "aggregate_phase5b.py" not in plan
+
+D6_SHARED = """Precomputed image embeddings for the NeuroVision EEG-to-image retrieval project (Phase 5B visual target).
+No stimulus images or raw EEG are included.
+
+Stimuli: features are derived from the THINGS image database (Hebart et al., 2019,
+PLOS ONE). THINGS images are licensed for academic use only; these derived
+features are shared for non-commercial academic research only.
+
+EEG data and concept splits: THINGS-EEG2 (Gifford et al., 2022, NeuroImage),
+CC BY 4.0, https://osf.io/3jk45/
+
+Model: <per-cache line below>
+Code: https://github.com/nikshithreddy-arch/NeuroVesion_1
+"""
+D6_MODEL_LINES = {
+    "h14b11cls": "- h14b11cls:  OpenCLIP ViT-H-14 (laion2b_s32b_b79k, plain GELU) — block 11 of 32 (0-based LAYER=10) "
+                 "class token, pre-ln_post (1280-D)",
+    "h14b32mean": "- h14b32mean: OpenCLIP ViT-H-14 (laion2b_s32b_b79k, plain GELU) — final block 32 of 32 (0-based "
+                  "LAYER=31) 256-patch mean, pre-ln_post (1280-D)",
+    "h14b32cls": "- h14b32cls:  OpenCLIP ViT-H-14 (laion2b_s32b_b79k, plain GELU) — final block 32 of 32 (0-based "
+                 "LAYER=31) class token, pre-ln_post (1280-D)",
+}
+
+
+def test_plan_d6_is_the_final_text_and_matches_the_caches():
+    plan = _plan()
+    d6 = plan[plan.index("**D6 — "):plan.index("**D7 — ")]
+    assert d6.startswith("**D6 — Public caches (verified).**") and "draft" not in d6.lower()
+    assert 'licence **"Other (specified in\ndescription)"**' in d6
+    assert "```text\n" + D6_SHARED + "```" in d6                           # verbatim, line breaks included
+    for name, line in D6_MODEL_LINES.items():
+        assert "\n" + line + "\n" in d6, name
+        spec = pb.CACHES[name]
+        assert f"block {spec['block_number']} of 32 (0-based LAYER={spec['block_index']})" in line
+        assert ("class token" in line) == name.endswith("cls") and f"({spec['clip_dim']}-D)" in line
+        assert pb.MODEL_NAME in line and pb.PRETRAINED in line and not pb.H14_FORCE_QUICK_GELU and "plain GELU" in line
+    assert sorted(D6_MODEL_LINES) == sorted(pb.CACHES)
+
+
+def test_plan_section_14_leaves_only_the_quota_open():
+    sec = _plan().split("## 14. Open items")[1]
+    still_open, resolved = sec.split("Resolved on 2026-12-22")
+    bullets = [line for line in still_open.splitlines() if line.startswith("- ")]
+    assert len(bullets) == 1 and "quota" in bullets[0]
+    flat = " ".join(resolved.split())
+    assert "original version's output is attached" in flat and "`best.pt` SHA-256 verify" in flat
+    assert "whole subject is rerun" in flat
+    assert "a failed attempt is a committed version that ends in an error" in flat.lower()
+    assert "A clean time-guard stop is a resume, not a failure" in flat
+
+
+def test_roster_separates_recorded_and_verified_accounts():
+    roster = (ROOT / "docs/PHASE5B_ROSTER.md").read_text(encoding="utf-8")
+    headers = [line for line in roster.splitlines() if line.startswith("| Batch") or line.startswith("| Date")]
+    assert len(headers) == 2
+    for h in headers:
+        assert "| Account recorded |" in h and "| Account verified on version page |" in h
+    assert "stated, not recorded" not in roster
+    for account in re.findall(r"`([a-z0-9_-]+)`", roster.split("## Slots")[1].split("## Rerun log")[0]):
+        if account not in ("run_record.json",):
+            assert r5b.check_kaggle_account(account) == account
+
+
+# ==============================================================================================================
+# Section 1: the frozen-file check
+# ==============================================================================================================
+def _git(repo, *args):
+    return subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                           "-c", "commit.gpgsign=false", *args], check=True, capture_output=True, text=True).stdout
+
+
+@pytest.fixture
+def frozen_repo(tmp_path):
+    """A tiny repository with frozen files at tag `base`."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    for rel in ("results/phase5/summary/phase5_master_runs.csv", "results/phase4/summary/a.csv",
+                "results/phase4/robustness_posthoc/old.md", "src/a.py", "scripts/run_phase5.py", "configs/b.yaml",
+                "kaggle/neurovision_phase5.ipynb", "tests/test_phase5.py", "docs/notes.md"):
+        (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+        (repo / rel).write_text(f"{rel}\n")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "base")
+    _git(repo, "tag", "base")
+    return repo
+
+
+def _commit(repo, add=(), change=(), remove=(), rename=(), symlink=()):
+    for rel in add:
+        (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+        (repo / rel).write_text("new\n")
+    for rel in change:
+        (repo / rel).write_text("changed\n")
+    for rel in remove:
+        (repo / rel).unlink()
+    for old, new in rename:
+        _git(repo, "mv", old, new)
+    for rel in symlink:
+        (repo / rel).unlink()
+        (repo / rel).symlink_to("elsewhere")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "change")
+
+
+def test_frozen_check_fails_on_an_added_file_under_results_phase5(frozen_repo, capsys):
+    _commit(frozen_repo, add=["results/phase5/fake.csv"])
+    assert fc.check("base", "HEAD", frozen_repo) == [
+        "added file under a frozen path, not in the allowlist: results/phase5/fake.csv"]
+    assert fc.main(["--base", "base", "--head", "HEAD", "--repo", str(frozen_repo)]) == 1
+    assert "FAILED" in capsys.readouterr().out
+
+
+def test_frozen_check_passes_an_added_file_under_the_allowlisted_path(frozen_repo, capsys):
+    assert fc.ALLOWLIST == ("results/phase4/robustness_posthoc/",)
+    _commit(frozen_repo, add=["results/phase4/robustness_posthoc/fake.csv",
+                              "configs/phase5b/V3.yaml", "results/phase5b/cache/cache_info.json",   # 5B's own folders
+                              "scripts/new_tool.py", "kaggle/new.ipynb", "tests/test_new.py", "docs/new.md"])
+    _commit(frozen_repo, change=["docs/notes.md"])
+    assert fc.check("base", "HEAD", frozen_repo) == []
+    assert fc.main(["--base", "base", "--head", "HEAD", "--repo", str(frozen_repo)]) == 0
+    assert "PASS" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("kw,status", [
+    ({"change": ["results/phase5/summary/phase5_master_runs.csv"]}, "(M)"),
+    ({"change": ["results/phase4/robustness_posthoc/old.md"]}, "(M)"),     # the allowlist covers additions only
+    ({"change": ["scripts/run_phase5.py"]}, "(M)"),
+    ({"remove": ["src/a.py"]}, "(D)"),
+    ({"rename": [("results/phase4/summary/a.csv", "results/phase4/summary/b.csv")]}, "(R"),
+    ({"symlink": ["configs/b.yaml"]}, "(T)"),
+    ({"add": ["src/new.py"]}, "not in the allowlist"),
+    ({"add": ["configs/phase5/new.yaml"]}, "not in the allowlist"),
+])
+def test_frozen_check_fails_on_mdrt_and_unlisted_additions(frozen_repo, kw, status):
+    _commit(frozen_repo, **kw)
+    problems = fc.check("base", "HEAD", frozen_repo)
+    assert len(problems) == 1 and status in problems[0], problems
+
+
+def test_frozen_check_classify_and_plan():
+    assert fc.classify(["A\tresults/phase4/robustness_posthoc/x.csv"]) == []
+    assert fc.classify(["A\tresults/phase4/robustness_posthocX/x.csv"]) != []
+    assert fc.classify(["M\tsrc/a.py", "D\tsrc/b.py", "R100\tsrc/c.py\tsrc/d.py", "T\tsrc/e.py", "C90\ta\tb"]) == [
+        "frozen path changed (M): src/a.py", "frozen path changed (D): src/b.py",
+        "frozen path changed (R100): src/c.py -> src/d.py", "frozen path changed (T): src/e.py",
+        "frozen path changed (C90): a -> b"]
+    sec1 = _plan().split("## 1. Purpose")[1].split("## 2. ")[0]
+    flat = " ".join(sec1.split())
+    assert "python scripts/phase5b_frozen_check.py --base phase5-results --head phase5b-frozen" in sec1
+    for path in (*fc.FROZEN_PATHS, *fc.PHASE5B_OWN, *fc.ALLOWLIST):
+        assert Path(path).name in flat, path
+    assert "--diff-filter" not in sec1
+
+
+def test_frozen_check_on_this_repository():
+    if not rp.resolve_tag("phase5-results"):
+        pytest.skip("tag phase5-results not present")
+    assert fc.check("phase5-results", "HEAD") == []
+
 
 
 def test_plan_section_46_equals_the_code():
@@ -396,8 +558,8 @@ def build5b(tmp_path, monkeypatch):
     return SimpleNamespace(ids=ids, files=files, b32q=b32q, refs=refs, v1=v1, v2=v2, calls=calls,
                            args=argparse.Namespace(b32q_dir=str(b32q), stimuli_dir=str(stim), out_root=str(tmp_path / "out"),
                                                    h14final_dir=str(refs["h14final"]), h14b11mean_dir=str(refs["h14b11mean"]),
-                                                   commit_sha=SHA, preinstalled_json=str(tmp_path / "before.json"),
-                                                   device="cpu"))
+                                                   commit_sha=SHA, kaggle_account=ACCOUNT,
+                                                   preinstalled_json=str(tmp_path / "before.json"), device="cpu"))
 
 
 def test_build_end_to_end_with_a_fake_open_clip(build5b, capsys):
@@ -427,6 +589,7 @@ def test_build_end_to_end_with_a_fake_open_clip(build5b, capsys):
         assert info["forward_call"]["image_indices"] == [10, 31] and info["code_commit"] == SHA
     gates = rp.read_json(out / "phase5b_gates.json")
     assert set(gates["gates"]) == {"G1", "G2", "G3", "G4"} and all(gates["gates"][g]["pass"] for g in gates["gates"])
+    assert gates["kaggle_account"] == ACCOUNT
     assert rp.read_json(out / "phase5b_cache_hashes.json")["sha256"] == hashes
     assert not (out / "image_sha256.csv").exists() and not (out / "phase5b_gates_FAILED.json").exists()
     printed = capsys.readouterr().out
@@ -443,6 +606,7 @@ def test_build_stops_on_a_gate_failure_and_writes_no_cache(build5b, ref, gate):
     assert pb.main([f"--{k.replace('_', '-')}={v}" for k, v in vars(build5b.args).items()]) == 1
     out = Path(build5b.args.out_root)
     assert not any((out / n).exists() for n in pb.CACHES) and not (out / "image_sha256.csv").exists()
+    assert rp.read_json(out / "phase5b_gates_FAILED.json")["kaggle_account"] == ACCOUNT
     failed = rp.read_json(out / "phase5b_gates_FAILED.json")["gates"]
     assert failed[gate]["pass"] is False and failed[gate]["n_rows_below"] == 2
     assert failed["G1" if gate == "G2" else "G2"]["pass"] is True
@@ -458,6 +622,17 @@ def test_build_stops_before_any_model_on_wrong_inputs(build5b, monkeypatch):
     with pytest.raises(pb.CacheBuildError, match="5A reference caches"):
         pb.build(b.args)
     assert b.calls == [] and not any((Path(b.args.out_root) / n).exists() for n in pb.CACHES)
+
+
+@pytest.mark.parametrize("account", [None, "", "TBD", "has space"])
+def test_build_needs_the_kaggle_account(build5b, account):
+    build5b.args.kaggle_account = account
+    with pytest.raises(pb.CacheBuildError, match="KAGGLE_ACCOUNT"):
+        pb.build(build5b.args)
+    assert build5b.calls == [] and not Path(build5b.args.out_root).exists()
+    argv = [f"--{k.replace('_', '-')}={v}" for k, v in vars(build5b.args).items() if k != "kaggle_account"]
+    with pytest.raises(SystemExit):                                        # --kaggle-account is a required argument
+        pb.main(argv)
 
 
 def test_build_stops_on_other_weights(build5b, monkeypatch):
@@ -545,6 +720,37 @@ def test_execute_run_layout_resume_pilot_and_params(tmp_path, tbd, capsys):
     assert out["status"] == "failed" and "vision.clip_dim = 1024" in out["error"]
 
 
+def test_kaggle_account_rule():
+    assert pb.KAGGLE_ACCOUNT_RE == r5b.KAGGLE_ACCOUNT_RE
+    for ok in ("sainikshithreddy", "rajojisaranya", "csrinidhi", "dilipili", "sarampallivamshith"):
+        assert r5b.check_kaggle_account(ok) == ok
+    for bad in (None, "", " ", "TBD", "ab", "Sai Nikshith", "user@example.com"):
+        with pytest.raises(r5b.Phase5bError, match="KAGGLE_ACCOUNT"):
+            r5b.check_kaggle_account(bad)
+
+
+def test_a_finished_run_needs_its_best_pt(tmp_path, tbd):
+    """Plan section 14 (a): run_phase4.validate_run accepts a missing best.pt; the 5B check does not."""
+    calls = []
+    assert _exec(tmp_path, "sub-01", "V3", calls, kaggle_account=ACCOUNT)["status"] == "ok"
+    run, ck = tmp_path / "res/sub-01/V3_h14_b11cls_s42", tmp_path / "ck/sub-01/V3_h14_b11cls_s42"
+    assert rp.read_json(run / "run_record.json")["kaggle_account"] == ACCOUNT
+    assert r5b.validate_run(run, "sub-01", r5b.VARIANTS["V3"], ck) == []
+    assert r5b.restored_subject_problems(tmp_path / "res", tmp_path / "ck", "sub-01") == []
+    (ck / "best.pt").rename(tmp_path / "best.pt")                           # restored without its checkpoint
+    assert rp.validate_run(run, "sub-01", r5b.VARIANTS["V3"], r5b.SEED, ck) == []
+    assert r5b.validate_run(run, "sub-01", r5b.VARIANTS["V3"], ck) == [f"best.pt missing in {ck}"]
+    assert r5b.status_grid(tmp_path / "res", tmp_path / "ck", ["sub-01"])["sub-01"]["V3"] == "invalid"
+    assert r5b.restored_subject_problems(tmp_path / "res", tmp_path / "ck", "sub-01") == ["sub-01 V3: invalid"]
+    (ck / "best.pt").write_bytes(b"another checkpoint")                     # present, but not the recorded one
+    assert r5b.status_grid(tmp_path / "res", tmp_path / "ck", ["sub-01"])["sub-01"]["V3"] == "invalid"
+    assert _exec(tmp_path, "sub-01", "V3", calls)["status"] == "ok" and len(calls) == 2     # not skipped: rerun
+    assert any((tmp_path / "res/sub-01/.invalid").iterdir())
+    rec = rp.read_json(run / "run_record.json")
+    rp.write_json(run / "run_record.json", {**rec, "synthetic": False, "kaggle_account": None})
+    assert r5b.validate_run(run, "sub-01", r5b.VARIANTS["V3"], ck) == ["run_record kaggle_account=None"]
+
+
 @pytest.fixture
 def real_run(tmp_path, monkeypatch, frozen):
     """Everything a real Kaggle run needs, faked; V3's cache files have the section 4.6 hashes."""
@@ -573,7 +779,12 @@ def test_real_run_guards(tmp_path, real_run):
 
     def go(**kw):
         return _exec(tmp_path, "sub-02", "V3", calls, **{"synthetic": False, "allow_dirty": False,
-                                                         "require_tag": "phase5b-go", **kw})
+                                                         "require_tag": "phase5b-go", "kaggle_account": ACCOUNT, **kw})
+
+    for account in (None, "", "TBD", "Sai Nikshith"):                       # required, checked before any I/O
+        with pytest.raises(r5b.Phase5bError, match="KAGGLE_ACCOUNT"):
+            go(kaggle_account=account)
+    assert calls == [] and not (tmp_path / "res/sub-02/attempts.csv").exists()
 
     for needle, kw in (("--require-tag", {"require_tag": None}), ("--require-tag", {"require_tag": "phase5-go"}),
                        ("--require-tag", {"require_tag": "phase5b-frozen"})):
@@ -586,7 +797,8 @@ def test_real_run_guards(tmp_path, real_run):
     assert "h14b11cls/image_sha256.csv" in go()["error"] and calls == []
     (real_run.emb / "image_sha256.csv").write_bytes(b"image_sha256.csv")
     out = go()
-    assert out["status"] == "ok" and out["record"]["git_tag"] == "phase5b-go"
+    assert out["status"] == "ok" and out["record"]["git_tag"] == "phase5b-go" and out["record"]["kaggle_account"] == ACCOUNT
+    assert rp.read_json(tmp_path / "res/sub-02/V3_h14_b11cls_s42/run_record.json")["kaggle_account"] == ACCOUNT
     assert out["record"]["visual_feature_cache_sha256"] == r5b.PHASE5B_CACHE_SHA256["h14b11cls"]
 
 
@@ -670,7 +882,8 @@ def _run(root, sub, cid, r1, *, pilot=False, tag="phase5b-go", val=0.125, tm=Non
         "status": "ok", "subject": sub, "variant": r5b.VARIANTS[cid], "config_id": cid, "seed": 42, "run_name": name,
         "git_commit": SHA, "git_dirty": False, "git_tag": tag, "kaggle_run_type": "Batch", "synthetic": False,
         "pilot": pilot, "environment": t4._pinned_env(), "best_pt_sha256": "b" * 64, "visual_feature_cache_sha256": want,
-        "trainable_params": params, "config_file": spec, "config_file_sha256": rp.sha256_file(ROOT / spec)})
+        "trainable_params": params, "config_file": spec, "config_file_sha256": rp.sha256_file(ROOT / spec),
+        "kaggle_account": "rajojisaranya"})
 
 
 @pytest.fixture
@@ -723,6 +936,9 @@ def _edit(path, fn):
     ("sub-03/V4_h14_b32mean_s42/run_record.json", lambda r: {**r, "config_file_sha256": "0" * 64}, "config file"),
     ("sub-03/V4_h14_b32mean_s42/run_record.json", lambda r: {**r, "visual_feature_cache_sha256": {}}, "section 4.6"),
     ("sub-03/V4_h14_b32mean_s42/run_record.json", lambda r: {**r, "git_tag": "phase5-go"}, "checked out as tag"),
+    ("sub-03/V4_h14_b32mean_s42/run_record.json", lambda r: {**r, "kaggle_account": ""}, "kaggle_account=''"),
+    ("sub-03/V4_h14_b32mean_s42/run_record.json", lambda r: {k: v for k, v in r.items() if k != "kaggle_account"},
+     "kaggle_account=None"),
     ("sub-05/preprocessing_manifest.json", lambda m: {**m, "val_concepts_sha256": "0" * 64}, "validation-concept"),
     ("pilot/pilot_report.json", lambda p: {**p, "pass": False}, "pilot"),
 ])
@@ -812,8 +1028,8 @@ def test_pilot_gate_fails_on_the_parameter_count(pilot_tree):
 
 def test_cache_gate(tmp_path, monkeypatch, frozen):
     ids = t5._ids(10, 2)
-    root = tmp_path / "emb"
-    b32q = t5._b32q(root / "b32q", ids)
+    root = tmp_path / "emb"                                              # no b32q/ in here: the gate does not need it
+    b32q = t5._b32q(tmp_path / "b32q", ids)
     img = tmp_path / "img.csv"
     img.write_text("stimulus_id,file,size_bytes,sha256\n")
     good = {"quick_gelu": pb.QUICK_GELU, "indexing_guard": {"pass": True}, "b32q_provenance": t5.PROVENANCE_OK,
@@ -828,7 +1044,9 @@ def test_cache_gate(tmp_path, monkeypatch, frozen):
         (root / "h14b11mean" / fn).write_bytes(fn.encode())
     monkeypatch.setitem(r5.PHASE5_CACHE_SHA256, "h14b11mean",
                         {fn: rp.sha256_file(root / "h14b11mean" / fn) for fn in pb.CACHE_FILES})
-    assert agg.cache_gate_problems(root) == []
+    monkeypatch.setattr(pb, "N_TRAIN_IMAGES", 10)
+    monkeypatch.setattr(pb, "N_TEST_IMAGES", 2)
+    assert agg.cache_gate_problems(root) == [] and not (root / "b32q").exists()
     info = rp.read_json(root / "h14b32cls/cache_info.json")
     rp.write_json(root / "h14b32cls/cache_info.json", {**info, "gates": {**good["gates"], "G2": {"pass": False}}})
     frozen["h14b32cls"]["cache_info.json"] = rp.sha256_file(root / "h14b32cls/cache_info.json")
@@ -855,7 +1073,27 @@ def test_subject_notebook():
     assert "r5." not in code.replace("r5b.", "") and "phase5-go" not in code and "phase5-frozen" not in code
     for cid in ("V2", "V3", "V4", "V5"):
         assert f"neurovision-{r5b.CACHE_OF[cid]}-cache" in code
+    assert "b32q" not in code                                               # the pilot gate does not need it
+    assert "r5b.restored_subject_problems(" in code and "invalid_restore" in code
     compile(code, "nb", "exec")
+
+
+def _first_code_cell(name):
+    nb = json.loads((ROOT / "kaggle" / name).read_text(encoding="utf-8"))
+    return "".join(next(c for c in nb["cells"] if c["cell_type"] == "code")["source"])
+
+
+@pytest.mark.parametrize("name,stored", [("neurovision_phase5b.ipynb", "every run_record.json"),
+                                         ("neurovision_phase5b_cache.ipynb", "phase5b_gates.json")])
+def test_notebooks_require_the_kaggle_account(name, stored):
+    cell = _first_code_cell(name)
+    assert re.search(r'^KAGGLE_ACCOUNT = ""  ', cell, re.M)               # at the top, no default
+    assert cell.index("KAGGLE_ACCOUNT") < cell.index("# ---------------- fixed constants")
+    assert f'r"{r5b.KAGGLE_ACCOUNT_RE}"' in cell and stored in cell
+    with pytest.raises(RuntimeError, match="KAGGLE_ACCOUNT = ''"):          # refuses to start while empty
+        exec(compile(cell, name, "exec"), {})
+    exec(compile(cell.replace('KAGGLE_ACCOUNT = ""', 'KAGGLE_ACCOUNT = "csrinidhi"', 1), name, "exec"), {})
+    assert '"--kaggle-account", KAGGLE_ACCOUNT' in _code(name)
 
 
 def test_cache_notebook():
@@ -864,7 +1102,7 @@ def test_cache_notebook():
     assert '"--h14b11mean-dir", REF["h14b11mean"]' in code and "import phase5b_build_cache as pb" in code
     assert "scripts/phase5b_smoke_tiny_vit.py" in code and '["torchvision_stub"]' in code
     assert "phase5_build_cache.py" not in code.replace("phase5b_build_cache.py", "")
-    assert 'CODE_SHA = "TBD"' in code
+    assert 'CODE_SHA = "TBD"' in code and 'GATES_JSON.get("kaggle_account") != KAGGLE_ACCOUNT' in code
     compile(code, "nb", "exec")
 
 

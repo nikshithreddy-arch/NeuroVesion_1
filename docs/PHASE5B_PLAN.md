@@ -36,27 +36,43 @@ SHA-256 versus 5A (`805cc99e…`) is **reported, not gated**.
 skipped). The standby accounts (`dilipili`, `sarampallivamshith`) take over a batch only after **2 failed attempts** on
 the assigned account **or quota exhaustion**. Finished subjects (all their runs with a valid `run_record.json` and a
 matching checkpoint hash) are **kept**; only **unfinished subjects** are rerun, at the **exact `phase5b-go` commit**.
-Every rerun is logged in `docs/PHASE5B_ROSTER.md`.
+Every rerun is logged in `docs/PHASE5B_ROSTER.md`. A **failed attempt** is a committed version that ends in an error; a
+clean time-guard stop is a resume, not a failure. A standby account keeps a finished run of an unfinished subject only
+if the original version's output is attached and the run's `run_record.json` and `best.pt` SHA-256 verify; otherwise
+the whole subject is rerun (section 14).
 
 **D5 — Pins.** `kaggle/requirements_phase5.txt` is reused **unchanged** (no `requirements_phase5b.txt`). Its SHA-256,
 checked by `scripts/run_phase5b.py` before every real run and by the aggregator:
 `86d15201c5d967cac575ec219d8cc055e202431513d21c1087142900f196a389`.
 
-**D6 — Public caches.** The three new caches are **public** Kaggle datasets, licence **"Other (specified in
-description)"**, with the same THINGS / THINGS-EEG2 attribution as the 5A caches. Description text:
+**D6 — Public caches (verified).** The three new caches are **public** Kaggle datasets, licence **"Other (specified in
+description)"**. Each dataset's description is the shared block below, verbatim, with only its `Model:` line replaced
+by that cache's line.
 
-> Derived visual features (OpenCLIP ViT-H-14, `laion2b_s32b_b79k`) of the THINGS-EEG2 stimulus images, built for the
-> NeuroVision Phase 5B study. Contains feature vectors only, no images and no EEG.
->
-> **Source images: THINGS** (Hebart, M. N., et al. (2019). THINGS: A database of 1,854 object concepts and more than
-> 26,000 naturalistic object images. *PLOS ONE* 14(10): e0223792. https://doi.org/10.1371/journal.pone.0223792). The
-> THINGS images are provided for academic research use only; their terms of use apply to anything derived from them.
->
-> **Stimulus set and EEG paradigm: THINGS-EEG2** (Gifford, A. T., Dwivedi, K., Roig, G., & Cichy, R. M. (2022). A large
-> and rich EEG dataset for modeling human visual object recognition. *NeuroImage* 264: 119754.
-> https://doi.org/10.1016/j.neuroimage.2022.119754), licensed CC BY 4.0.
->
-> Use of these features is for academic, non-commercial research. Cite both sources above.
+Shared block:
+
+```text
+Precomputed image embeddings for the NeuroVision EEG-to-image retrieval project (Phase 5B visual target).
+No stimulus images or raw EEG are included.
+
+Stimuli: features are derived from the THINGS image database (Hebart et al., 2019,
+PLOS ONE). THINGS images are licensed for academic use only; these derived
+features are shared for non-commercial academic research only.
+
+EEG data and concept splits: THINGS-EEG2 (Gifford et al., 2022, NeuroImage),
+CC BY 4.0, https://osf.io/3jk45/
+
+Model: <per-cache line below>
+Code: https://github.com/nikshithreddy-arch/NeuroVesion_1
+```
+
+Per-cache Model lines:
+
+```text
+- h14b11cls:  OpenCLIP ViT-H-14 (laion2b_s32b_b79k, plain GELU) — block 11 of 32 (0-based LAYER=10) class token, pre-ln_post (1280-D)
+- h14b32mean: OpenCLIP ViT-H-14 (laion2b_s32b_b79k, plain GELU) — final block 32 of 32 (0-based LAYER=31) 256-patch mean, pre-ln_post (1280-D)
+- h14b32cls:  OpenCLIP ViT-H-14 (laion2b_s32b_b79k, plain GELU) — final block 32 of 32 (0-based LAYER=31) class token, pre-ln_post (1280-D)
+```
 
 **D7 — P3 wording (pre-registered verbatim).** "P3 compares the frozen projected embedding (V1) with the un-projected
 final-block class token (V5). Because the image head re-normalizes its input, P3 mainly reflects ln_post's learned
@@ -84,27 +100,28 @@ which separate these three factors:
 
 Phase 5B changes **only the visual-feature cache**, exactly as 5A did. The model, preprocessing, split, MVNN, loss,
 training, checkpoint selection and evaluation code stay byte-identical to `phase5-results`, and Phase 5B only adds
-files:
+files. `scripts/phase5b_frozen_check.py` enforces this:
 
 ```bash
-git diff --exit-code --diff-filter=MDRT --name-status phase5-results phase5b-frozen -- src/ configs/ results/ \
-    scripts/build_epochs.py scripts/run_ablation.py scripts/evaluate.py scripts/run_phase4.py \
-    scripts/aggregate_phase4.py scripts/phase4_prepare_subject.py \
-    scripts/phase5_build_cache.py scripts/run_phase5.py scripts/aggregate_phase5.py \
-    kaggle/neurovision_phase4.ipynb kaggle/requirements_phase4.txt \
-    kaggle/neurovision_phase5.ipynb kaggle/neurovision_phase5_cache.ipynb kaggle/requirements_phase5.txt \
-    tests/test_phase4.py tests/test_phase5.py
-                                                                     # must print nothing
-git diff --name-status phase5-results phase5b-frozen -- src configs kaggle tests   # only A (added) lines
+python scripts/phase5b_frozen_check.py --base phase5-results --head phase5b-frozen     # must print PASS (exit 0)
 ```
 
-The first check proves the experiment is unchanged and that no Phase 3, 4 or 5A file was modified, deleted, renamed or
-retyped (`results/phase3_final/`, `results/phase4/summary/`, `results/phase5/`, the frozen code). Added files pass it:
-the Phase 5B files (under `configs/phase5b/`, `kaggle/`, `scripts/`, `tests/` and, after the build,
-`results/phase5b/cache/`) and the files committed after `phase5-results` (the post-hoc Phase 4 robustness outputs in
-`results/phase4/robustness_posthoc/`, the paper-pack scripts and `tests/test_paper_pack.py`). Checked on 2026-12-22
-against the working tree: it prints nothing. Edits outside the training and evaluation path (`docs/`,
-`scripts/audit_paper_numbers.py`, `scripts/generate_paper_tables.py`, paper files) are allowed and show as `M`.
+It runs `git diff --name-status -M <base> <head>` over the frozen paths: `src/`, `configs/` and `results/` (minus
+Phase 5B's own `configs/phase5b/` and `results/phase5b/`, which are not frozen), the frozen scripts
+(`build_epochs.py`, `run_ablation.py`, `evaluate.py`, `run_phase4.py`, `aggregate_phase4.py`,
+`phase4_prepare_subject.py`, `phase5_build_cache.py`, `run_phase5.py`, `aggregate_phase5.py`), the frozen notebooks
+and pins (`kaggle/neurovision_phase4.ipynb`, `kaggle/requirements_phase4.txt`, `kaggle/neurovision_phase5.ipynb`,
+`kaggle/neurovision_phase5_cache.ipynb`, `kaggle/requirements_phase5.txt`) and `tests/test_phase4.py`,
+`tests/test_phase5.py`. It **fails on any M, D, R or T** (or any status other than A) on a frozen path, so no Phase 3,
+4 or 5A file (`results/phase3_final/`, `results/phase4/summary/`, `results/phase5/`, the frozen code) can be modified,
+deleted, renamed or retyped. It **also fails on an added file (A) under a frozen path unless the path is in an
+explicit allowlist**, currently only `results/phase4/robustness_posthoc/` (post-hoc Phase 4 robustness outputs
+committed after `phase5-results`, not part of the 5B experiment). A new file under, say, `results/phase5/` fails.
+Extending the allowlist is an explicit, reviewed edit of the script. New Phase 5B files outside the frozen paths
+(`scripts/`, `kaggle/`, `tests/`, `docs/`) and edits outside the training and evaluation path
+(`scripts/audit_paper_numbers.py`, `scripts/generate_paper_tables.py`, paper files) are not checked. Checked on
+2026-12-22 for `phase5-results..HEAD`: PASS (the only added frozen-path files are the three allowlisted
+`results/phase4/robustness_posthoc/` files; `configs/phase5b/` is excluded).
 
 ## 2. Questions and contrasts
 
@@ -251,7 +268,7 @@ diagnostics).
 | `h14b32cls` | V5 | B32-CLS | 32 / 31 | class token, pre-`ln_post` | `sainikshithreddy/neurovision-h14b32cls-cache` |
 
 The build attaches b32q, `h14final` and `h14b11mean` (for G1/G2) read-only. Subject runs attach the three new caches.
-The pilot also attaches `h14b11mean` (it trains on it) and b32q (the pilot gate reads every cache back against it).
+The pilot also attaches `h14b11mean` (it trains on it); it does not need b32q (section 8.1).
 Caches are identified by SHA-256, not by dataset name. After the build, the three `cache_info.json`,
 `phase5b_cache_hashes.json` and `phase5b_gates.json` are committed under `results/phase5b/cache/` (`git add -f`).
 
@@ -289,15 +306,20 @@ A thin wrapper around `run_phase4`, derived from `scripts/run_phase5.py` (5A) wi
 imports the frozen `run_phase5` only for the 5A `h14b11mean` hashes. Differences from 5A: the variant table comes from
 `configs/phase5b/*.yaml` ({V3, V4, V5}, plus V2 for `--pilot` only); the cache check is against section 4.6 (V2: 5A
 section 4.6); the run asserts **4,534,545** trainable parameters at startup and on the logged `params=` line, and
-records `trainable_params`, the config file and its SHA-256; tags `phase5b-frozen` / `phase5b-go`; outputs go to
+records `trainable_params`, the config file and its SHA-256, and the Kaggle account (`--kaggle-account`, the
+notebook's required `KAGGLE_ACCOUNT`; also stored in `phase5b_gates.json` by the cache build); a finished run counts as
+complete (skipped on resume, "ok" in the status grid) only if its `best.pt` exists and matches the recorded SHA-256
+(the Phase 4 check alone accepts a missing `best.pt`); tags `phase5b-frozen` / `phase5b-go`; outputs go to
 `results/phase5b/sub-XX/<variant>_s42/`, the pilot to `results/phase5b/pilot/`. The 5A per-step time guard
 (`TIME_LIMIT_H = 11.0`; worst case 1.5 h per preparation, 1.1 h per run) is kept unchanged in
 `kaggle/neurovision_phase5b.ipynb` (derived from `kaggle/neurovision_phase5.ipynb`).
 
 ## 8. Pilot gate (before `phase5b-go`)
 
-1. **Cache gate:** G1–G4 passed and recorded; the three new caches match section 4.6 and read back against b32q with
-   passed gates and pooling check in `cache_info.json`; `h14b11mean` matches 5A section 4.6.
+1. **Cache gate:** G1–G4 passed and recorded; all four files of each of the three new caches match section 4.6, and
+   their `cache_info.json` records passed gates G1–G3, the pooling check and N = 16,740; `h14b11mean` matches 5A
+   section 4.6. No b32q read-back here: the build read every cache back against b32q before its hashes were recorded,
+   and section 4.6 pins those bytes (`phase5b_aggregate.cache_gate_problems`).
 2. **Wrapper-equivalence gate (D3):** sub-01 **V2** (seed 42, frozen `h14b11mean` cache) run through `run_phase5b.py`
    at `phase5b-frozen` must reproduce the 5A sub-01 V2 run (`phase5_master_runs.csv`, required equal to tag
    `phase5-results`) with **Δ = 0 exactly on all 9 metrics**: `sig_avg_r1`, `sig_avg_r5`, `sig_avg_r10`, `sig_avg_mrr`,
@@ -368,18 +390,23 @@ slowest 5A V2 run.
 
 **Reruns (D4, pre-registered):** (1) same-account resume per 5A (attach the latest committed version; valid runs are
 skipped by the wrapper). (2) After **2 failed attempts** of a batch on its account, or **quota exhaustion** on it, a
-standby account (`dilipili`, `sarampallivamshith`) takes it over. (3) Finished subjects (every run with a valid
+standby account (`dilipili`, `sarampallivamshith`) takes it over. A failed attempt is a committed version that ends in
+an error; a clean time-guard stop is a resume, not a failure. (3) Finished subjects (every run with a valid
 `run_record.json` and matching checkpoint hash) are kept; only unfinished subjects are rerun, at the **exact
-`phase5b-go` commit**. (4) Every rerun (who, which subjects, why, Kaggle version) is logged in
-`docs/PHASE5B_ROSTER.md`. Each person runs only on their own Kaggle account. Who ran what is recorded in the roster, a
-separate file, so slots can change without touching this frozen plan.
+`phase5b-go` commit**. Within an unfinished subject, the standby keeps a finished run only if the original version's
+output is attached and the run's `run_record.json` and `best.pt` SHA-256 verify; otherwise the whole subject is rerun
+(the notebook moves it aside; section 14). (4) Every rerun (who, which subjects, why, Kaggle version) is logged in
+`docs/PHASE5B_ROSTER.md`. Each person runs only on their own Kaggle account. Every `run_record.json` (and the cache
+build's `phase5b_gates.json`) records the account entered in the notebook (`KAGGLE_ACCOUNT`, required, no default);
+the roster lists it as "recorded" and, separately, as "verified on version page" once checked against the Kaggle
+version. Slots live in the roster, a separate file, so they can change without touching this frozen plan.
 
 ## 12. Order of operations
 1. Plan (this file), then implement the new files: `scripts/phase5b_build_cache.py`, `scripts/phase5b_smoke_tiny_vit.py`,
    `scripts/run_phase5b.py`, `scripts/phase5b_aggregate.py`, `configs/phase5b/*.yaml`,
    `kaggle/neurovision_phase5b_cache.ipynb`, `kaggle/neurovision_phase5b.ipynb`, `tests/test_phase5b.py`,
-   `docs/PHASE5B_ROSTER.md`. Run the tests locally and the section 1 `git diff` checks. Commit and push (not tagged);
-   note the full commit SHA.
+   `docs/PHASE5B_ROSTER.md`, `scripts/phase5b_frozen_check.py`. Run the tests locally and the section 1 frozen check.
+   Commit and push (not tagged); note the full commit SHA.
 2. **Cache build + gates** (`sainikshithreddy`, Batch run, logs kept) at that SHA; G1–G4 pass; publish the three caches
    (D6); fill in section 4.6 and `PHASE5B_CACHE_SHA256`; commit `results/phase5b/cache/` (`git add -f`).
 3. **`phase5b-frozen`:** commit; check that the build code equals the frozen code
@@ -399,15 +426,16 @@ As 5A section 13. Any cache-hash or parameter-count mismatch on a subject run st
 edited, deleted or rerun to change a result; the only reruns are those of section 11 (D4).
 
 ## 14. Open items
-- **Standby takeover of a partly finished subject:** D4 keeps finished subjects and reruns unfinished ones. Within an
-  unfinished subject, can a standby account keep that subject's already-valid runs? It can only if it attaches the
-  original account's committed output (shared notebook output) so the wrapper sees them. Proposed: yes, if the
-  output is attached and validates; otherwise the whole subject is rerun. To be confirmed before freezing.
-- **Counting "2 failed attempts" (D4):** proposed definition: two committed (Batch) versions of the batch that end
-  with `PROBLEMS` or a crash. A clean time-guard stop with progress does not count. To be confirmed.
-- **D6 attribution text:** drafted above from the recorded facts (THINGS academic use; THINGS-EEG2 CC BY 4.0). Check
-  it word for word against the live 5A cache descriptions on Kaggle (not stored in this repo) before publishing.
 - Remaining weekly GPU quota on `sainikshithreddy` for the cache build and pilot before the 26 Dec reset (checked in
   the Kaggle UI).
-- Run records do not store the Kaggle account (see `docs/PHASE5_ROSTER.md`); accounts stay "stated, not recorded"
-  unless the notebook logs one.
+
+Resolved on 2026-12-22 (binding from `phase5b-frozen`):
+- **(a) Standby takeover of a partly finished subject:** the standby keeps a finished run only if the original
+  version's output is attached and its `run_record.json` and `best.pt` SHA-256 verify; otherwise the whole subject is
+  rerun. Implemented: `run_phase5b.validate_run` (requires `best.pt` to exist and match), and
+  `run_phase5b.restored_subject_problems` in the notebook's restore cell (any restored run that does not verify moves
+  the whole subject to `/kaggle/working/invalid_restore/`, so it is rerun from preparation).
+- **(b) Counting "2 failed attempts" (D4):** a failed attempt is a committed version that ends in an error. A clean
+  time-guard stop is a resume, not a failure.
+- **D6 attribution text:** final text in D6, verified.
+- **Kaggle account:** recorded in every `run_record.json` and in `phase5b_gates.json` (`KAGGLE_ACCOUNT`, section 11).

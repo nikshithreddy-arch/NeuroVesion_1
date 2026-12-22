@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import argparse
 import math
+import re
 import statistics as st
 import sys
 from pathlib import Path
@@ -207,6 +208,8 @@ def run_problems(run: Dict[str, Any], run_dir: Path, man: Optional[Dict[str, Any
         bad.append(f"run_record config file {rec.get('config_file')} {rec.get('config_file_sha256')} != {spec_path}")
     if bool(rec.get("pilot")) != pilot:
         bad.append(f"run_record pilot={rec.get('pilot')}")
+    if not re.fullmatch(r5b.KAGGLE_ACCOUNT_RE, str(rec.get("kaggle_account"))):
+        bad.append(f"run_record kaggle_account={rec.get('kaggle_account')!r} (the notebook's KAGGLE_ACCOUNT)")
     if (run["config"].get("eeg_model") or {}).get("ch_names") != list(EXPECTED_63_CHANNELS):
         bad.append("config eeg_model.ch_names differ from the 63 expected channels")
     if man is None:
@@ -438,10 +441,12 @@ def aggregate(root: Path, expected_tag: str, out: Path) -> int:
 # Pilot gate (section 8, D3): cache gate + sub-01 / V2 / seed 42 through run_phase5b.py == 5A sub-01 V2, delta 0
 # --------------------------------------------------------------------------------------------------------------
 def cache_gate_problems(cache_root: Path) -> List[str]:
-    """Section 8.1: the three new caches equal section 4.6 and carry passed gates G1-G3 (read back against b32q);
-    the pilot's h14b11mean equals 5A section 4.6."""
+    """Section 8.1: all four files of each new cache equal section 4.6 and its cache_info.json records passed gates
+    G1-G3, the pooling check and the activation statistics; the pilot's h14b11mean equals 5A section 4.6. No b32q:
+    the build read every cache back against b32q before its hashes were recorded, and the hashes pin those bytes."""
     bad = [p for cid in (*NEW, r5b.PILOT_CONFIG) for p in r5b.check_cache(cache_root / r5b.CACHE_OF[cid], cid)[1]]
-    return bad or [p for name in pb.CACHES for p in pb.cache_dir_problems(cache_root / name, name, cache_root / "b32q")]
+    return bad or [p for name in pb.CACHES
+                   for p in pb.info_problems(rp.read_json(cache_root / name / "cache_info.json"), name)]
 
 
 def pilot_reference() -> Dict[str, Any]:
@@ -468,7 +473,7 @@ def pilot_check(pilot_dir: Path, expected_tag: str, cache_root: Path) -> int:
         gates.append({"gate": name, "pass": bool(ok), "detail": detail})
 
     bad = cache_gate_problems(cache_root)
-    gate("cache gate: section 4.6 hashes, recorded gates G1-G3, shapes and N, metadata identical to b32q; "
+    gate("cache gate: section 4.6 hashes (all four files), recorded gates G1-G3, pooling check and N; "
          "h14b11mean = 5A", not bad, "; ".join(bad) or "h14b11cls, h14b32mean, h14b32cls and h14b11mean OK")
     bad = comparator_problems()
     gate(f"5A reference file identical to tag {COMPARATOR_TAG}", not bad, "; ".join(bad) or P5_MASTER.name)
@@ -526,7 +531,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--out-dir", help="default <phase5b-root>/summary")
     ap.add_argument("--pilot-check", metavar="PILOT_DIR", help="evaluate the pilot gate (writes pilot_report.md/.json)")
     ap.add_argument("--cache-root", default="/tmp/nv/emb",
-                    help="with --pilot-check: folder with b32q/, h14b11mean/, h14b11cls/, h14b32mean/, h14b32cls/")
+                    help="with --pilot-check: folder with h14b11mean/, h14b11cls/, h14b32mean/, h14b32cls/")
     a = ap.parse_args(argv)
     try:
         if a.pilot_check:

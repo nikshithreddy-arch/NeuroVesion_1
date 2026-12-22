@@ -22,7 +22,10 @@ A thin wrapper around scripts/run_phase4.py, as 5A. What differs from 5A:
   * the trainable parameter count must be 4,534,545: asserted at startup from the resolved config, and again on the
     "params=" line the training code logs;
   * kaggle/requirements_phase5.txt is reused unchanged; its SHA-256 is checked;
-  * subject runs need tag phase5b-go on the phase5b-frozen commit, and the Phase 4 validation-concept split.
+  * subject runs need tag phase5b-go on the phase5b-frozen commit, and the Phase 4 validation-concept split;
+  * real runs need --kaggle-account (the notebook's KAGGLE_ACCOUNT), stored in run_record.json;
+  * a finished run counts (skip on resume, status "ok") only if its best.pt exists and matches the recorded SHA-256
+    (run_phase4.validate_run alone accepts a run whose best.pt is missing).
 
 While any section 4.6 hash is TBD, every run except --synthetic stops immediately.
 Output layout as Phase 4: <results-root>/[pilot/]sub-XX/<variant>_s42/.
@@ -64,6 +67,7 @@ FROZEN_TAG, GO_TAG = "phase5b-frozen", "phase5b-go"
 SEED = rp.SEED
 BASE_VARIANT = rp.CONFIG_IDS["B1"]                                   # V3, V4 and V5 are this config on another cache
 EXPECTED_PARAMS = 4_534_545                                          # trainable parameters at clip_dim 1280 (5A V2)
+KAGGLE_ACCOUNT_RE = r"[a-z0-9][a-z0-9_-]{2,49}"                       # a Kaggle username, as in its profile URL
 
 
 def load_specs(config_dir: Path = CONFIG_DIR) -> Dict[str, Dict[str, Any]]:
@@ -121,6 +125,14 @@ RECORD_SCHEMA = "neurovision-phase5b-run-record/1"
 
 class Phase5bError(rp.Phase4Error):
     """A Phase 5B guard failed. The message says what to do."""
+
+
+def check_kaggle_account(account: Optional[str]) -> str:
+    """The notebook's KAGGLE_ACCOUNT: required for every real run and for the cache build (no default)."""
+    if not isinstance(account, str) or not re.fullmatch(KAGGLE_ACCOUNT_RE, account):
+        raise Phase5bError(f"Kaggle account {account!r} is missing or invalid: set KAGGLE_ACCOUNT in the first code "
+                           "cell to the Kaggle username that runs this notebook (docs/PHASE5B_ROSTER.md).")
+    return account
 
 
 # --------------------------------------------------------------------------------------------------------------
@@ -253,12 +265,37 @@ def configs_for(pilot: bool) -> List[str]:
     return [PILOT_CONFIG] if pilot else list(CONFIG_IDS)
 
 
+def validate_run(run_dir: Path, subject: str, variant: str, ckpt_dir: Path) -> List[str]:
+    """run_phase4.validate_run, plus: best.pt must exist (Phase 4 checks its SHA-256 only when the file is there) and
+    the record must carry the Kaggle account (except --synthetic). Used for skip-on-resume and the status grid, so a
+    run restored without its checkpoint (e.g. on a standby account, plan section 14) is not "ok"."""
+    problems = rp.validate_run(run_dir, subject, variant, SEED, ckpt_dir)
+    if problems:
+        return problems
+    rec = rp.read_json(Path(run_dir) / "run_record.json")
+    if not (Path(ckpt_dir) / "best.pt").is_file():
+        problems.append(f"best.pt missing in {ckpt_dir}")
+    if not re.fullmatch(r"[0-9a-f]{64}", str(rec.get("best_pt_sha256"))):
+        problems.append("run_record best_pt_sha256 missing")
+    if not rec.get("synthetic") and not re.fullmatch(KAGGLE_ACCOUNT_RE, str(rec.get("kaggle_account"))):
+        problems.append(f"run_record kaggle_account={rec.get('kaggle_account')!r}")
+    return problems
+
+
 def run_status(results_root: Path, checkpoint_root: Path, subject: str, config_id: str, pilot: bool = False) -> str:
     _, variant = parse_config(config_id)
     subj, ck = rp.subject_dirs(results_root, checkpoint_root, subject, pilot)
     name = run_name_of(parse_config(config_id)[0])
-    problems = rp.validate_run(subj / name, subject, variant, SEED, ck / name)
+    problems = validate_run(subj / name, subject, variant, ck / name)
     return "ok" if not problems else ("missing" if problems == ["missing"] else "invalid")
+
+
+def restored_subject_problems(results_root: Path, checkpoint_root: Path, subject: str,
+                              pilot: bool = False) -> List[str]:
+    """Plan section 14 (a): a restored subject is kept only if every run present in it verifies (run_record.json and
+    best.pt SHA-256). Any run present but not "ok" -> the whole subject is rerun (the notebook moves it aside)."""
+    grid = status_grid(results_root, checkpoint_root, [subject], pilot)[subject]
+    return [f"{subject} {cid}: {v}" for cid, v in grid.items() if v == "invalid"]
 
 
 def status_grid(results_root: Path, checkpoint_root: Path, subjects: List[str],
@@ -305,6 +342,7 @@ def execute_run(subject: str, config_id: str, *, results_root: Path, checkpoint_
                 embeddings_dir: Path, raw_root: Path = Path("/tmp/nv/raw"), pilot: bool = False,
                 synthetic: bool = False, epochs: Optional[int] = None, allow_dirty: bool = False,
                 require_tag: Optional[str] = None, preprocessing_manifest: Optional[Path] = None,
+                kaggle_account: Optional[str] = None,
                 runner: Optional[Callable[[Any, bool], Dict[str, Any]]] = None) -> Dict[str, Any]:
     """Guards -> (skip if valid) -> run_training into .staging -> run_record.json -> atomic rename (as Phase 4)."""
     if not synthetic:
@@ -317,6 +355,8 @@ def execute_run(subject: str, config_id: str, *, results_root: Path, checkpoint_
         raise Phase5bError("The pilot is sub-01 / V2 / seed 42 only.")
     if (epochs or allow_dirty) and not synthetic:
         raise Phase5bError("--epochs and --allow-dirty are for local --synthetic tests only.")
+    if not synthetic or kaggle_account is not None:
+        kaggle_account = check_kaggle_account(kaggle_account)       # required for real runs, before any I/O
     n_params = require_expected_params(config_id)                    # startup assert, before any guard or I/O
     print(f"   {subject} {config_id}: {n_params:,} trainable parameters (startup check)", flush=True)
 
@@ -345,7 +385,7 @@ def execute_run(subject: str, config_id: str, *, results_root: Path, checkpoint_
     if other:
         return fail(f"completed runs in {subj_dir} were made with another commit: {other}; "
                     f"this checkout is {git['commit']}. Do not mix commits within a subject.")
-    if not rp.validate_run(run_dir, subject, variant, SEED, ckpt_dir):
+    if not validate_run(run_dir, subject, variant, ckpt_dir):
         print(f"   {subject} {run_name}: already complete - skipping")
         return {"status": "skipped", "run_name": run_name, "run_dir": run_dir}
 
@@ -426,7 +466,7 @@ def execute_run(subject: str, config_id: str, *, results_root: Path, checkpoint_
             "best_val_mrr": test_json["best_val_score"],
             "git_commit": git["commit"], "git_dirty": git["dirty"], "git_tag": require_tag,
             "git_tag_commit": git["tag_commit"], "git_tags_at_head": git["tags_at_head"],
-            "kaggle_run_type": env["kaggle_run_type"], "environment": env,
+            "kaggle_run_type": env["kaggle_run_type"], "kaggle_account": kaggle_account, "environment": env,
             "best_pt_sha256": rp.sha256_file(ckpt_dir / "best.pt"),
             "mvnn_whitening_sha256": rp.sha256_file(ckpt_dir / "mvnn_whitening.npz"),
             "config_yaml_sha256": rp.sha256_file(staging / "config.yaml"),
@@ -446,7 +486,7 @@ def execute_run(subject: str, config_id: str, *, results_root: Path, checkpoint_
         handler.close()
 
     os.replace(staging, run_dir)                              # atomic within one filesystem
-    problems = rp.validate_run(run_dir, subject, variant, SEED, ckpt_dir)
+    problems = validate_run(run_dir, subject, variant, ckpt_dir)
     if problems:
         return fail(f"finalised run failed validation: {problems}", status="failed")
     attempt.update(utc_end=record["utc_end"], status="ok", wall_clock_s=record["wall_clock_s"], error="")
@@ -470,6 +510,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--checkpoint-root", default="checkpoints/phase5b")
     ap.add_argument("--preprocessing-manifest", help="default: <results-root>/[pilot/]sub-XX/preprocessing_manifest.json")
     ap.add_argument("--require-tag", help=f"{FROZEN_TAG} for the pilot, {GO_TAG} for subjects (required for real runs)")
+    ap.add_argument("--kaggle-account", help="the Kaggle username running this (the notebook's KAGGLE_ACCOUNT; "
+                                             "required for real runs, stored in run_record.json)")
     ap.add_argument("--dry-run", action="store_true", help="print the resolved config vs the B1 rebuild; run nothing")
     ap.add_argument("--check-env", action="store_true", help="only check the environment against the pins")
     ap.add_argument("--env-json", help="with --check-env: also write the observed environment here")
@@ -515,7 +557,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                           checkpoint_root=Path(a.checkpoint_root), processed_dir=Path(a.processed_dir),
                           embeddings_dir=Path(emb), raw_root=Path(a.raw_root), pilot=a.pilot, synthetic=a.synthetic,
                           epochs=a.epochs, allow_dirty=a.allow_dirty, require_tag=a.require_tag,
-                          preprocessing_manifest=Path(a.preprocessing_manifest) if a.preprocessing_manifest else None)
+                          preprocessing_manifest=Path(a.preprocessing_manifest) if a.preprocessing_manifest else None,
+                          kaggle_account=a.kaggle_account)
     except Phase5bError as e:
         print(f"STOP: {e}", file=sys.stderr)
         return 1
