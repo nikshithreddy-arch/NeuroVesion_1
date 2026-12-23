@@ -1,0 +1,142 @@
+{
+  "code_commit": "6d03a18453240ed3c986c89103de5eb8397b8d91",
+  "kaggle_account": "sainikshithreddy",
+  "gates": {
+    "G1": {
+      "what": "B11-patch (mean of block-11 patch tokens) vs frozen 5A h14b11mean clip",
+      "n_rows": 16740,
+      "max_abs_diff": 0.0,
+      "reference_max_abs": 2.2560582160949707,
+      "tolerance_abs": 0.0001,
+      "rule": "every row cosine >= 0.9999 and max|diff| <= max(0.0001, 1e-05 * max|ref|)",
+      "min_row_cosine": 0.9999999999999998,
+      "min_cosine": 0.9999,
+      "n_rows_below": 0,
+      "pass": true
+    },
+    "G2": {
+      "what": "ln_post + proj of B32-CLS vs frozen 5A h14final clip",
+      "n_rows": 16740,
+      "max_abs_diff": 0.0,
+      "reference_max_abs": 15.044873237609863,
+      "tolerance_abs": 0.00015044873237609864,
+      "rule": "every row cosine >= 0.9999 and max|diff| <= max(0.0001, 1e-05 * max|ref|)",
+      "min_row_cosine": 0.9999999999999998,
+      "min_cosine": 0.9999,
+      "n_rows_below": 0,
+      "pass": true,
+      "reported_image_features_vs_h14final": {
+        "n_rows": 16740,
+        "max_abs_diff": 0.0,
+        "reference_max_abs": 15.044873237609863,
+        "tolerance_abs": 0.00015044873237609864,
+        "rule": "every row cosine >= 0.9999 and max|diff| <= max(0.0001, 1e-05 * max|ref|)",
+        "min_row_cosine": 0.9999999999999998,
+        "min_cosine": 0.9999,
+        "n_rows_below": 0,
+        "pass": true
+      }
+    },
+    "G3": {
+      "indexing_guard": {
+        "batch": 32,
+        "shapes": {
+          "tokens": [
+            32,
+            256,
+            1280
+          ],
+          "prefix": [
+            32,
+            1,
+            1280
+          ],
+          "final": [
+            32,
+            1024
+          ]
+        },
+        "max_abs_diff_final_vs_encode_image": 0.0,
+        "tolerance_final": 1e-05,
+        "last_block_index": 31,
+        "max_abs_diff_last_block_vs_encode_image": 0.0,
+        "tolerance_last_block": 0.0001,
+        "reference_max_abs": 11.947452545166016,
+        "pass": true
+      },
+      "two_index_guard": {
+        "batch": 32,
+        "image_indices": [
+          10,
+          31
+        ],
+        "max_abs_diff_vs_5a_call": {
+          "tokens_10": 0.0,
+          "class_token_10": 0.0,
+          "tokens_31": 0.0,
+          "class_token_31": 0.0
+        },
+        "pass": true
+      },
+      "pooling": {
+        "pool_type": "tok",
+        "attn_pool": null,
+        "final_ln_after_pool": false,
+        "open_clip_version": "4.3.0",
+        "pass": true
+      },
+      "input_files": {
+        "image_sha256.csv": "1e94fce6dcbe877d9b777d469338f1e1431bb65135ac97d34bf0b7e3e93ef76e",
+        "image_metadata.csv": "df272bfc1ded7671c983a66a7809be1c45dff3bbb37652623e4903d3c1be8345"
+      },
+      "pass": true
+    },
+    "G4": {
+      "sha256": {
+        "h14b11cls": {
+          "image_features.npz": "83e4c05364a6d75593eebd4490c08d5d10669a09a16bf83d9d04b96970ade619",
+          "image_metadata.csv": "df272bfc1ded7671c983a66a7809be1c45dff3bbb37652623e4903d3c1be8345",
+          "image_sha256.csv": "1e94fce6dcbe877d9b777d469338f1e1431bb65135ac97d34bf0b7e3e93ef76e",
+          "cache_info.json": "e932e97213ba9b2148095002d26ae3aac468f410123af43123fc5c636afbe20b"
+        },
+        "h14b32mean": {
+          "image_features.npz": "b5cb3d3143ee0e1419781bdeb443afe36f19f82b5cd7dc65bdd8b0df394f7519",
+          "image_metadata.csv": "df272bfc1ded7671c983a66a7809be1c45dff3bbb37652623e4903d3c1be8345",
+          "image_sha256.csv": "1e94fce6dcbe877d9b777d469338f1e1431bb65135ac97d34bf0b7e3e93ef76e",
+          "cache_info.json": "677c963434566d978ed45cbb93f621f75bd6b12262db5f10fd17d45f07c6b8fc"
+        },
+        "h14b32cls": {
+          "image_features.npz": "d2a7d809595906e32d3625be3e5d65ea985fde6fe942f9f72d225b7e1125e370",
+          "image_metadata.csv": "df272bfc1ded7671c983a66a7809be1c45dff3bbb37652623e4903d3c1be8345",
+          "image_sha256.csv": "1e94fce6dcbe877d9b777d469338f1e1431bb65135ac97d34bf0b7e3e93ef76e",
+          "cache_info.json": "7f60e8d80db4e6570aace76dbd64dab01a1869981b2a921217af7c0fa9743295"
+        }
+      },
+      "pass": true
+    }
+  },
+  "activation_stats": {
+    "h14b11cls": {
+      "n_rows": 16740,
+      "min": -1.8603123426437378,
+      "max": 7.3674516677856445,
+      "mean_abs": 0.12459209597993717,
+      "mean_row_l2_norm": 9.198878915592172
+    },
+    "h14b32mean": {
+      "n_rows": 16740,
+      "min": -8.90459156036377,
+      "max": 3.661457061767578,
+      "mean_abs": 0.2176102356850423,
+      "mean_row_l2_norm": 13.227575083274443
+    },
+    "h14b32cls": {
+      "n_rows": 16740,
+      "min": -5.231577396392822,
+      "max": 6.932782173156738,
+      "mean_abs": 0.44401548659023493,
+      "mean_row_l2_norm": 20.318192683457596
+    }
+  },
+  "utc": "2026-12-22T21:55:17Z"
+}

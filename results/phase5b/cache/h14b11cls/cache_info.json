@@ -1,0 +1,349 @@
+{
+  "schema": "neurovision-phase5b-cache/1",
+  "dinov2_model": "dinov2_vits14 (array copied from b32q; unused under vision.features: clip)",
+  "clip_model": "ViT-H-14",
+  "clip_pretrained": "laion2b_s32b_b79k",
+  "clip_force_quick_gelu": false,
+  "quick_gelu": {
+    "ViT-B-32 (openai, b32q identity check only)": true,
+    "ViT-H-14 (laion2b_s32b_b79k, V3, V4 and V5)": false
+  },
+  "activation_modules": {
+    "quick_gelu_modules": 0,
+    "visual_gelu_modules": 32
+  },
+  "normalization": "none (no L2 normalization, no ln_post: pre-ln_post block outputs)",
+  "architecture": {
+    "blocks": 32,
+    "width": 1280,
+    "patch": 14,
+    "image": 224,
+    "embed": 1024,
+    "tokens": 256
+  },
+  "forward_call": {
+    "method": "model.forward_intermediates",
+    "image_indices": [
+      10,
+      31
+    ],
+    "intermediates_only": false,
+    "image_output_fmt": "NLC",
+    "image_output_extra_tokens": true,
+    "normalize": false,
+    "normalize_intermediates": false
+  },
+  "precision": "fp32",
+  "batch_size": 32,
+  "preprocess": "Compose(\n    Resize(size=224, interpolation=bicubic, max_size=None, antialias=True)\n    CenterCrop(size=(224, 224))\n    MaybeConvertMode()\n    MaybeToTensor()\n    Normalize(mean=(0.48145466, 0.4578275, 0.40821073), std=(0.26862954, 0.26130258, 0.27577711))\n)",
+  "weights": {
+    "file": "open_clip_model.safetensors",
+    "size_bytes": 3944517836,
+    "sha256": "0084e75319a50ad85ef45377bad5bc38f2f58824459eb690048d51c9f8863be5",
+    "hf_hub": "laion/CLIP-ViT-H-14-laion2B-s32B-b79K/",
+    "hf_revision": "1c2b8495b28150b8a4922ee1c8edee224c284c0c"
+  },
+  "versions": {
+    "torch": "2.11.0+cu130",
+    "torchvision": "0.26.0+cu130",
+    "timm": "1.0.30",
+    "open_clip_torch": "4.3.0",
+    "huggingface-hub": "1.33.0",
+    "safetensors": "0.8.0",
+    "pillow": "13.0.0",
+    "numpy": "2.1.3",
+    "scipy": "1.16.3",
+    "pandas": "2.3.3",
+    "PyYAML": "6.0.3",
+    "mne": "1.13.2",
+    "torch_geometric": null,
+    "python": "3.13.16"
+  },
+  "versions_before_pip": {
+    "torch": "2.11.0+cu130",
+    "torchvision": "0.26.0+cu130",
+    "timm": "1.0.30",
+    "open_clip_torch": null,
+    "huggingface-hub": "1.33.0",
+    "safetensors": "0.8.0",
+    "pillow": "13.0.0",
+    "numpy": "2.1.3",
+    "scipy": "1.16.3",
+    "pandas": "2.3.3",
+    "PyYAML": "6.0.3",
+    "mne": "1.13.2",
+    "torch_geometric": null,
+    "python": "3.13.16"
+  },
+  "timm_version": "1.0.30",
+  "pooling_check": {
+    "pool_type": "tok",
+    "attn_pool": null,
+    "final_ln_after_pool": false,
+    "open_clip_version": "4.3.0",
+    "pass": true
+  },
+  "gpu": "Tesla T4",
+  "code_commit": "6d03a18453240ed3c986c89103de5eb8397b8d91",
+  "git_dirty": false,
+  "b32q_sha256": {
+    "image_features.npz": "896fa13e8ce728d619bd4d9dbb90b4218120172532338d746aca037f439915c0",
+    "image_metadata.csv": "df272bfc1ded7671c983a66a7809be1c45dff3bbb37652623e4903d3c1be8345",
+    "cache_info.json": "b4200df41871b206e5498dcf94747dc3376970aecbbe6af94d63c1c7624cdfb9"
+  },
+  "reference_caches_sha256": {
+    "h14b11mean": {
+      "image_features.npz": "ca6c73f44c6b030f3ec8f8e60041d420225ce46e806eded99997d94aec3ffde1",
+      "image_metadata.csv": "df272bfc1ded7671c983a66a7809be1c45dff3bbb37652623e4903d3c1be8345",
+      "cache_info.json": "ddea388a308a1603cf4211c1d573ffa35f65037fee3346b3c8b9b2e51b49495f",
+      "image_sha256.csv": "1e94fce6dcbe877d9b777d469338f1e1431bb65135ac97d34bf0b7e3e93ef76e"
+    },
+    "h14final": {
+      "image_features.npz": "d9a0e18c59d0a807548d89dfaf0174cfa826a1f73db457ae2d3c65a3aee56171",
+      "image_metadata.csv": "df272bfc1ded7671c983a66a7809be1c45dff3bbb37652623e4903d3c1be8345",
+      "cache_info.json": "9b9c9b07e8cad2d88b6e586942e4d6dc1f54da117125ca0f3998ad5f6c33567c",
+      "image_sha256.csv": "1e94fce6dcbe877d9b777d469338f1e1431bb65135ac97d34bf0b7e3e93ef76e"
+    }
+  },
+  "b32q_provenance": {
+    "n": 64,
+    "subset": "training stimulus ids, sorted, evenly spaced",
+    "stimulus_ids": [
+      "stim-train00001",
+      "stim-train00259",
+      "stim-train00517",
+      "stim-train00776",
+      "stim-train01034",
+      "stim-train01293",
+      "stim-train01551",
+      "stim-train01810",
+      "stim-train02068",
+      "stim-train02326",
+      "stim-train02585",
+      "stim-train02843",
+      "stim-train03102",
+      "stim-train03360",
+      "stim-train03619",
+      "stim-train03877",
+      "stim-train04136",
+      "stim-train04394",
+      "stim-train04652",
+      "stim-train04911",
+      "stim-train05169",
+      "stim-train05428",
+      "stim-train05686",
+      "stim-train05945",
+      "stim-train06203",
+      "stim-train06461",
+      "stim-train06720",
+      "stim-train06978",
+      "stim-train07237",
+      "stim-train07495",
+      "stim-train07754",
+      "stim-train08012",
+      "stim-train08271",
+      "stim-train08529",
+      "stim-train08787",
+      "stim-train09046",
+      "stim-train09304",
+      "stim-train09563",
+      "stim-train09821",
+      "stim-train10080",
+      "stim-train10338",
+      "stim-train10596",
+      "stim-train10855",
+      "stim-train11113",
+      "stim-train11372",
+      "stim-train11630",
+      "stim-train11889",
+      "stim-train12147",
+      "stim-train12406",
+      "stim-train12664",
+      "stim-train12922",
+      "stim-train13181",
+      "stim-train13439",
+      "stim-train13698",
+      "stim-train13956",
+      "stim-train14215",
+      "stim-train14473",
+      "stim-train14731",
+      "stim-train14990",
+      "stim-train15248",
+      "stim-train15507",
+      "stim-train15765",
+      "stim-train16024",
+      "stim-train16282"
+    ],
+    "cosine_min": 0.9999999999999998,
+    "cosine_median": 1.0,
+    "cosine_max": 1.0000000000000002,
+    "threshold": 0.9999,
+    "max_abs_diff": 0.0,
+    "n_below_threshold": 0,
+    "model": {
+      "clip_model": "ViT-B-32",
+      "clip_pretrained": "openai",
+      "clip_force_quick_gelu": true,
+      "clip_dim": 512,
+      "precision": "fp32",
+      "preprocess": "Compose(\n    Resize(size=224, interpolation=bicubic, max_size=None, antialias=True)\n    CenterCrop(size=(224, 224))\n    MaybeConvertMode()\n    MaybeToTensor()\n    Normalize(mean=(0.48145466, 0.4578275, 0.40821073), std=(0.26862954, 0.26130258, 0.27577711))\n)",
+      "weights": {
+        "file": "open_clip_model.safetensors",
+        "size_bytes": 605143284,
+        "sha256": "e6d1bd7789aa45192b3bf90570a789b478bae1b74ebcce7eddd908e83a2b7c31",
+        "hf_hub": "timm/vit_base_patch32_clip_224.openai/",
+        "hf_revision": "a6f597a30f7b82c51704746581f9a4e41421e878"
+      }
+    },
+    "pass": true
+  },
+  "indexing_guard": {
+    "batch": 32,
+    "shapes": {
+      "tokens": [
+        32,
+        256,
+        1280
+      ],
+      "prefix": [
+        32,
+        1,
+        1280
+      ],
+      "final": [
+        32,
+        1024
+      ]
+    },
+    "max_abs_diff_final_vs_encode_image": 0.0,
+    "tolerance_final": 1e-05,
+    "last_block_index": 31,
+    "max_abs_diff_last_block_vs_encode_image": 0.0,
+    "tolerance_last_block": 0.0001,
+    "reference_max_abs": 11.947452545166016,
+    "pass": true
+  },
+  "gates": {
+    "G1": {
+      "what": "B11-patch (mean of block-11 patch tokens) vs frozen 5A h14b11mean clip",
+      "n_rows": 16740,
+      "max_abs_diff": 0.0,
+      "reference_max_abs": 2.2560582160949707,
+      "tolerance_abs": 0.0001,
+      "rule": "every row cosine >= 0.9999 and max|diff| <= max(0.0001, 1e-05 * max|ref|)",
+      "min_row_cosine": 0.9999999999999998,
+      "min_cosine": 0.9999,
+      "n_rows_below": 0,
+      "pass": true
+    },
+    "G2": {
+      "what": "ln_post + proj of B32-CLS vs frozen 5A h14final clip",
+      "n_rows": 16740,
+      "max_abs_diff": 0.0,
+      "reference_max_abs": 15.044873237609863,
+      "tolerance_abs": 0.00015044873237609864,
+      "rule": "every row cosine >= 0.9999 and max|diff| <= max(0.0001, 1e-05 * max|ref|)",
+      "min_row_cosine": 0.9999999999999998,
+      "min_cosine": 0.9999,
+      "n_rows_below": 0,
+      "pass": true,
+      "reported_image_features_vs_h14final": {
+        "n_rows": 16740,
+        "max_abs_diff": 0.0,
+        "reference_max_abs": 15.044873237609863,
+        "tolerance_abs": 0.00015044873237609864,
+        "rule": "every row cosine >= 0.9999 and max|diff| <= max(0.0001, 1e-05 * max|ref|)",
+        "min_row_cosine": 0.9999999999999998,
+        "min_cosine": 0.9999,
+        "n_rows_below": 0,
+        "pass": true
+      }
+    },
+    "G3": {
+      "indexing_guard": {
+        "batch": 32,
+        "shapes": {
+          "tokens": [
+            32,
+            256,
+            1280
+          ],
+          "prefix": [
+            32,
+            1,
+            1280
+          ],
+          "final": [
+            32,
+            1024
+          ]
+        },
+        "max_abs_diff_final_vs_encode_image": 0.0,
+        "tolerance_final": 1e-05,
+        "last_block_index": 31,
+        "max_abs_diff_last_block_vs_encode_image": 0.0,
+        "tolerance_last_block": 0.0001,
+        "reference_max_abs": 11.947452545166016,
+        "pass": true
+      },
+      "two_index_guard": {
+        "batch": 32,
+        "image_indices": [
+          10,
+          31
+        ],
+        "max_abs_diff_vs_5a_call": {
+          "tokens_10": 0.0,
+          "class_token_10": 0.0,
+          "tokens_31": 0.0,
+          "class_token_31": 0.0
+        },
+        "pass": true
+      },
+      "pooling": {
+        "pool_type": "tok",
+        "attn_pool": null,
+        "final_ln_after_pool": false,
+        "open_clip_version": "4.3.0",
+        "pass": true
+      },
+      "input_files": {
+        "image_sha256.csv": "1e94fce6dcbe877d9b777d469338f1e1431bb65135ac97d34bf0b7e3e93ef76e",
+        "image_metadata.csv": "df272bfc1ded7671c983a66a7809be1c45dff3bbb37652623e4903d3c1be8345"
+      },
+      "pass": true
+    }
+  },
+  "utc": "2026-12-22T21:54:57Z",
+  "cache": "h14b11cls",
+  "config_id": "V3",
+  "label": "B11-CLS",
+  "clip_dim": 1280,
+  "block_index": 10,
+  "block_number": 11,
+  "pooling": "class token, before ln_post",
+  "diagnostics": {
+    "subset": "first 1000 training stimulus ids in sorted order",
+    "n": 1000,
+    "all_finite": true,
+    "l2_norm_mean": 9.21292411700742,
+    "l2_norm_min": 8.509439837203423,
+    "l2_norm_max": 9.96619672376121,
+    "max_abs_value": 7.272618770599365,
+    "mean_pairwise_cosine": 0.8790256604609256
+  },
+  "activation_stats": {
+    "n_rows": 16740,
+    "min": -1.8603123426437378,
+    "max": 7.3674516677856445,
+    "mean_abs": 0.12459209597993717,
+    "mean_row_l2_norm": 9.198878915592172
+  },
+  "dinov2_dim": 384,
+  "n_images": 16740,
+  "sha256": {
+    "image_features.npz": "83e4c05364a6d75593eebd4490c08d5d10669a09a16bf83d9d04b96970ade619",
+    "image_metadata.csv": "df272bfc1ded7671c983a66a7809be1c45dff3bbb37652623e4903d3c1be8345",
+    "image_sha256.csv": "1e94fce6dcbe877d9b777d469338f1e1431bb65135ac97d34bf0b7e3e93ef76e"
+  }
+}

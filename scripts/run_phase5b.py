@@ -102,19 +102,19 @@ _B32Q_METADATA = rp.phase3_cache_sha256()["image_metadata.csv"]
 _IMAGE_SHA256_CSV = r5.PHASE5_CACHE_SHA256["h14b11mean"]["image_sha256.csv"]           # the same file in every folder
 PHASE5B_CACHE_SHA256: Dict[str, Dict[str, str]] = {
     "h14b11cls": {
-        "image_features.npz": TBD,
+        "image_features.npz": "83e4c05364a6d75593eebd4490c08d5d10669a09a16bf83d9d04b96970ade619",
         "image_metadata.csv": _B32Q_METADATA,
-        "cache_info.json": TBD,
+        "cache_info.json": "e932e97213ba9b2148095002d26ae3aac468f410123af43123fc5c636afbe20b",
         "image_sha256.csv": _IMAGE_SHA256_CSV},
     "h14b32mean": {
-        "image_features.npz": TBD,
+        "image_features.npz": "b5cb3d3143ee0e1419781bdeb443afe36f19f82b5cd7dc65bdd8b0df394f7519",
         "image_metadata.csv": _B32Q_METADATA,
-        "cache_info.json": TBD,
+        "cache_info.json": "677c963434566d978ed45cbb93f621f75bd6b12262db5f10fd17d45f07c6b8fc",
         "image_sha256.csv": _IMAGE_SHA256_CSV},
     "h14b32cls": {
-        "image_features.npz": TBD,
+        "image_features.npz": "d2a7d809595906e32d3625be3e5d65ea985fde6fe942f9f72d225b7e1125e370",
         "image_metadata.csv": _B32Q_METADATA,
-        "cache_info.json": TBD,
+        "cache_info.json": "7f60e8d80db4e6570aace76dbd64dab01a1869981b2a921217af7c0fa9743295",
         "image_sha256.csv": _IMAGE_SHA256_CSV},
 }
 

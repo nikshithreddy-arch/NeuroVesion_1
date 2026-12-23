@@ -277,19 +277,24 @@ As 5A section 4.5: stimulus images, the model weights and the existing caches on
 stimulus metadata, no retrieval results.
 
 ### 4.6 Frozen hashes
-To be filled from the build (G4). 5A values (`h14final`, `h14b11mean`, `image_sha256.csv`, b32q) are unchanged and are
+Filled from the build (G4) at commit `6d03a18453240ed3c986c89103de5eb8397b8d91`; records in
+`results/phase5b/cache/`. 5A values (`h14final`, `h14b11mean`, `image_sha256.csv`, b32q) are unchanged and are
 re-checked, not re-written.
 
 | Cache | File | SHA-256 |
 |---|---|---|
-| `h14b11cls` (V3) | `image_features.npz` | TBD |
-| `h14b11cls` (V3) | `cache_info.json` | TBD |
-| `h14b32mean` (V4) | `image_features.npz` | TBD |
-| `h14b32mean` (V4) | `cache_info.json` | TBD |
-| `h14b32cls` (V5) | `image_features.npz` | TBD |
-| `h14b32cls` (V5) | `cache_info.json` | TBD |
+| `h14b11cls` (V3) | `image_features.npz` | `83e4c05364a6d75593eebd4490c08d5d10669a09a16bf83d9d04b96970ade619` |
+| `h14b11cls` (V3) | `cache_info.json` | `e932e97213ba9b2148095002d26ae3aac468f410123af43123fc5c636afbe20b` |
+| `h14b32mean` (V4) | `image_features.npz` | `b5cb3d3143ee0e1419781bdeb443afe36f19f82b5cd7dc65bdd8b0df394f7519` |
+| `h14b32mean` (V4) | `cache_info.json` | `677c963434566d978ed45cbb93f621f75bd6b12262db5f10fd17d45f07c6b8fc` |
+| `h14b32cls` (V5) | `image_features.npz` | `d2a7d809595906e32d3625be3e5d65ea985fde6fe942f9f72d225b7e1125e370` |
+| `h14b32cls` (V5) | `cache_info.json` | `7f60e8d80db4e6570aace76dbd64dab01a1869981b2a921217af7c0fa9743295` |
 | all three | `image_metadata.csv` | `df272bfc1ded7671c983a66a7809be1c45dff3bbb37652623e4903d3c1be8345` (= b32q) |
 | all three | `image_sha256.csv` | `1e94fce6dcbe877d9b777d469338f1e1431bb65135ac97d34bf0b7e3e93ef76e` (= 5A) |
+
+**Kaggle dataset status: pending** (2026-12-23). Not yet confirmed live as public, version 1 datasets (D6):
+`sainikshithreddy/neurovision-h14b11cls-cache`, `sainikshithreddy/neurovision-h14b32mean-cache`,
+`sainikshithreddy/neurovision-h14b32cls-cache`. The hashes above, not the slugs, identify the caches.
 
 ## 5. What does not change
 Everything on the EEG side and in training is as 5A section 5 (NEMAR download and `phase4_prepare_subject.py`,
